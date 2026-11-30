@@ -176,6 +176,8 @@ namespace IsoRealms::Equilibria {
     void remove() override;
     void defineWorldObject(IComponentDefiner& definer) override;
     std::string getTypeName() const override;
+    std::string getResourceModuleName() const override;
+    std::string getResourceTypeName() const override;
     Zone& getObjectZone() override;
 
     void removed();

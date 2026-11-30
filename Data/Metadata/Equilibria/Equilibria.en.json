@@ -141,6 +141,23 @@
       "description": "Applies a visual representation to this entity that spins as it moves.",
       "properties": {
       }
+    },
+    "WorldTerrain": {
+      "description": "In-world terrain element properties (Properties tool).",
+      "properties": {
+        "condition": {"name": "Condition", "description": "Terrain state condition controlling whether this terrain element is present."},
+        "behaviour": {"name": "Behaviour", "description": "Rendering and collision behaviour of this terrain element (normal, invisible, ghost, dynamic)."}
+      }
+    },
+    "WorldLift": {
+      "description": "In-world lift properties (Properties tool).",
+      "properties": {
+        "Pause": {"name": "Pause at Endpoints", "description": "Determines whether the lift pauses at the top and bottom positions (legacy simplified mode)."},
+        "bottomPause": {"name": "Pause at Bottom", "description": "Time in milliseconds to pause at the bottom position."},
+        "topPause": {"name": "Pause at Top", "description": "Time in milliseconds to pause at the top position."},
+        "upSpeed": {"name": "Up Speed", "description": "Speed of upward movement."},
+        "downSpeed": {"name": "Down Speed", "description": "Speed of downward movement."}
+      }
     }
   },
   "components": {

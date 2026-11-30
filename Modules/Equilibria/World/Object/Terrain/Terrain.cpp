@@ -679,6 +679,14 @@ namespace IsoRealms::Equilibria {
     return "Terrain";
   }
 
+  std::string Terrain::getResourceModuleName() const {
+    return "Equilibria";
+  }
+
+  std::string Terrain::getResourceTypeName() const {
+    return "WorldTerrain";
+  }
+
   Zone& Terrain::getObjectZone() {
     return cZone;
   }

@@ -64,9 +64,10 @@ namespace IsoRealms::Equilibria {
   void PropertiesTool::Modifier::showProperties() {
     if (!cHoverObjects.empty() && !cEditingProperties) {
       IWorldObject* mObject = cHoverObjects[cSelectedObject];
-      // TODO: Set metadata for the type of object being edited here.
-      cPropertiesUI.openUI(std::make_unique<PropertiesMenu>(cPropertiesUI, *this, cComponentEditor, cWorldComponentOwner, [this](IComponentDefiner& definer) {
-        cHoverObjects[cSelectedObject]->defineWorldObject(definer);
+      cPropertiesUI.openUI(std::make_unique<PropertiesMenu>(cPropertiesUI, *this, cComponentEditor, cWorldComponentOwner, [mObject](IComponentDefiner& definer) {
+        definer.scope("", "", [mObject, &definer]() {
+          mObject->defineWorldObject(definer);
+        }, nullptr, IComponentDefiner::resourceMetadataHint(mObject->getResourceModuleName(), mObject->getResourceTypeName()) + IComponentDefiner::HINT_INLINE);
       }), mObject->getTypeName() + " Configuration");
       cEditingProperties = true;
     }

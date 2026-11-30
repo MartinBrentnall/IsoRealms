@@ -182,6 +182,14 @@ namespace IsoRealms::Equilibria {
     return "Pick Up";
   }
 
+  std::string PickUp::getResourceModuleName() const {
+    return "Equilibria";
+  }
+
+  std::string PickUp::getResourceTypeName() const {
+    return "WorldPickUp";
+  }
+
   Zone& PickUp::getObjectZone() {
     return cZone;
   }

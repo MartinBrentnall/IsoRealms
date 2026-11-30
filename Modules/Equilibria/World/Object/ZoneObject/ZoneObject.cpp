@@ -202,6 +202,14 @@ namespace IsoRealms::Equilibria {
     return "Object";
   }
 
+  std::string ZoneObject::getResourceModuleName() const {
+    return "Equilibria";
+  }
+
+  std::string ZoneObject::getResourceTypeName() const {
+    return "WorldZoneObject";
+  }
+
   Zone& ZoneObject::getObjectZone() {
     return cZone;
   }

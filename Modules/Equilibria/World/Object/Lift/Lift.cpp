@@ -560,6 +560,14 @@ namespace IsoRealms::Equilibria {
     return "Lift";
   }
 
+  std::string Lift::getResourceModuleName() const {
+    return "Equilibria";
+  }
+
+  std::string Lift::getResourceTypeName() const {
+    return "WorldLift";
+  }
+
   Zone& Lift::getObjectZone() {
     return cZone;
   }

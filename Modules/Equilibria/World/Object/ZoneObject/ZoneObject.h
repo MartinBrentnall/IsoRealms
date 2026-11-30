@@ -79,6 +79,8 @@ namespace IsoRealms::Equilibria {
     void defineWorldObject(IComponentDefiner& definer) override;
     void publish();
     std::string getTypeName() const override;
+    std::string getResourceModuleName() const override;
+    std::string getResourceTypeName() const override;
     Zone& getObjectZone() override;
 
     private:

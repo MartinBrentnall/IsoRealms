@@ -240,6 +240,14 @@ namespace IsoRealms::Equilibria {
     return "Alien";
   }
 
+  std::string Alien::getResourceModuleName() const {
+    return "Equilibria";
+  }
+
+  std::string Alien::getResourceTypeName() const {
+    return "WorldAlien";
+  }
+
   Zone& Alien::getObjectZone() {
     return cZone;
   }

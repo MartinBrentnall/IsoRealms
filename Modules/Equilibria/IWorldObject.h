@@ -30,6 +30,8 @@ namespace IsoRealms::Equilibria {
     virtual void remove() = 0;
     virtual void defineWorldObject(IComponentDefiner& definer) = 0;
     virtual std::string getTypeName() const = 0;
+    virtual std::string getResourceModuleName() const = 0;
+    virtual std::string getResourceTypeName() const = 0;
     virtual Zone& getObjectZone() = 0;
 
     virtual ~IWorldObject() {}
