@@ -40,15 +40,15 @@ namespace IsoRealms::Basics {
    * when they exist, and default physical input mappings when user-defined
    * physicalinput mappings do not exist.
    */
-  class DigitalControl final : public IBoolean,
-                               public IInputHandler {
+  class DigitalControlResource final : public IBoolean,
+                                       public IInputHandler {
     public:
 
     /***********************\
      * Component Interface *
     \***********************/
-    DigitalControl(Basics& basics, IComponentData& data);
-    DigitalControl(IComponentData& owner);
+    DigitalControlResource(Basics& basics, IComponentData& data);
+    DigitalControlResource(IComponentData& owner);
     void define(IComponentDefiner& definer);
     void publish(ResourcePublisher& publisher);
     void publish(ResourcePublisher& publisher, const std::string& parentID);
@@ -140,7 +140,7 @@ namespace IsoRealms::Basics {
     bool cRuntimeState = false;                                         /// Current state of this input.
 
     // Scripting Interface.
-    LuaBinding<DigitalControl> cLuaBinding;
+    LuaBinding<DigitalControlResource> cLuaBinding;
 
     // Misc.
     IStateNotifier* cStateNotifier = nullptr;

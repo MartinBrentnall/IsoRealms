@@ -69,6 +69,7 @@ add_library(IsoRealms
   Exception/IllegalStateException.cpp
   Exception/InitException.cpp
   Exception/ComponentInitException.cpp
+  Input/DigitalControl.cpp
   Input/HatHandler.cpp
   Persistence/ComponentLoader.cpp
   Persistence/ComponentSaver.cpp

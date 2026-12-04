@@ -53,26 +53,25 @@ namespace IsoRealms::Equilibria {
               {"UseTool",            &cUseTool},
               {"Exit",               &cExit},
             }),
-            cActiveLeft(*this, SignalInputID::MOVE_CURSOR_LEFT),
-            cActiveRight(*this, SignalInputID::MOVE_CURSOR_RIGHT),
-            cActiveUp(*this, SignalInputID::MOVE_CURSOR_FORWARD),
-            cActiveDown(*this, SignalInputID::MOVE_CURSOR_BACKWARD),
-            cActiveHigher(*this, SignalInputID::MOVE_CURSOR_UP),
-            cActiveLower(*this, SignalInputID::MOVE_CURSOR_DOWN),
-            cActiveSlow(*this, SignalInputID::MOVE_CURSOR_SLOWER),
-            cActiveFast(*this, SignalInputID::MOVE_CURSOR_FASTER),
-            cRotatingView(*this, SignalInputID::ROTATE_VIEW),
-            cZoomingView(*this, SignalInputID::MOVE_VIEW),
-            cCancel(*this, SignalInputID::CANCEL),
-            cConfigureTool(*this, SignalInputID::CONFIGURE_TOOL),
-            cNextTheme(*this, SignalInputID::NEXT_THEME),
-            cNextTool(*this, SignalInputID::NEXT_TOOL),
-            cPreviousTheme(*this, SignalInputID::PREVIOUS_THEME),
-            cPreviousTool(*this, SignalInputID::PREVIOUS_TOOL),
-            cToolMode(*this, SignalInputID::TOOL_MODE),
-            cUseTool(*this, SignalInputID::USE_TOOL),
-            cExit(*this, SignalInputID::EXIT),
-            cSignalConsumed(false),
+            cActiveLeft(   world.getComponentData(), [this](bool state) {signal(SignalInputID::MOVE_CURSOR_LEFT);    }),
+            cActiveRight(  world.getComponentData(), [this](bool state) {signal(SignalInputID::MOVE_CURSOR_RIGHT);   }),
+            cActiveUp(     world.getComponentData(), [this](bool state) {signal(SignalInputID::MOVE_CURSOR_FORWARD); }),
+            cActiveDown(   world.getComponentData(), [this](bool state) {signal(SignalInputID::MOVE_CURSOR_BACKWARD);}),
+            cActiveHigher( world.getComponentData(), [this](bool state) {signal(SignalInputID::MOVE_CURSOR_UP);      }),
+            cActiveLower(  world.getComponentData(), [this](bool state) {signal(SignalInputID::MOVE_CURSOR_DOWN);    }),
+            cActiveSlow(   world.getComponentData(), [this](bool state) {signal(SignalInputID::MOVE_CURSOR_SLOWER);  }),
+            cActiveFast(   world.getComponentData(), [this](bool state) {signal(SignalInputID::MOVE_CURSOR_FASTER);  }),
+            cRotatingView( world.getComponentData(), [this](bool state) {signal(SignalInputID::ROTATE_VIEW);         }),
+            cZoomingView(  world.getComponentData(), [this](bool state) {signal(SignalInputID::MOVE_VIEW);           }),
+            cCancel(       world.getComponentData(), [this](bool state) {signal(SignalInputID::CANCEL);              }),
+            cConfigureTool(world.getComponentData(), [this](bool state) {signal(SignalInputID::CONFIGURE_TOOL);      }),
+            cNextTheme(    world.getComponentData(), [this](bool state) {signal(SignalInputID::NEXT_THEME);          }),
+            cNextTool(     world.getComponentData(), [this](bool state) {signal(SignalInputID::NEXT_TOOL);           }),
+            cPreviousTheme(world.getComponentData(), [this](bool state) {signal(SignalInputID::PREVIOUS_THEME);      }),
+            cPreviousTool( world.getComponentData(), [this](bool state) {signal(SignalInputID::PREVIOUS_TOOL);       }),
+            cToolMode(     world.getComponentData(), [this](bool state) {signal(SignalInputID::TOOL_MODE);           }),
+            cUseTool(      world.getComponentData(), [this](bool state) {signal(SignalInputID::USE_TOOL);            }),
+            cExit(         world.getComponentData(), [this](bool state) {signal(SignalInputID::EXIT);                }),
             cHasFocus(true),
             cExitAction(nullptr),
             cScreenYaw(&cRotation),
@@ -82,7 +81,7 @@ namespace IsoRealms::Equilibria {
             cPreviousX(0),
             cPreviousY(0),
             cWorld(world),
-            cToolbar(world.createToolSet(*this, cWorld.getComponentData()), [this](IWorldEditorToolInstance* tool) {
+            cToolbar(world.createToolSet(*this, world.getComponentData()), [this](IWorldEditorToolInstance* tool) {
               if (cSelectedTool != nullptr) {
                 cSelectedTool->processCursorMovement(&cLocation, nullptr);
               }
@@ -99,6 +98,37 @@ namespace IsoRealms::Equilibria {
     IWorldEditorTool* mDefaultTool = world.getDefaultWorldEditorTool();
     cToolbar.selectInstance(mDefaultTool);
 
+    // TODO: Set default mappings for the digital controls.
+    IsoRealms::IComponentData& mComponentData = cWorld.getComponentData();
+    cCancel.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "Escape"));
+    cCancel.addDefaultBinding(GameControllerButton::createDigitalInput(mComponentData, 1));
+    cConfigureTool.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "F3"));
+    cConfigureTool.addDefaultBinding(GameControllerButton::createDigitalInput(mComponentData, 2));
+    cActiveDown.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "ArrowDown"));
+    cActiveLower.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "PageDown"));
+    cActiveLower.addDefaultBinding(GameControllerButton::createDigitalInput(mComponentData, 4));
+    cActiveFast.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "LeftControl"));
+    cActiveUp.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "ArrowUp"));
+    cActiveLeft.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "ArrowLeft"));
+    cActiveRight.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "ArrowRight"));
+    cActiveSlow.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "LeftShift"));
+    cActiveHigher.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "PageUp"));
+    cActiveHigher.addDefaultBinding(GameControllerButton::createDigitalInput(mComponentData, 5));
+    cZoomingView.addDefaultBinding(MouseButton::createDigitalInput(mComponentData, "Right"));
+    cNextTheme.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "End"));
+    cNextTheme.addDefaultBinding(GameControllerHat::createDigitalInput(mComponentData, "Up"));
+    cNextTool.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "F2"));
+    cNextTool.addDefaultBinding(GameControllerHat::createDigitalInput(mComponentData, "Right"));
+    cPreviousTheme.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "Home"));
+    cPreviousTheme.addDefaultBinding(GameControllerHat::createDigitalInput(mComponentData, "Down"));
+    cPreviousTool.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "F1"));
+    cPreviousTool.addDefaultBinding(GameControllerHat::createDigitalInput(mComponentData, "Left"));
+    cRotatingView.addDefaultBinding(MouseButton::createDigitalInput(mComponentData, "Left"));
+    cToolMode.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "Tab"));
+    cToolMode.addDefaultBinding(GameControllerButton::createDigitalInput(mComponentData, 3));
+    cUseTool.addDefaultBinding(KeyboardKey::createDigitalInput(mComponentData, "Space"));
+    cUseTool.addDefaultBinding(GameControllerButton::createDigitalInput(mComponentData, 0));
+
     // TODO: I think 'project' is wrong... should be local resources, not the whole project.
     cScreenYawNotifier   = project.add<IFloat>(&cScreenYaw,   "EditorYaw",   "System");
     cScreenPitchNotifier = project.add<IFloat>(&cScreenPitch, "EditorPitch", "System");
@@ -111,10 +141,10 @@ namespace IsoRealms::Equilibria {
       return false;
     }
     float mCameraAngle = getAngle();
-    return mCameraAngle >=   40.0f && mCameraAngle <= 130.0f ? cActiveLeft.get()
-         : mCameraAngle >=  -50.0f && mCameraAngle <=  40.0f ? cActiveUp.get()
-         : mCameraAngle >= -140.0f && mCameraAngle <= -50.0f ? cActiveRight.get()
-         :                                                     cActiveDown.get();
+    return mCameraAngle >=   40.0f && mCameraAngle <= 130.0f ? cActiveLeft.getState()
+         : mCameraAngle >=  -50.0f && mCameraAngle <=  40.0f ? cActiveUp.getState()
+         : mCameraAngle >= -140.0f && mCameraAngle <= -50.0f ? cActiveRight.getState()
+         :                                                     cActiveDown.getState();
   }
 
   bool WorldEditor::isMovingEast() {
@@ -122,10 +152,10 @@ namespace IsoRealms::Equilibria {
       return false;
     }
     float mCameraAngle = getAngle();
-    return mCameraAngle >=   40.0f && mCameraAngle <= 130.0f ? cActiveUp.get()
-         : mCameraAngle >=  -50.0f && mCameraAngle <=  40.0f ? cActiveRight.get()
-         : mCameraAngle >= -140.0f && mCameraAngle <= -50.0f ? cActiveDown.get()
-         :                                                     cActiveLeft.get();
+    return mCameraAngle >=   40.0f && mCameraAngle <= 130.0f ? cActiveUp.getState()
+         : mCameraAngle >=  -50.0f && mCameraAngle <=  40.0f ? cActiveRight.getState()
+         : mCameraAngle >= -140.0f && mCameraAngle <= -50.0f ? cActiveDown.getState()
+         :                                                     cActiveLeft.getState();
   }
 
   bool WorldEditor::isMovingSouth() {
@@ -133,10 +163,10 @@ namespace IsoRealms::Equilibria {
       return false;
     }
     float mCameraAngle = getAngle();
-    return mCameraAngle >=   40.0f && mCameraAngle <= 130.0f ? cActiveRight.get()
-         : mCameraAngle >=  -50.0f && mCameraAngle <=  40.0f ? cActiveDown.get()
-         : mCameraAngle >= -140.0f && mCameraAngle <= -50.0f ? cActiveLeft.get()
-         :                                                     cActiveUp.get();
+    return mCameraAngle >=   40.0f && mCameraAngle <= 130.0f ? cActiveRight.getState()
+         : mCameraAngle >=  -50.0f && mCameraAngle <=  40.0f ? cActiveDown.getState()
+         : mCameraAngle >= -140.0f && mCameraAngle <= -50.0f ? cActiveLeft.getState()
+         :                                                     cActiveUp.getState();
   }
 
   bool WorldEditor::isMovingWest() {
@@ -144,18 +174,18 @@ namespace IsoRealms::Equilibria {
       return false;
     }
     float mCameraAngle = getAngle();
-    return mCameraAngle >=   40.0f && mCameraAngle <= 130.0f ? cActiveDown.get()
-         : mCameraAngle >=  -50.0f && mCameraAngle <=  40.0f ? cActiveLeft.get()
-         : mCameraAngle >= -140.0f && mCameraAngle <= -50.0f ? cActiveUp.get()
-         :                                                     cActiveRight.get();
+    return mCameraAngle >=   40.0f && mCameraAngle <= 130.0f ? cActiveDown.getState()
+         : mCameraAngle >=  -50.0f && mCameraAngle <=  40.0f ? cActiveLeft.getState()
+         : mCameraAngle >= -140.0f && mCameraAngle <= -50.0f ? cActiveUp.getState()
+         :                                                     cActiveRight.getState();
   }
 
   float WorldEditor::getMovementSpeed() {
     return isCursorLocked()                       ? 0.0f
-         : cActiveSlow.get() && cActiveFast.get() ? SPEED_NORMAL
-         : cActiveFast.get()                      ? SPEED_FAST
-         : cActiveSlow.get()                      ? SPEED_SLOW
-         :                                          SPEED_NORMAL;
+         : cActiveSlow.getState() && cActiveFast.getState() ? SPEED_NORMAL
+         : cActiveFast.getState()                           ? SPEED_FAST
+         : cActiveSlow.getState()                           ? SPEED_SLOW
+         :                                                    SPEED_NORMAL;
   }
 
   void WorldEditor::resetEditingView() {
@@ -238,17 +268,21 @@ namespace IsoRealms::Equilibria {
 
   bool WorldEditor::input(sf::Event& event) {
     if (cHasFocus) {
+      for (std::pair<std::string, DigitalControl*> mPair : cDigitalInputsByName) {
+        if (mPair.second->input(event)) {
+          return true;
+        }
+      }
+
       if (cSelectedTool != nullptr && cSelectedTool->inputTool(event)) {
-        cSignalConsumed = true;
         return true;
       } else if (cToolbar.input(event)) {
-        cSignalConsumed = true;
         return true;
       } else switch (event.type) {
         case sf::Event::MouseMoved: {
-          if (cRotatingView.get()) {
+          if (cRotatingView.getState()) {
             rotate(event.mouseMove.x - cPreviousX, event.mouseMove.y - cPreviousY);
-          } else if (cZoomingView.get()) {
+          } else if (cZoomingView.getState()) {
             move(cPreviousY - event.mouseMove.y);
           }
           cPreviousX = event.mouseMove.x;
@@ -269,19 +303,13 @@ namespace IsoRealms::Equilibria {
   }
 
   void WorldEditor::updateScreen(unsigned int milliseconds) {
-    for (std::pair<std::string, EditorDigitalInput<WorldEditor, SignalInputID>*> mPair : cDigitalInputsByName) {
-      if (mPair.second->triggerOnChange()) {
-        cSignalConsumed = true;
-      }
-    }
-    cSignalConsumed = false;
     rotate(cYawSpeed.get() * 5.0f, -cPitchSpeed.get() * 5.0f);
-    if (isMovingWest())      {cMomentum.x -= getMovementSpeed(); cXDirection = -1;}
-    if (isMovingEast())      {cMomentum.x += getMovementSpeed(); cXDirection =  1;}
-    if (isMovingSouth())     {cMomentum.y -= getMovementSpeed(); cYDirection = -1;}
-    if (isMovingNorth())     {cMomentum.y += getMovementSpeed(); cYDirection =  1;}
-    if (cActiveLower.get())  {cMomentum.z -= getMovementSpeed(); cZDirection = -1;}
-    if (cActiveHigher.get()) {cMomentum.z += getMovementSpeed(); cZDirection =  1;}
+    if (isMovingWest())           {cMomentum.x -= getMovementSpeed(); cXDirection = -1;}
+    if (isMovingEast())           {cMomentum.x += getMovementSpeed(); cXDirection =  1;}
+    if (isMovingSouth())          {cMomentum.y -= getMovementSpeed(); cYDirection = -1;}
+    if (isMovingNorth())          {cMomentum.y += getMovementSpeed(); cYDirection =  1;}
+    if (cActiveLower.getState())  {cMomentum.z -= getMovementSpeed(); cZDirection = -1;}
+    if (cActiveHigher.getState()) {cMomentum.z += getMovementSpeed(); cZDirection =  1;}
     cMomentum.x *= 0.5f;
     cMomentum.y *= 0.5f;
     cMomentum.z *= 0.5f;
@@ -293,15 +321,15 @@ namespace IsoRealms::Equilibria {
     move(cMomentum.x + mXSpeed, cMomentum.y + mYSpeed, cMomentum.z + cZSpeed.get());
     move(cDistanceInSpeed.get() - cDistanceOutSpeed.get());
 
-    if (isCursorLocked() || (std::abs(cMomentum.x) < STOP_THRESHOLD && !cActiveLeft.get() && !cActiveRight.get())) {
+    if (isCursorLocked() || (std::abs(cMomentum.x) < STOP_THRESHOLD && !cActiveLeft.getState() && !cActiveRight.getState())) {
       cMomentum.x = 0.0;
       cXDirection = 0;
     }
-    if (isCursorLocked() || (std::abs(cMomentum.y) < STOP_THRESHOLD && !cActiveUp.get() && !cActiveDown.get())) {
+    if (isCursorLocked() || (std::abs(cMomentum.y) < STOP_THRESHOLD && !cActiveUp.getState() && !cActiveDown.getState())) {
       cMomentum.y = 0.0;
       cYDirection = 0;
     }
-    if (isCursorLocked() || (std::abs(cMomentum.z) < STOP_THRESHOLD && !cActiveHigher.get() && !cActiveLower.get())) {
+    if (isCursorLocked() || (std::abs(cMomentum.z) < STOP_THRESHOLD && !cActiveHigher.getState() && !cActiveLower.getState())) {
       cMomentum.z = 0.0;
       cZDirection = 0;
     }
@@ -433,49 +461,23 @@ namespace IsoRealms::Equilibria {
     cHasFocus = true;
   }
 
-  std::vector<std::string> WorldEditor::getDigitalInputs() const {
-    std::vector<std::string> mDigitalInputNames;
-    for (std::pair<std::string, EditorDigitalInput<WorldEditor, SignalInputID>*> mPair : cDigitalInputsByName) {
-      mDigitalInputNames.emplace_back(mPair.first);
-    }
-    return mDigitalInputNames;
-  }
-
-  std::vector<std::string> WorldEditor::getAnalogueInputs() const {
-    std::vector<std::string> mAnalogueInputNames;
-    for (std::pair<std::string, EditorAnalogueInput*> mPair : cAnalogueInputsByName) {
-      mAnalogueInputNames.emplace_back(mPair.first);
-    }
-    return mAnalogueInputNames;
-  }
-
-  void WorldEditor::setDigitalInput(const std::string& name, IBoolean* input) {
-    cDigitalInputsByName.find(name)->second->set(input);
-  }
-
-  void WorldEditor::setAnalogueInput(const std::string& name, IFloat* input) {
-    cAnalogueInputsByName.find(name)->second->set(input);
-  }
-
   void WorldEditor::setExitAction(IAction* action) {
     cExitAction = action;
   }
 
   bool WorldEditor::signal(SignalInputID id) {
     if (cHasFocus) {
-      if (!cSignalConsumed) {
-        if (cSelectedTool != nullptr) {
-          if (cSelectedTool->inputTool(id, getAngle())) {
-            return true;
-          }
+      if (cSelectedTool != nullptr) {
+        if (cSelectedTool->inputTool(id, getAngle())) {
+          return true;
         }
+      }
 
-        switch (id) {
-          case SignalInputID::NEXT_THEME:     setNextTheme();                                       return true;
-          case SignalInputID::PREVIOUS_THEME: setPreviousTheme();                                   return true;
-          case SignalInputID::EXIT:           if (cExitAction != nullptr) {cExitAction->execute();} return true;
-          default:                                                                                  break;
-        }
+      switch (id) {
+        case SignalInputID::NEXT_THEME:     setNextTheme();                                       return true;
+        case SignalInputID::PREVIOUS_THEME: setPreviousTheme();                                   return true;
+        case SignalInputID::EXIT:           if (cExitAction != nullptr) {cExitAction->execute();} return true;
+        default:                                                                                  break;
       }
     }
     return false;
@@ -509,13 +511,13 @@ namespace IsoRealms::Equilibria {
     mNewLocation.y = std::clamp(cLocation.y + y, static_cast<double>(cWorld.getMinY()), static_cast<double>(cWorld.getMaxY()));
     mNewLocation.z = std::clamp(cLocation.z + z, static_cast<double>(cWorld.getMinZ()), static_cast<double>(cWorld.getMaxZ()));
     double mSnapInterval = cSelectedTool != nullptr ? cSelectedTool->getSnapInterval() : 1.0;
-    if (isCursorLocked() || (std::abs(x) < STOP_THRESHOLD && !cActiveLeft.get() && !cActiveRight.get())) {
+    if (isCursorLocked() || (std::abs(x) < STOP_THRESHOLD && !cActiveLeft.getState() && !cActiveRight.getState())) {
       mNewLocation.x = Utils::round(mNewLocation.x, mSnapInterval, cXDirection);
     }
-    if (isCursorLocked() || (std::abs(y) < STOP_THRESHOLD && !cActiveUp.get() && !cActiveDown.get())) {
+    if (isCursorLocked() || (std::abs(y) < STOP_THRESHOLD && !cActiveUp.getState() && !cActiveDown.getState())) {
       mNewLocation.y = Utils::round(mNewLocation.y, mSnapInterval, cYDirection);
     }
-    if (isCursorLocked() || (std::abs(z) < STOP_THRESHOLD && !cActiveHigher.get() && !cActiveLower.get())) {
+    if (isCursorLocked() || (std::abs(z) < STOP_THRESHOLD && !cActiveHigher.getState() && !cActiveLower.getState())) {
       mNewLocation.z = Utils::round(mNewLocation.z, mSnapInterval, cZDirection);
     }
     cLocation = mNewLocation;

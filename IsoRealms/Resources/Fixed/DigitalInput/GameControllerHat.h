@@ -19,12 +19,14 @@
 #pragma once
 
 #include <map>
+#include <memory>
 
 #include "IsoRealms/Resources/Type/IDigitalInput.h"
 #include "IsoRealms/Editing/Property/IOptionalObject.h"
 #include "IsoRealms/Input/HatHandler.h"
 
 namespace IsoRealms {
+  class DigitalInput;
   class IComponentData;
 
   /**
@@ -44,6 +46,8 @@ namespace IsoRealms {
      * @throws ArgumentException If the specified name is not known.
      */
     static HatHandler::Direction getDirection(const std::string& name);
+
+    static std::unique_ptr<DigitalInput> createDigitalInput(IComponentData& owner, const std::string& direction);
 
     /**
      * Retrieve the name of the specified direction.  The name is always such that it

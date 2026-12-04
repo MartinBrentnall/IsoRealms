@@ -797,24 +797,6 @@ namespace IsoRealms::Basics {
     cHasFocus = true;
   }
 
-  std::vector<std::string> SequenceEditor::getDigitalInputs() const {
-    std::vector<std::string> mDigitalInputNames;
-    return mDigitalInputNames;
-  }
-
-  std::vector<std::string> SequenceEditor::getAnalogueInputs() const {
-    std::vector<std::string> mAnalogueInputNames;
-    return mAnalogueInputNames;
-  }
-
-  void SequenceEditor::setDigitalInput(const std::string& name, IBoolean* input) {
-    // Nothing to do.
-  }
-
-  void SequenceEditor::setAnalogueInput(const std::string& name, IFloat* input) {
-    // Nothing to do.
-  }
-
   void SequenceEditor::setExitAction(IAction* action) {
     cExitAction = action;
   }

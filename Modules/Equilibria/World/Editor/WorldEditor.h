@@ -59,10 +59,6 @@ namespace IsoRealms::Equilibria {
     void notifyHidden() override;
     void notifyLostFocus() override;
     void notifyGainedFocus() override;
-    std::vector<std::string> getDigitalInputs() const override;
-    std::vector<std::string> getAnalogueInputs() const override;
-    void setDigitalInput(const std::string& name, IBoolean* input) override;
-    void setAnalogueInput(const std::string& name, IFloat* input) override;
     void setExitAction(IAction* action) override;
     bool signal(SignalInputID id);
 
@@ -86,7 +82,7 @@ namespace IsoRealms::Equilibria {
     };
 
     const std::map<std::string, EditorAnalogueInput*> cAnalogueInputsByName; /// Mapping of digital inputs by name.
-    const std::map<std::string, EditorDigitalInput<WorldEditor, SignalInputID>*> cDigitalInputsByName; /// Mapping of digital inputs by name.
+    const std::map<std::string, DigitalControl*> cDigitalInputsByName; /// Mapping of digital inputs by name.
 
     inline static const float SPEED_FAST                          = 0.3f;
     inline static const float SPEED_NORMAL                        = 0.1f;
@@ -114,27 +110,26 @@ namespace IsoRealms::Equilibria {
     EditorAnalogueInput cDistanceInSpeed;
     EditorAnalogueInput cDistanceOutSpeed;
 
-    EditorDigitalInput<WorldEditor, SignalInputID> cActiveLeft;
-    EditorDigitalInput<WorldEditor, SignalInputID> cActiveRight;
-    EditorDigitalInput<WorldEditor, SignalInputID> cActiveUp;
-    EditorDigitalInput<WorldEditor, SignalInputID> cActiveDown;
-    EditorDigitalInput<WorldEditor, SignalInputID> cActiveHigher;
-    EditorDigitalInput<WorldEditor, SignalInputID> cActiveLower;
-    EditorDigitalInput<WorldEditor, SignalInputID> cActiveSlow;
-    EditorDigitalInput<WorldEditor, SignalInputID> cActiveFast;
-    EditorDigitalInput<WorldEditor, SignalInputID> cRotatingView;
-    EditorDigitalInput<WorldEditor, SignalInputID> cZoomingView;
-    EditorDigitalInput<WorldEditor, SignalInputID> cCancel;
-    EditorDigitalInput<WorldEditor, SignalInputID> cConfigureTool;
-    EditorDigitalInput<WorldEditor, SignalInputID> cNextTheme;
-    EditorDigitalInput<WorldEditor, SignalInputID> cNextTool;
-    EditorDigitalInput<WorldEditor, SignalInputID> cPreviousTheme;
-    EditorDigitalInput<WorldEditor, SignalInputID> cPreviousTool;
-    EditorDigitalInput<WorldEditor, SignalInputID> cToolMode;
-    EditorDigitalInput<WorldEditor, SignalInputID> cUseTool;
-    EditorDigitalInput<WorldEditor, SignalInputID> cExit;
+    DigitalControl cActiveLeft;
+    DigitalControl cActiveRight;
+    DigitalControl cActiveUp;
+    DigitalControl cActiveDown;
+    DigitalControl cActiveHigher;
+    DigitalControl cActiveLower;
+    DigitalControl cActiveSlow;
+    DigitalControl cActiveFast;
+    DigitalControl cRotatingView;
+    DigitalControl cZoomingView;
+    DigitalControl cCancel;
+    DigitalControl cConfigureTool;
+    DigitalControl cNextTheme;
+    DigitalControl cNextTool;
+    DigitalControl cPreviousTheme;
+    DigitalControl cPreviousTool;
+    DigitalControl cToolMode;
+    DigitalControl cUseTool;
+    DigitalControl cExit;
 
-    bool cSignalConsumed;
     bool cHasFocus;
 
     IAction* cExitAction;

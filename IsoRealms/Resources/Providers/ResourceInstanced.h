@@ -26,10 +26,14 @@ namespace IsoRealms {
 
   template <typename OWNER, typename BASE, typename TYPE> class ResourceInstanced : public IResourceProvider<OWNER, BASE> {
     public:
-    BASE* getResource(OWNER& owner) override {
+    TYPE* create(OWNER& owner) {
       std::unique_ptr<TYPE> mObject = std::make_unique<TYPE>(owner);
       cInstances.emplace_back(std::move(mObject));
       return cInstances.back().get();
+    }
+
+    BASE* getResource(OWNER& owner) override {
+      return create(owner);
     }
 
     void releaseResource(const BASE* resource) override {

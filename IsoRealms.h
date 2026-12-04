@@ -40,6 +40,7 @@
 #include "IsoRealms/IModuleHandle.h"
 #include "IsoRealms/Input/EditorAnalogueInput.h"
 #include "IsoRealms/Input/EditorDigitalInput.h"
+#include "IsoRealms/Input/DigitalControl.h"
 #include "IsoRealms/Input/HatHandler.h"
 #include "IsoRealms/Lua/LuaBinding.h"
 #include "IsoRealms/Persistence/JSONArray.h"

@@ -18,13 +18,29 @@
  */
 #include "KeyboardKey.h"
 
+#include <sstream>
+
 #include "IsoRealms/IComponentDefiner.h"
+#include "IsoRealms/Persistence/ComponentLoader.h"
+#include "IsoRealms/Persistence/JSONDocument.h"
+#include "IsoRealms/Project/Project.h"
 #include "IsoRealms/Project/Registry/TreeItemInfo.h"
+#include "IsoRealms/Resources/Client/DigitalInput.h"
 #include "IsoRealms/Utils.h"
 
 namespace IsoRealms {
   KeyboardKey::KeyboardKey(IComponentData& owner) :
           cKey(sf::Keyboard::Enter) {
+  }
+
+  std::unique_ptr<DigitalInput> KeyboardKey::createDigitalInput(IComponentData& owner, const std::string& which) {
+    std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(owner);
+    mInput->setID("KeyboardKey");
+    JSONDocument mDocument;
+    JSONObject mConfiguration = mDocument.addObject("mapping");
+    mConfiguration.addString("which", which);
+    ComponentLoader::applyTreeSelectorProperties(owner, *mInput, mConfiguration);
+    return mInput;
   }
 
   bool KeyboardKey::matches(const sf::Event& event) const {
@@ -38,14 +54,14 @@ namespace IsoRealms {
   std::string KeyboardKey::getShortName() const {
     return getName(cKey);
   }
-    
+
   std::string KeyboardKey::getLongName() const {
     return getName(cKey) + " Key";
   }
 
   // TODO: Support localized names.
   std::string KeyboardKey::getLocalizedName() const {
-    const std::string mName = getShortName();
+    const std::string mName = getName(cKey);
     return cKeysByName.find(mName) != cKeysByName.end() ? mName : mName;
   }
 
@@ -59,7 +75,6 @@ namespace IsoRealms {
     });
   }
 
-  // TODO: Support localized names.
   void KeyboardKey::KeyChooser::forEachAvailableTreeItem(std::function<void(const TreeItemInfo&)> getTreeItemInfoFunction) const {
     for (std::map<std::string, sf::Keyboard::Key>::const_iterator i = cKeysByName.begin(); i != cKeysByName.end(); i++) {
       getTreeItemInfoFunction(TreeItemInfo{i->first, i->first});
@@ -72,18 +87,18 @@ namespace IsoRealms {
         return i->first;
       }
     }
-    
+
     // Handle keys that aren't in the name map.
     return UNMAPPED_KEY_PREFIX + Utils::toString(key);
   }
-  
+
   sf::Keyboard::Key KeyboardKey::getKey(const std::string& name) {
     std::map<std::string, sf::Keyboard::Key>::const_iterator i = cKeysByName.find(name);
     if (i == cKeysByName.end()) {
-      
+
       // Handle keys that aren't in the name map.
       if (name.compare(0, UNMAPPED_KEY_PREFIX.length(), UNMAPPED_KEY_PREFIX) == 0) {
-        std::stringstream mStream(name); 
+        std::stringstream mStream(name);
         int mCode;
         mStream >> mCode;
         sf::Keyboard::Key mKeyCode = static_cast<sf::Keyboard::Key>(mCode);

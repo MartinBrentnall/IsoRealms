@@ -24,7 +24,7 @@
 #include "Resources/Fixed/AnalogueInput/DigitalToAnalogueMapping.h"
 #include "Resources/Registry/SequenceTrackRegistry.h"
 #include "BooleanTrigger/BooleanTrigger.h"
-#include "DigitalControl/DigitalControl.h"
+#include "DigitalControl/DigitalControlResource.h"
 #include "FileFont/FileFont.h"
 #include "FileSound/FileSound.h"
 #include "FileTexture/FileTexture.h"
@@ -112,7 +112,7 @@ namespace IsoRealms::Basics {
 
     ComponentTypeDefinition<Basics, AnalogueControl>   cComponentTypeAnalogueControl;
     ComponentTypeDefinition<Basics, BooleanTrigger>    cComponentTypeBooleanTrigger;
-    ComponentTypeDefinition<Basics, DigitalControl>    cComponentTypeDigitalControl;
+    ComponentTypeDefinition<Basics, DigitalControlResource>    cComponentTypeDigitalControl;
     ComponentTypeDefinition<Basics, FileFont>          cComponentTypeFileFont;
     ComponentTypeDefinition<Basics, FileSound>         cComponentTypeFileSound;
     ComponentTypeDefinition<Basics, FileTexture>       cComponentTypeFileTexture;

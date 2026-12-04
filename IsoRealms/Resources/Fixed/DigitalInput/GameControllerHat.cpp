@@ -19,7 +19,10 @@
 #include "GameControllerHat.h"
 
 #include "IsoRealms/IComponentDefiner.h"
+#include "IsoRealms/Persistence/ComponentLoader.h"
+#include "IsoRealms/Persistence/JSONDocument.h"
 #include "IsoRealms/Project/Project.h"
+#include "IsoRealms/Resources/Client/DigitalInput.h"
 #include "IsoRealms/Project/Registry/TreeItemInfo.h"
 #include "IsoRealms/Utils.h"
 
@@ -27,6 +30,16 @@ namespace IsoRealms {
   GameControllerHat::GameControllerHat(IComponentData& owner) :
           cHatHandler(owner.getProject().getApplication().getHatHandler()),
           cDirection(HatHandler::Direction::HAT_RIGHT) {
+  }
+
+  std::unique_ptr<DigitalInput> GameControllerHat::createDigitalInput(IComponentData& owner, const std::string& direction) {
+    std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(owner);
+    mInput->setID("GameControllerHat");
+    JSONDocument mDocument;
+    JSONObject mConfiguration = mDocument.addObject("mapping");
+    mConfiguration.addString("direction", direction);
+    ComponentLoader::applyTreeSelectorProperties(owner, *mInput, mConfiguration);
+    return mInput;
   }
 
   bool GameControllerHat::matches(const sf::Event& event) const {

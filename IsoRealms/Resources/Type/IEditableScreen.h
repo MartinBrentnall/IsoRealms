@@ -34,11 +34,6 @@ namespace IsoRealms {
     virtual void notifyHidden() = 0;
     virtual void notifyLostFocus() = 0;
     virtual void notifyGainedFocus() = 0;
-
-    virtual std::vector<std::string> getDigitalInputs() const = 0;
-    virtual std::vector<std::string> getAnalogueInputs() const = 0;
-    virtual void setDigitalInput(const std::string& name, IBoolean* input) = 0;
-    virtual void setAnalogueInput(const std::string& name, IFloat* input) = 0;
     virtual void setExitAction(IAction* action) = 0;
 
     virtual void setAppearance(IFont* font, float scale) = 0;

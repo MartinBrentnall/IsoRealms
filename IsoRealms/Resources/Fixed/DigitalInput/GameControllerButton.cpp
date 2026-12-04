@@ -21,12 +21,26 @@
 #include <string>
 
 #include "IsoRealms/IComponentDefiner.h"
+#include "IsoRealms/Persistence/ComponentLoader.h"
+#include "IsoRealms/Persistence/JSONDocument.h"
+#include "IsoRealms/Project/Project.h"
+#include "IsoRealms/Resources/Client/DigitalInput.h"
 #include "IsoRealms/Project/Options.h"
 #include "IsoRealms/Project/Registry/TreeItemInfo.h"
 #include "IsoRealms/Utils.h"
 
 namespace IsoRealms {
   GameControllerButton::GameControllerButton(IComponentData& owner) {
+  }
+
+  std::unique_ptr<DigitalInput> GameControllerButton::createDigitalInput(IComponentData& owner, unsigned int button) {
+    std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(owner);
+    mInput->setID("GameControllerButton");
+    JSONDocument mDocument;
+    JSONObject mConfiguration = mDocument.addObject("mapping");
+    mConfiguration.addInteger("button", static_cast<int>(button));
+    ComponentLoader::applyTreeSelectorProperties(owner, *mInput, mConfiguration);
+    return mInput;
   }
 
   bool GameControllerButton::matches(const sf::Event& event) const {

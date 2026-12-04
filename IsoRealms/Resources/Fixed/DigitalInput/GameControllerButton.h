@@ -18,12 +18,15 @@
  */
 #pragma once
 
+#include <memory>
+
 #include <SFML/Window/Joystick.hpp>
 
 #include "IsoRealms/Resources/Type/IDigitalInput.h"
 #include "IsoRealms/Editing/Property/IOptionalObject.h"
 
 namespace IsoRealms {
+  class DigitalInput;
   class IComponentData;
 
   /**
@@ -46,6 +49,8 @@ namespace IsoRealms {
 #endif
 
     GameControllerButton(IComponentData& owner);
+
+    static std::unique_ptr<DigitalInput> createDigitalInput(IComponentData& owner, unsigned int button);
 
     /****************************\
      * Implements IDigitalInput *

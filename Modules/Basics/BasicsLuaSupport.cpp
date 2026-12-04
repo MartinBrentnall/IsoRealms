@@ -73,11 +73,11 @@ namespace IsoRealms {
                                                                           "getMusicVolume",             &Basics::getMusicVolume,
                                                                           "setSoundVolume",             &Basics::setSoundVolume,
                                                                           "setMusicVolume",             &Basics::setMusicVolume);
-      mLua.new_usertype<DigitalControl>("DigitalControl",                 "getInputsString",            &DigitalControl::getInputsString,
-                                                                          "clearCustomInputs",          &DigitalControl::clearCustomInputs,
-                                                                          "addCustomInput",             &DigitalControl::addCustomInput,
-                                                                          "getMappingCount",            &DigitalControl::getMappingCount,
-                                                                          "getMapping",                 &DigitalControl::getMapping);
+      mLua.new_usertype<DigitalControlResource>("DigitalControl",                 "getInputsString",            &DigitalControlResource::getInputsString,
+                                                                          "clearCustomInputs",          &DigitalControlResource::clearCustomInputs,
+                                                                          "addCustomInput",             &DigitalControlResource::addCustomInput,
+                                                                          "getMappingCount",            &DigitalControlResource::getMappingCount,
+                                                                          "getMapping",                 &DigitalControlResource::getMapping);
       mLua.new_usertype<InputSwitch>("InputSwitch",                       "setInputHandler",            &InputSwitch::setInputHandler);
       mLua.new_usertype<Project>("SubProject",                            "setRunning",                 &Project::setRunning,
                                                                           "setEditing",                 &Project::setEditing,

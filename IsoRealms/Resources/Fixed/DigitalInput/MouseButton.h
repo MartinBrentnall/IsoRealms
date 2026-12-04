@@ -19,6 +19,7 @@
 #pragma once
 
 #include <map>
+#include <memory>
 
 #include <SFML/Window/Mouse.hpp>
 
@@ -26,6 +27,7 @@
 #include "IsoRealms/Editing/Property/IOptionalObject.h"
 
 namespace IsoRealms {
+  class DigitalInput;
   class IComponentData;
 
   /**
@@ -33,13 +35,6 @@ namespace IsoRealms {
    */
   class MouseButton : public IDigitalInput {
     public:
-
-    /**
-     * Construct a digital input mapping associated with the specified key.
-     *
-     * @param key The key to associate this digital input mapping with.
-     */
-    MouseButton(const sf::Mouse::Button button);
 
     MouseButton(IComponentData& owner);
 
@@ -55,6 +50,7 @@ namespace IsoRealms {
 
     static sf::Mouse::Button getButton(const std::string& name);
     static std::string getName(const sf::Mouse::Button button);
+    static std::unique_ptr<DigitalInput> createDigitalInput(IComponentData& owner, const std::string& button);
     std::string getResourceModuleName() const override;
     std::string getResourceTypeName() const override;
     

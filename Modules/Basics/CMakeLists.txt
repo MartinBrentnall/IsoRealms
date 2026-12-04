@@ -19,7 +19,7 @@ include_directories(${PROJECT_SOURCE_DIR})
 add_library(Basics MODULE
   AnalogueControl/AnalogueControl.cpp
   BooleanTrigger/BooleanTrigger.cpp
-  DigitalControl/DigitalControl.cpp
+  DigitalControl/DigitalControlResource.cpp
   FileFont/FileFont.cpp
   FileSound/FileSound.cpp
   FileTexture/FileTexture.cpp

@@ -23,7 +23,7 @@
 
 #include "IsoRealms.h"
 
-#include "Modules/Basics/DigitalControl/DigitalControl.h"
+#include "Modules/Basics/DigitalControl/DigitalControlResource.h"
 
 namespace IsoRealms::Basics {
   class Basics;
@@ -55,7 +55,7 @@ namespace IsoRealms::Basics {
 
     // Definition data.
     std::string cDefName;       /// Name of this mapping.
-    DigitalControl cDefControl; /// Digital control to be converted.
+    DigitalControlResource cDefControl; /// Digital control to be converted.
     float cDefOutputValue = 0.0f;      /// Output value when the digital input is on (otherwise 0.0f).
   };
 }

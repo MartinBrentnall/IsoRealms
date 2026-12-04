@@ -19,6 +19,7 @@
 #pragma once
 
 #include <map>
+#include <memory>
 
 #include <SFML/Window/Keyboard.hpp>
 
@@ -26,6 +27,7 @@
 #include "IsoRealms/Editing/Property/IOptionalObject.h"
 
 namespace IsoRealms {
+  class DigitalInput;
   class IComponentData;
 
   /**
@@ -55,6 +57,8 @@ namespace IsoRealms {
      * @throws ArgumentException If the specified key name is not known.
      */
     static sf::Keyboard::Key getKey(const std::string& name);
+
+    static std::unique_ptr<DigitalInput> createDigitalInput(IComponentData& owner, const std::string& which);
     
      /**
       * Retrieve the name of the specified key.  The name is always such that it

@@ -48,22 +48,6 @@ namespace IsoRealms {
     // Nothing to do.
   }
 
-  std::vector<std::string> EditableRegistry::Dummy::Instance::getDigitalInputs() const {
-    return std::vector<std::string>();
-  }
-
-  std::vector<std::string> EditableRegistry::Dummy::Instance::getAnalogueInputs() const {
-    return std::vector<std::string>();
-  }
-
-  void EditableRegistry::Dummy::Instance::setDigitalInput(const std::string& name, IBoolean* input) {
-    // Nothing to do.
-  }
-
-  void EditableRegistry::Dummy::Instance::setAnalogueInput(const std::string& name, IFloat* input) {
-    // Nothing to do.
-  }
-
   void EditableRegistry::Dummy::Instance::setExitAction(IAction* action) {
     // Nothing to do.
   }

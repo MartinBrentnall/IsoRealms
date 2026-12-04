@@ -73,6 +73,12 @@ namespace IsoRealms {
     cPersistingProjectFiles.push_back(cComponentData.getProject().getProjectFile());
   }
 
+  void ComponentLoader::applyTreeSelectorProperties(IComponentData& componentData, ITreeSelectorObject& item, JSONObject object, const Options& hint) {
+    ComponentLoader mLoader(componentData, object);
+    std::vector<std::function<void()>> mLoadedCallbacks;
+    mLoader.loadTreeSelectorResourceProperties(item, object, hint, mLoadedCallbacks);
+  }
+
   ProjectFile* ComponentLoader::getPersistingProjectFile() {
     return cPersistingProjectFiles.empty() ? nullptr : cPersistingProjectFiles.back();
   }

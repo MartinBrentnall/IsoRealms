@@ -18,17 +18,10 @@
  */
 #include "DigitalControl.h"
 
-#include "Modules/Basics/Basics.h"
-
-namespace IsoRealms::Basics {
-  DigitalControl::DigitalControl(IComponentData& owner) :
-            cProject(owner.getProject()),
-            cComponentData(owner),
-            cLuaBinding(owner.getProject().getLuaState(), this) {
-  }
-
-  DigitalControl::DigitalControl(Basics& basics, IComponentData& data) :
-            DigitalControl(data) {
+namespace IsoRealms {
+  DigitalControl::DigitalControl(IComponentData& componentData, std::function<void(bool)> stateChangedCallback) :
+            cComponentData(componentData),
+            cStateChangedCallback(stateChangedCallback) {
   }
 
   void DigitalControl::define(IComponentDefiner& definer) {
@@ -37,22 +30,10 @@ namespace IsoRealms::Basics {
         Utils::removeElementUnique(cDefMapping, &mapping);
       });
     }, [this]()->InputMapping& {
-      std::shared_ptr<DigitalInput> mInput = std::make_shared<DigitalInput>(cComponentData);
+      std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(cComponentData);
       mInput->setID("KeyboardKey");
-      return *cDefMapping.emplace_back(std::make_unique<InputMapping>(mInput));
+      return *cDefMapping.emplace_back(std::make_unique<InputMapping>(std::move(mInput)));
     });
-  }
-
-  void DigitalControl::publish(ResourcePublisher& publisher) {
-    cStateNotifier = publisher.publish<IBoolean>(this,         "", "Digital Inputs");
-    publisher.publish<IInputHandler>(            this,         "", "Digital Inputs");
-    publisher.publish<IBinding>(                 &cLuaBinding, "", "Digital Inputs");
-  }
-
-  void DigitalControl::publish(ResourcePublisher& publisher, const std::string& parentID) {
-    cStateNotifier = publisher.publish<IBoolean>(this,         parentID, "Digital Inputs");
-    publisher.publish<IInputHandler>(            this,         parentID, "Digital Inputs");
-    publisher.publish<IBinding>(                 &cLuaBinding, parentID, "Digital Inputs");
   }
 
   void DigitalControl::reset() {
@@ -65,7 +46,7 @@ namespace IsoRealms::Basics {
     }
   }
   
-  bool DigitalControl::getValue() const {
+  bool DigitalControl::getState() const {
     return cRuntimeState;
   }
   
@@ -80,7 +61,7 @@ namespace IsoRealms::Basics {
 
     if (mActive != cRuntimeState) {
       cRuntimeState = mActive;
-      cStateNotifier->stateChanged();
+      cStateChangedCallback(cRuntimeState);
       return true;
     }
     return false;
@@ -89,7 +70,7 @@ namespace IsoRealms::Basics {
   void DigitalControl::resetInput() {
     if (cRuntimeState) {
       cRuntimeState = false;
-      cStateNotifier->stateChanged();
+      cStateChangedCallback(cRuntimeState);
     }
 
     std::vector<std::unique_ptr<InputMapping>>& mMapping = cRuntimeMapping.empty() ? cDefMapping : cRuntimeMapping;
@@ -98,40 +79,12 @@ namespace IsoRealms::Basics {
     }
   }
 
-  std::string DigitalControl::getInputsString() const {
-    const std::vector<std::unique_ptr<InputMapping>>& mMapping = cRuntimeMapping.empty() ? cDefMapping : cRuntimeMapping;
-    std::string mInputsString;
-    for (const std::unique_ptr<InputMapping>& mInput : mMapping) {
-      if (!mInputsString.empty()) {
-        mInputsString += ", ";
-      }
-      mInputsString += mInput->getShortName();
-    }
-    return mInputsString;
+  void DigitalControl::addDefaultBinding(std::unique_ptr<DigitalInput> input) {
+    cDefMapping.push_back(std::make_unique<InputMapping>(std::move(input)));
   }
 
-  unsigned int DigitalControl::getMappingCount() const {
-    return static_cast<unsigned int>(cRuntimeMapping.empty() ? cDefMapping.size() : cRuntimeMapping.size());
-  }
-
-  std::shared_ptr<DigitalInput> DigitalControl::getMapping(unsigned int index) const {
-    const std::vector<std::unique_ptr<InputMapping>>& mMapping = cRuntimeMapping.empty() ? cDefMapping : cRuntimeMapping;
-    if (index < mMapping.size()) {
-      return mMapping[index]->getInput();
-    }
-    throw ActionException("DigitalInput::getMapping(" + Utils::toString(index) + ") : Index out of range: 0..." + Utils::toString(static_cast<int>(mMapping.size()) - 1) + ")");
-  }
-
-  void DigitalControl::addCustomInput(std::shared_ptr<DigitalInput> input) {
-    cRuntimeMapping.push_back(std::make_unique<InputMapping>(input));
-  }
-
-  void DigitalControl::clearCustomInputs() {
-    cRuntimeMapping.clear();
-  }
-
-  DigitalControl::InputMapping::InputMapping(std::shared_ptr<DigitalInput> input) :
-            cInput(input) {
+  DigitalControl::InputMapping::InputMapping(std::unique_ptr<DigitalInput> input) :
+            cInput(std::move(input)) {
   }
 
   bool DigitalControl::InputMapping::matches(sf::Event& event) const {
@@ -153,11 +106,8 @@ namespace IsoRealms::Basics {
     return (*cInput)->getShortName();
   }
 
-  std::shared_ptr<DigitalInput> DigitalControl::InputMapping::getInput() const {
-    return cInput;
-  }
-
   void DigitalControl::InputMapping::define(IComponentDefiner& definer, std::function<void()> removeFunction) {
     definer.propertyResource("DefaultMapping", *cInput, IComponentDefiner::HINT_INLINE_IMMEDIATE, removeFunction);
   }
 }
+ 

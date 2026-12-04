@@ -438,22 +438,6 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
     cHasFocus = true;
   }
 
-  std::vector<std::string> LayoutEditor::getDigitalInputs() const {
-    return std::vector<std::string>();
-  }
-
-  std::vector<std::string> LayoutEditor::getAnalogueInputs() const {
-    return std::vector<std::string>();
-  }
-
-  void LayoutEditor::setDigitalInput(const std::string& name, IBoolean* input) {
-    // Nothing to do.
-  }
-
-  void LayoutEditor::setAnalogueInput(const std::string& name, IFloat* input) {
-    // Nothing to do.
-  }
-
   void LayoutEditor::setExitAction(IAction* action) {
     cExitAction = action;
   }

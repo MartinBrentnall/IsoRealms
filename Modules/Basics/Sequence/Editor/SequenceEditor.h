@@ -44,10 +44,6 @@ namespace IsoRealms::Basics {
     void notifyHidden() override;
     void notifyLostFocus() override;
     void notifyGainedFocus() override;
-    std::vector<std::string> getDigitalInputs() const override;
-    std::vector<std::string> getAnalogueInputs() const override;
-    void setDigitalInput(const std::string& name, IBoolean* input) override;
-    void setAnalogueInput(const std::string& name, IFloat* input) override;
     void setExitAction(IAction* action) override;
     void setAppearance(IFont* font, float scale) override;
     IScreen* screen() override;
