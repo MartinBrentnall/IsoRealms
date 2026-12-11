@@ -35,9 +35,9 @@ namespace IsoRealms {
 
   std::unique_ptr<DigitalInput> KeyboardKey::createDigitalInput(IComponentData& owner, const std::string& which) {
     std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(owner);
-    mInput->setID("KeyboardKey");
     JSONDocument mDocument;
     JSONObject mConfiguration = mDocument.addObject("mapping");
+    mConfiguration.addString("key", "KeyboardKey");
     mConfiguration.addString("which", which);
     ComponentLoader::applyTreeSelectorProperties(owner, *mInput, mConfiguration);
     return mInput;

@@ -22,7 +22,7 @@
 
 namespace IsoRealms {
   DigitalInput::DigitalInput(IComponentData& owner) :
-            Resource<DigitalInput, IDigitalInput, IComponentData>(owner) {
+            Resource<DigitalInput, IDigitalInput, IComponentData>(owner, owner.getProject().getResource(this, "KeyboardKey", owner)) {
   }
 
   std::string DigitalInput::getTreeItemLabel() const {

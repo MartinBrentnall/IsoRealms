@@ -31,7 +31,6 @@ namespace IsoRealms {
       });
     }, [this]()->InputMapping& {
       std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(cComponentData);
-      mInput->setID("KeyboardKey");
       return *cDefMapping.emplace_back(std::make_unique<InputMapping>(std::move(mInput)));
     });
   }

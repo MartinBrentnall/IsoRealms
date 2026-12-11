@@ -1,0 +1,5 @@
+file(MAKE_DIRECTORY "${BINARY_DIR}/Out")
+file(GLOB DATA_ENTRIES "${SOURCE_DIR}/Data/*")
+file(COPY ${DATA_ENTRIES} DESTINATION "${BINARY_DIR}/Out")
+file(COPY "${LAUNCHER_FILE}" DESTINATION "${BINARY_DIR}/Out")
+file(WRITE "${BINARY_DIR}/Out/.data_copy_stamp" "")

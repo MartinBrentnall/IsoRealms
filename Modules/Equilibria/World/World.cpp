@@ -331,9 +331,9 @@ World::World(Equilibria& equilibria, IComponentData& data) :
   }
 
   void World::removeBoundaryHandler(BoundaryHandler* handler) {
-    std::remove_if(cRuntimeBoundaryHandlers.begin(), cRuntimeBoundaryHandlers.end(), [handler](const std::unique_ptr<BoundaryHandlerInstance>& mHandler) {
+    cRuntimeBoundaryHandlers.erase(std::remove_if(cRuntimeBoundaryHandlers.begin(), cRuntimeBoundaryHandlers.end(), [handler](const std::unique_ptr<BoundaryHandlerInstance>& mHandler) {
       return mHandler->getType() == handler;
-    });
+    }), cRuntimeBoundaryHandlers.end());
   }
 
   void World::addCollisionHandler(std::unique_ptr<CollisionHandlerInstance> handler) {
@@ -341,9 +341,9 @@ World::World(Equilibria& equilibria, IComponentData& data) :
   }
 
   void World::removeCollisionHandler(CollisionHandler* handler) {
-    std::remove_if(cRuntimeCollisionHandlers.begin(), cRuntimeCollisionHandlers.end(), [handler](const std::unique_ptr<CollisionHandlerInstance>& mHandler) {
+    cRuntimeCollisionHandlers.erase(std::remove_if(cRuntimeCollisionHandlers.begin(), cRuntimeCollisionHandlers.end(), [handler](const std::unique_ptr<CollisionHandlerInstance>& mHandler) {
       return mHandler->getType() == handler;
-    });
+    }), cRuntimeCollisionHandlers.end());
   }
 
   void World::physicalObjectTypeChanged(CollisionHandler* handler, const IPhysicalObjectType* oldPhysicalObjectType, const IPhysicalObjectType* newPhysicalObjectType) {

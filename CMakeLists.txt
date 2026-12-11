@@ -91,7 +91,7 @@ add_custom_command(
     -DSOURCE_DIR=${CMAKE_SOURCE_DIR}
     -DBINARY_DIR=${CMAKE_BINARY_DIR}
     -DLAUNCHER_FILE=${LAUNCHER_FILE}
-    -P ${CMAKE_SOURCE_DIR}/cmake/CopyData.cmake
+    -P ${CMAKE_SOURCE_DIR}/CopyData.cmake
   DEPENDS ${DATA_FILES} ${LAUNCHER_FILE}
   COMMENT "Copying Data files to Out"
   VERBATIM

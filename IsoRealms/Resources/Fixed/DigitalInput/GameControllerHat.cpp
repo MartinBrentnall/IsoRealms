@@ -34,9 +34,9 @@ namespace IsoRealms {
 
   std::unique_ptr<DigitalInput> GameControllerHat::createDigitalInput(IComponentData& owner, const std::string& direction) {
     std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(owner);
-    mInput->setID("GameControllerHat");
     JSONDocument mDocument;
     JSONObject mConfiguration = mDocument.addObject("mapping");
+    mConfiguration.addString("key", "GameControllerHat");
     mConfiguration.addString("direction", direction);
     ComponentLoader::applyTreeSelectorProperties(owner, *mInput, mConfiguration);
     return mInput;

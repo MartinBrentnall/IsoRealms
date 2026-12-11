@@ -38,7 +38,6 @@ namespace IsoRealms::Basics {
       });
     }, [this]()->InputMapping& {
       std::shared_ptr<DigitalInput> mInput = std::make_shared<DigitalInput>(cComponentData);
-      mInput->setID("KeyboardKey");
       return *cDefMapping.emplace_back(std::make_unique<InputMapping>(mInput));
     });
   }
