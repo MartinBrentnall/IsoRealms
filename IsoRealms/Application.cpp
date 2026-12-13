@@ -18,6 +18,9 @@
  */
 #include "Application.h"
 
+#include "rapidjson/stringbuffer.h"
+#include "rapidjson/writer.h"
+
 #include "IsoRealms/Exception/ArgumentException.h"
 #include "IsoRealms/Exception/InitException.h"
 #include "IsoRealms/Input/HatHandler.h"
@@ -28,9 +31,6 @@
 #include "IsoRealms/Persistence/ComponentSaver.h"
 #include "IsoRealms/Persistence/JSONDocument.h"
 #include "IsoRealms/Persistence/JSONObject.h"
-
-#include "rapidjson/stringbuffer.h"
-#include "rapidjson/writer.h"
 #include "IsoRealms/Project/Options.h"
 #include "IsoRealms/Project/Project.h"
 #include "IsoRealms/System.h"
