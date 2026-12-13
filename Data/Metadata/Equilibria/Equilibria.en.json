@@ -10,6 +10,25 @@
     "WorldEditorInputs": {
       "description": "Keyboard, mouse, and game controller bindings for the Equilibria world editor.",
       "properties": {
+        "Cancel": {"name": "Cancel", "description": "Cancel the current world editor action."},
+        "ConfigureTool": {"name": "Configure Tool", "description": "Open configuration for the selected world editor tool."},
+        "Exit": {"name": "Exit", "description": "Exit the world editor."},
+        "MoveCursorBackward": {"name": "Move Cursor Backward", "description": "Move the world editor cursor backward."},
+        "MoveCursorDown": {"name": "Move Cursor Down", "description": "Move the world editor cursor down."},
+        "MoveCursorFaster": {"name": "Move Cursor Faster", "description": "Increase world editor cursor movement speed."},
+        "MoveCursorForward": {"name": "Move Cursor Forward", "description": "Move the world editor cursor forward."},
+        "MoveCursorLeft": {"name": "Move Cursor Left", "description": "Move the world editor cursor left."},
+        "MoveCursorRight": {"name": "Move Cursor Right", "description": "Move the world editor cursor right."},
+        "MoveCursorSlower": {"name": "Move Cursor Slower", "description": "Decrease world editor cursor movement speed."},
+        "MoveCursorUp": {"name": "Move Cursor Up", "description": "Move the world editor cursor up."},
+        "MoveView": {"name": "Move View", "description": "Pan the world editor view."},
+        "NextTheme": {"name": "Next Theme", "description": "Select the next world editor theme."},
+        "NextTool": {"name": "Next Tool", "description": "Select the next world editor tool."},
+        "PreviousTheme": {"name": "Previous Theme", "description": "Select the previous world editor theme."},
+        "PreviousTool": {"name": "Previous Tool", "description": "Select the previous world editor tool."},
+        "RotateView": {"name": "Rotate View", "description": "Rotate the world editor view."},
+        "ToolMode": {"name": "Tool Mode", "description": "Toggle world editor tool mode."},
+        "UseTool": {"name": "Use Tool", "description": "Use the active world editor tool."}
       }
     },
     "CameraGameplay": {
