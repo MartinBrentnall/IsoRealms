@@ -52,6 +52,8 @@ namespace IsoRealms::Equilibria {
   template <typename TYPE> struct ResourceContainerTraits;
   template <typename TYPE> struct ComponentContainerTraits;
 
+  class WorldEditor;
+
   class Equilibria : public IModuleHandle {
     public:
     
@@ -216,6 +218,8 @@ namespace IsoRealms::Equilibria {
     void setPreviousTheme();
     void applyDefaultThemes();
 
+    void bindWorldEditorInputs(WorldEditor& editor);
+
     // TODO: Replace with local bindings.
     void bind(Alien* alien);
     void bind(Player* player);
@@ -237,6 +241,8 @@ namespace IsoRealms::Equilibria {
     void updateRuntime(unsigned int milliseconds) override;
     void updateEditing(unsigned int milliseconds) override;
     void reset() override;
+    void input(sf::Event& event) override;
+    void resetInput() override;
 
     void remove(IWorldEditorTool* resource);
     
@@ -284,6 +290,28 @@ namespace IsoRealms::Equilibria {
     // External interfaces.
     Project& cProject;
     IComponentTypeRegistry& cModule;
+    IComponentData& cComponentData;
+
+    const std::map<std::string, DigitalControl*> cWorldEditorDigitalInputsByName;
+    DigitalControl cActiveLeft;
+    DigitalControl cActiveRight;
+    DigitalControl cActiveUp;
+    DigitalControl cActiveDown;
+    DigitalControl cActiveHigher;
+    DigitalControl cActiveLower;
+    DigitalControl cActiveSlow;
+    DigitalControl cActiveFast;
+    DigitalControl cRotatingView;
+    DigitalControl cZoomingView;
+    DigitalControl cCancel;
+    DigitalControl cConfigureTool;
+    DigitalControl cNextTheme;
+    DigitalControl cNextTool;
+    DigitalControl cPreviousTheme;
+    DigitalControl cPreviousTool;
+    DigitalControl cToolMode;
+    DigitalControl cUseTool;
+    DigitalControl cExit;
 
     // Basic world editing tools.
     DeleteTool     cToolDelete;

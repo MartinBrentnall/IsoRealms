@@ -40,12 +40,11 @@
     * when they exist, and default physical input mappings when user-defined
     * physicalinput mappings do not exist.
     */
-   class DigitalControl final {
+   class DigitalControl final : public IBoolean {
      public:
-     DigitalControl(IComponentData& componentData, std::function<void(bool)> stateChangedCallback);
+     DigitalControl(IComponentData& componentData, std::function<void(bool)> stateChangedCallback = nullptr);
      void define(IComponentDefiner& definer);
      void reset();
-     bool getState() const;
      bool input(sf::Event& event);
      void resetInput();
  
@@ -54,6 +53,11 @@
       */
      void addDefaultBinding(std::unique_ptr<DigitalInput> input);
  
+     /**********************\
+      * IBoolean Interface *
+     \**********************/
+     bool getValue() const override;
+
      /***********************\
       * Scripting Interface *
      \***********************/

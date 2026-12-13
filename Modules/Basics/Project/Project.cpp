@@ -264,14 +264,27 @@ namespace IsoRealms::Basics {
   }
 
   bool Project::input(sf::Event& event) {
-    if (cRuntimeProject != nullptr) {
+    if (cRuntimeProject == nullptr) {
+      return false;
+    }
+    if (cRuntimeRunning) {
       return cRuntimeProject->input(event);
+    }
+    if (cRuntimeEditing) {
+      cRuntimeProject->inputEditing(event);
     }
     return false;
   }
 
   void Project::resetInput() {
-    // Nothing to do.
+    if (cRuntimeProject == nullptr) {
+      return;
+    }
+    if (cRuntimeRunning) {
+      cRuntimeProject->resetInput();
+    } else if (cRuntimeEditing) {
+      cRuntimeProject->resetInputEditing();
+    }
   }
 
   void Project::renderScreen(float scale, float aspectRatio) const {

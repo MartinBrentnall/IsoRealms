@@ -45,10 +45,6 @@ namespace IsoRealms {
     }
   }
   
-  bool DigitalControl::getState() const {
-    return cRuntimeState;
-  }
-  
   bool DigitalControl::input(sf::Event& event) {
     std::vector<std::unique_ptr<InputMapping>>& mMapping = cRuntimeMapping.empty() ? cDefMapping : cRuntimeMapping;
     bool mActive = false;
@@ -60,7 +56,9 @@ namespace IsoRealms {
 
     if (mActive != cRuntimeState) {
       cRuntimeState = mActive;
-      cStateChangedCallback(cRuntimeState);
+      if (cStateChangedCallback) {
+        cStateChangedCallback(cRuntimeState);
+      }
       return true;
     }
     return false;
@@ -69,7 +67,9 @@ namespace IsoRealms {
   void DigitalControl::resetInput() {
     if (cRuntimeState) {
       cRuntimeState = false;
-      cStateChangedCallback(cRuntimeState);
+      if (cStateChangedCallback) {
+        cStateChangedCallback(cRuntimeState);
+      }
     }
 
     std::vector<std::unique_ptr<InputMapping>>& mMapping = cRuntimeMapping.empty() ? cDefMapping : cRuntimeMapping;
@@ -82,6 +82,10 @@ namespace IsoRealms {
     cDefMapping.push_back(std::make_unique<InputMapping>(std::move(input)));
   }
 
+  bool DigitalControl::getValue() const {
+    return cRuntimeState;
+  }
+  
   DigitalControl::InputMapping::InputMapping(std::unique_ptr<DigitalInput> input) :
             cInput(std::move(input)) {
   }

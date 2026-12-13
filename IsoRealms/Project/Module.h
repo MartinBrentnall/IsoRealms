@@ -58,6 +58,8 @@ namespace IsoRealms {
     void updateRuntime(unsigned int milliseconds);
     void updateEditing(unsigned int milliseconds);
     void reset();
+    void input(sf::Event& event);
+    void resetInput();
     std::string getName();
     std::string getLongName() const;
     std::string getDescription() const;

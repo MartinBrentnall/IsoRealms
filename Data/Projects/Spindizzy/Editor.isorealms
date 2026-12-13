@@ -1030,6 +1030,11 @@
             "inputs": [
               {
                 "input": {
+                  "key": "Basics/Project/Project"
+                }
+              },
+              {
+                "input": {
                   "key": "Basics/InputSwitch/DirectConfigurerInput"
                 }
               },

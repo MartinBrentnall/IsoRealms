@@ -120,24 +120,6 @@ namespace IsoRealms {
 //           }
 //         }
         
-        case sf::Event::KeyPressed: {
-          switch (event.key.code) {
-            case sf::Keyboard::F2: {
-              selectToolRelative(-1);
-              return true;
-            }
-
-            case sf::Keyboard::F3: {
-              selectToolRelative(1);
-              return true;
-            }
-
-            default: {
-              break;
-            }
-          }
-        }
-
         default: {
           break;
         }

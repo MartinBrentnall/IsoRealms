@@ -21,6 +21,8 @@
 #include <memory>
 #include <vector>
 
+#include <SFML/Window/Event.hpp>
+
 namespace IsoRealms {
   class JSONObject;
   class IProperty;
@@ -37,6 +39,8 @@ namespace IsoRealms {
     virtual void updateRuntime(unsigned int milliseconds) = 0;
     virtual void updateEditing(unsigned int milliseconds) = 0;
     virtual void reset() = 0;
+    virtual void input(sf::Event& event) {}
+    virtual void resetInput() {}
 
     template <typename COMPONENT_TYPE_DEFINITION> void updateInputs2(COMPONENT_TYPE_DEFINITION& resources, int milliseconds) {
       for (auto* mComponent : resources) {

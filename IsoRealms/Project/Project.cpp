@@ -195,9 +195,33 @@ namespace IsoRealms {
 
   bool Project::input(sf::Event& event) {
     cProcessingInput = true;
+    for (const std::unique_ptr<Module>& mModule : cDefModules) {
+      mModule->input(event);
+    }
     bool mProcessed = (**cDefInputHandler)->input(event);
     cProcessingInput = false;
     return mProcessed;
+  }
+
+  void Project::inputEditing(sf::Event& event) {
+    cProcessingInput = true;
+    for (const std::unique_ptr<Module>& mModule : cDefModules) {
+      mModule->input(event);
+    }
+    cProcessingInput = false;
+  }
+
+  void Project::resetInput() {
+    for (const std::unique_ptr<Module>& mModule : cDefModules) {
+      mModule->resetInput();
+    }
+    (**cDefInputHandler)->resetInput();
+  }
+
+  void Project::resetInputEditing() {
+    for (const std::unique_ptr<Module>& mModule : cDefModules) {
+      mModule->resetInput();
+    }
   }
 
   void Project::updateRuntime(unsigned int milliseconds) {

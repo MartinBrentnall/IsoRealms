@@ -789,6 +789,7 @@ World::World(Equilibria& equilibria, IComponentData& data) :
 
   IEditableScreen* World::createEditableScreen(Project* project, IDialogManager& dialogManager) {
     std::unique_ptr<WorldEditor> mScreen = std::make_unique<WorldEditor>(*project, *this, dialogManager);
+    cEquilibria.bindWorldEditorInputs(*mScreen);
     for (std::unique_ptr<Zone>& mZone : cDefZones) {
       mZone->registerView(*mScreen.get());
     }

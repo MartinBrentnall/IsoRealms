@@ -18,10 +18,54 @@
  */
 #include "Equilibria.h"
 
+#include "IsoRealms/Project/Module.h"
+#include "World/Editor/WorldEditor.h"
+
 namespace IsoRealms::Equilibria {
   Equilibria::Equilibria(Project& project, IComponentTypeRegistry& registry) :
             cProject(project),
             cModule(registry),
+            cComponentData(static_cast<IComponentData&>(static_cast<Module&>(registry))),
+            cWorldEditorDigitalInputsByName({
+              {"MoveCursorBackward", &cActiveDown},
+              {"MoveCursorDown",     &cActiveLower},
+              {"MoveCursorFaster",   &cActiveFast},
+              {"MoveCursorForward",  &cActiveUp},
+              {"MoveCursorLeft",     &cActiveLeft},
+              {"MoveCursorRight",    &cActiveRight},
+              {"MoveCursorSlower",   &cActiveSlow},
+              {"MoveCursorUp",       &cActiveHigher},
+              {"MoveView",           &cZoomingView},
+              {"RotateView",         &cRotatingView},
+              {"Cancel",             &cCancel},
+              {"ConfigureTool",      &cConfigureTool},
+              {"NextTheme",          &cNextTheme},
+              {"NextTool",           &cNextTool},
+              {"PreviousTheme",      &cPreviousTheme},
+              {"PreviousTool",       &cPreviousTool},
+              {"ToolMode",           &cToolMode},
+              {"UseTool",            &cUseTool},
+              {"Exit",               &cExit},
+            }),
+            cActiveLeft(   cComponentData),
+            cActiveRight(  cComponentData),
+            cActiveUp(     cComponentData),
+            cActiveDown(   cComponentData),
+            cActiveHigher( cComponentData),
+            cActiveLower(  cComponentData),
+            cActiveSlow(   cComponentData),
+            cActiveFast(   cComponentData),
+            cRotatingView( cComponentData),
+            cZoomingView(  cComponentData),
+            cCancel(       cComponentData),
+            cConfigureTool(cComponentData),
+            cNextTheme(    cComponentData),
+            cNextTool(     cComponentData),
+            cPreviousTheme(cComponentData),
+            cPreviousTool( cComponentData),
+            cToolMode(     cComponentData),
+            cUseTool(      cComponentData),
+            cExit(         cComponentData),
             cToolDelete(),
             cToolProperties(),
             cToolCopyZone(ZoneTool::Type::COPY),
@@ -65,6 +109,37 @@ namespace IsoRealms::Equilibria {
     registry.add(&cComponentWorldView,        "WorldView");
     registry.add(&cComponentZone,             "Zone");
     registry.add(&cComponentZoneObject,       "ZoneObject");
+
+    cCancel.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "Escape"));
+    cCancel.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 1));
+    cConfigureTool.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "F3"));
+    cConfigureTool.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 2));
+    cActiveDown.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "ArrowDown"));
+    cActiveLower.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "PageDown"));
+    cActiveLower.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 4));
+    cActiveFast.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "LeftControl"));
+    cActiveUp.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "ArrowUp"));
+    cActiveLeft.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "ArrowLeft"));
+    cActiveRight.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "ArrowRight"));
+    cActiveSlow.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "LeftShift"));
+    cActiveHigher.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "PageUp"));
+    cActiveHigher.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 5));
+    cZoomingView.addDefaultBinding(MouseButton::createDigitalInput(cComponentData, "Right"));
+    cNextTheme.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "End"));
+    cNextTheme.addDefaultBinding(GameControllerHat::createDigitalInput(cComponentData, "Up"));
+    cNextTool.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "F2"));
+    cNextTool.addDefaultBinding(GameControllerHat::createDigitalInput(cComponentData, "Right"));
+    cPreviousTheme.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "Home"));
+    cPreviousTheme.addDefaultBinding(GameControllerHat::createDigitalInput(cComponentData, "Down"));
+    cPreviousTool.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "F1"));
+    cPreviousTool.addDefaultBinding(GameControllerHat::createDigitalInput(cComponentData, "Left"));
+    cRotatingView.addDefaultBinding(MouseButton::createDigitalInput(cComponentData, "Left"));
+    cToolMode.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "Tab"));
+    cToolMode.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 3));
+    cUseTool.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "Space"));
+    cUseTool.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 0));
+    cExit.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "Escape"));
+    cExit.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 9));
   }
   
   void Equilibria::init(std::function<void()> initialiser) {
@@ -272,6 +347,12 @@ namespace IsoRealms::Equilibria {
     }
   }
 
+  void Equilibria::bindWorldEditorInputs(WorldEditor& editor) {
+    for (const std::pair<const std::string, DigitalControl*>& mPair : cWorldEditorDigitalInputsByName) {
+      editor.setDigitalInput(mPair.first, mPair.second);
+    }
+  }
+
   void Equilibria::bind( Player* value) {cRuntimeParameterPlayer.setValue(value);}
   void Equilibria::bind1(Zone*   value) {cRuntimeParameterZone1.setValue( value);}
   void Equilibria::bind2(Zone*   value) {cRuntimeParameterZone2.setValue( value);}
@@ -320,6 +401,18 @@ namespace IsoRealms::Equilibria {
     add<IWorldEditorTool>(&cToolCopyZone,   TOOL_COPY_ZONE,   TOOL_COPY_ZONE);
     add<IWorldEditorTool>(&cToolMoveZone,   TOOL_MOVE_ZONE,   TOOL_MOVE_ZONE);
     add<IWorldEditorTool>(&cToolDeleteZone, TOOL_DELETE_ZONE, TOOL_DELETE_ZONE);
+  }
+
+  void Equilibria::input(sf::Event& event) {
+    for (std::pair<std::string, DigitalControl*> mPair : cWorldEditorDigitalInputsByName) {
+      mPair.second->input(event);
+    }
+  }
+
+  void Equilibria::resetInput() {
+    for (std::pair<std::string, DigitalControl*> mPair : cWorldEditorDigitalInputsByName) {
+      mPair.second->resetInput();
+    }
   }
 
   void Equilibria::updateInputs(unsigned int milliseconds) {

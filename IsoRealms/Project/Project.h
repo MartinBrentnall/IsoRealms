@@ -82,6 +82,9 @@ namespace IsoRealms {
     void reset(Options& options);
     void reset(const ProjectLaunchConfiguration* configuration);
     bool input(sf::Event& event);
+    void inputEditing(sf::Event& event);
+    void resetInput();
+    void resetInputEditing();
     void updateRuntime(unsigned int milliseconds);
     void updateRuntimeComplete();
     void render(float aspectRatio);

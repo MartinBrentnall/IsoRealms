@@ -99,6 +99,14 @@ namespace IsoRealms {
   void Module::reset() {
     cModule->reset();
   }
+
+  void Module::input(sf::Event& event) {
+    cModule->input(event);
+  }
+
+  void Module::resetInput() {
+    cModule->resetInput();
+  }
   
   ComponentType* Module::getComponentType(const std::string& id) {
     std::map<std::string, std::unique_ptr<ComponentType>>::iterator mComponentType = cComponentTypes.find(id);
