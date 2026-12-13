@@ -21,6 +21,7 @@
 #include <string>
 
 #include "IsoRealms/IComponentDefiner.h"
+#include "IsoRealms/Input/DigitalControl.h"
 #include "IsoRealms/Persistence/ComponentLoader.h"
 #include "IsoRealms/Persistence/JSONDocument.h"
 #include "IsoRealms/Project/Project.h"
@@ -33,13 +34,13 @@ namespace IsoRealms {
   GameControllerButton::GameControllerButton(IComponentData& owner) {
   }
 
-  std::unique_ptr<DigitalInput> GameControllerButton::createDigitalInput(IComponentData& owner, unsigned int button) {
-    std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(owner);
+  std::unique_ptr<DigitalInput> GameControllerButton::createDigitalInput(DigitalControl& control, unsigned int button) {
+    std::unique_ptr<DigitalInput> mInput = control.createBoundDigitalInput();
     JSONDocument mDocument;
     JSONObject mConfiguration = mDocument.addObject("mapping");
     mConfiguration.addString("key", "GameControllerButton");
     mConfiguration.addInteger("button", static_cast<int>(button));
-    ComponentLoader::applyTreeSelectorProperties(owner, *mInput, mConfiguration);
+    ComponentLoader::applyTreeSelectorProperties(control.getComponentData(), *mInput, mConfiguration);
     return mInput;
   }
 

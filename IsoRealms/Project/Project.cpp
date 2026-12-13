@@ -54,6 +54,7 @@ namespace IsoRealms {
           cProcessingInput(false),
           cRuntimeUpdatingRuntime(false),
           cRuntimeResetPostponed(false),
+          cSavePreferencesPending(false),
           cQuitAction(*this) {
     add<IBinding, IBinding>(&cLuaBindingApplication, "Application", "Application");
     add<IBinding, IBinding>(&cLuaBindingProject,     "Project",     "Project");
@@ -175,6 +176,21 @@ namespace IsoRealms {
   void Project::savePreferences() {
     std::unique_ptr<IComponentDefiner> mSaver = cApplication.createComponentSaver(*this);
     definePreferences(*mSaver);
+  }
+
+  void Project::savePreferencesLater() {
+    if (cSavePreferencesPending) {
+      return;
+    }
+    cSavePreferencesPending = true;
+    updateLater([this]() {
+      cSavePreferencesPending = false;
+      savePreferences();
+    });
+  }
+
+  void Project::flushDeferredTasks() {
+    updateTasks();
   }
   
   Module* Project::getModule(const std::string& name) {

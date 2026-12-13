@@ -80,6 +80,8 @@ namespace IsoRealms {
     void definePreferences(IComponentDefiner& definer);
     void loadPreferences();
     void savePreferences();
+    void savePreferencesLater();
+    void flushDeferredTasks();
 
     void reset();
     void reset(Options& options);
@@ -299,6 +301,7 @@ namespace IsoRealms {
     std::vector<IAction*> cPostponedActions; /// List of postponed actions to be executed at next update cycle.
     bool cRuntimeUpdatingRuntime;            /// Flag is set when update cycle is being performed.
     bool cRuntimeResetPostponed;             /// Falg is set when a reset is postponed to be performed upon completion of the update cycle.
+    bool cSavePreferencesPending;            /// Coalesces multiple savePreferencesLater requests into one update task.
 
     // Resources to expose Project data.
     QuitAction cQuitAction;

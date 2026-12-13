@@ -18,6 +18,8 @@
  */
 #pragma once
 
+#include <functional>
+
 #include "IsoRealms/Resources/Type/IDigitalInput.h"
 #include "IsoRealms/IComponentData.h"
 
@@ -26,9 +28,14 @@
 namespace IsoRealms {
   class DigitalInput : public Resource<DigitalInput, IDigitalInput, IComponentData> {
     public:
-    DigitalInput(IComponentData& owner);
+    DigitalInput(IComponentData& owner, std::function<void()> mappingChangedListener = nullptr);
+
+    void stateChanged() override;
 
     std::string getTreeItemLabel() const override;
+
+    private:
+    std::function<void()> cMappingChangedListener;
   };
 }
  

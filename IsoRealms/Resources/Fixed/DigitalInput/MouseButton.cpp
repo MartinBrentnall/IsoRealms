@@ -19,6 +19,7 @@
 #include "MouseButton.h"
 
 #include "IsoRealms/IComponentDefiner.h"
+#include "IsoRealms/Input/DigitalControl.h"
 #include "IsoRealms/Persistence/ComponentLoader.h"
 #include "IsoRealms/Persistence/JSONDocument.h"
 #include "IsoRealms/Project/Project.h"
@@ -31,13 +32,13 @@ namespace IsoRealms {
           cButton(sf::Mouse::Left) {
   }
 
-  std::unique_ptr<DigitalInput> MouseButton::createDigitalInput(IComponentData& owner, const std::string& button) {
-    std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(owner);
+  std::unique_ptr<DigitalInput> MouseButton::createDigitalInput(DigitalControl& control, const std::string& button) {
+    std::unique_ptr<DigitalInput> mInput = control.createBoundDigitalInput();
     JSONDocument mDocument;
     JSONObject mConfiguration = mDocument.addObject("mapping");
     mConfiguration.addString("key", "MouseButton");
     mConfiguration.addString("button", button);
-    ComponentLoader::applyTreeSelectorProperties(owner, *mInput, mConfiguration);
+    ComponentLoader::applyTreeSelectorProperties(control.getComponentData(), *mInput, mConfiguration);
     return mInput;
   }
 

@@ -27,6 +27,7 @@
 #include "IsoRealms/Editing/Property/IOptionalObject.h"
 
 namespace IsoRealms {
+  class DigitalControl;
   class DigitalInput;
   class IComponentData;
 
@@ -50,7 +51,7 @@ namespace IsoRealms {
 
     static sf::Mouse::Button getButton(const std::string& name);
     static std::string getName(const sf::Mouse::Button button);
-    static std::unique_ptr<DigitalInput> createDigitalInput(IComponentData& owner, const std::string& button);
+    static std::unique_ptr<DigitalInput> createDigitalInput(DigitalControl& control, const std::string& button);
     std::string getResourceModuleName() const override;
     std::string getResourceTypeName() const override;
     

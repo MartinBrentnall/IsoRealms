@@ -137,6 +137,7 @@ namespace IsoRealms::Basics {
   
   void ProjectConfigurer::hide() {
     if (cPreferencesProject != nullptr) {
+      cPreferencesProject->flushDeferredTasks();
       cPreferencesProject->savePreferences();
       cPreferencesProject = nullptr;
     }

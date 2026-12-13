@@ -175,7 +175,7 @@ namespace IsoRealms {
     virtual void array(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint = Options::EMPTY) = 0;
     virtual void fixedArray(const std::string& key, IFixedArraySource& source, const Options& hint = Options::EMPTY) = 0;
 
-    /** Loads, saves, or presents UI for one module's user preferences (when hasPreferences()). Declared last so existing module vtables keep stable indices for earlier methods. */
+    /** Loads, saves, or presents UI for one module's user preferences (when hasPreferences()). */
     virtual void scopeModulePreferences(Module& module) = 0;
 
     template <typename CONTAINER, typename VALUE_FUNC, typename PROPERTY_FUNC, typename ADD_FUNC>

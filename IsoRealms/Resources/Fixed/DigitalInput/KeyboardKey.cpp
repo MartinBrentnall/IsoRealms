@@ -21,6 +21,7 @@
 #include <sstream>
 
 #include "IsoRealms/IComponentDefiner.h"
+#include "IsoRealms/Input/DigitalControl.h"
 #include "IsoRealms/Persistence/ComponentLoader.h"
 #include "IsoRealms/Persistence/JSONDocument.h"
 #include "IsoRealms/Project/Project.h"
@@ -33,13 +34,13 @@ namespace IsoRealms {
           cKey(sf::Keyboard::Enter) {
   }
 
-  std::unique_ptr<DigitalInput> KeyboardKey::createDigitalInput(IComponentData& owner, const std::string& which) {
-    std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(owner);
+  std::unique_ptr<DigitalInput> KeyboardKey::createDigitalInput(DigitalControl& control, const std::string& which) {
+    std::unique_ptr<DigitalInput> mInput = control.createBoundDigitalInput();
     JSONDocument mDocument;
     JSONObject mConfiguration = mDocument.addObject("mapping");
     mConfiguration.addString("key", "KeyboardKey");
     mConfiguration.addString("which", which);
-    ComponentLoader::applyTreeSelectorProperties(owner, *mInput, mConfiguration);
+    ComponentLoader::applyTreeSelectorProperties(control.getComponentData(), *mInput, mConfiguration);
     return mInput;
   }
 

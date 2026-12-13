@@ -18,10 +18,25 @@
  */
 #include "DigitalControl.h"
 
+#include "IsoRealms/Resources/Client/DigitalInput.h"
+
 namespace IsoRealms {
-  DigitalControl::DigitalControl(IComponentData& componentData, std::function<void(bool)> stateChangedCallback) :
+  DigitalControl::DigitalControl(IComponentData& componentData, std::function<void(bool)> stateChangedCallback, std::function<void()> mappingsChangedCallback) :
             cComponentData(componentData),
-            cStateChangedCallback(stateChangedCallback) {
+            cStateChangedCallback(stateChangedCallback),
+            cMappingsChangedCallback(mappingsChangedCallback) {
+  }
+
+  void DigitalControl::notifyMappingsChanged() {
+    if (cMappingsChangedCallback) {
+      cMappingsChangedCallback();
+    }
+  }
+
+  std::unique_ptr<DigitalInput> DigitalControl::createBoundDigitalInput() {
+    return std::make_unique<DigitalInput>(cComponentData, [this]() {
+      notifyMappingsChanged();
+    });
   }
 
   void DigitalControl::define(IComponentDefiner& definer) {
@@ -29,10 +44,12 @@ namespace IsoRealms {
       definer.array("mappings", cDefMapping, [](const std::unique_ptr<InputMapping>& mMapping)->InputMapping& {return *mMapping;}, [this, &definer](InputMapping& mapping) {
         mapping.define(definer, [this, &mapping]() {
           Utils::removeElementUnique(cDefMapping, &mapping);
+          notifyMappingsChanged();
         });
       }, [this]()->InputMapping& {
-        std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(cComponentData);
-        return *cDefMapping.emplace_back(std::make_unique<InputMapping>(std::move(mInput)));
+        InputMapping& mMapping = *cDefMapping.emplace_back(std::make_unique<InputMapping>(createBoundDigitalInput()));
+        notifyMappingsChanged();
+        return mMapping;
       });
     }, nullptr, IComponentDefiner::resourceMetadataHint("", "DigitalControl") + IComponentDefiner::HINT_INLINE);
   }
@@ -84,6 +101,10 @@ namespace IsoRealms {
     cDefMapping.push_back(std::make_unique<InputMapping>(std::move(input)));
   }
 
+  IComponentData& DigitalControl::getComponentData() {
+    return cComponentData;
+  }
+
   bool DigitalControl::getValue() const {
     return cRuntimeState;
   }
@@ -115,4 +136,3 @@ namespace IsoRealms {
     definer.propertyResource("mapping", *cInput, IComponentDefiner::HINT_INLINE_IMMEDIATE, removeFunction);
   }
 }
- 

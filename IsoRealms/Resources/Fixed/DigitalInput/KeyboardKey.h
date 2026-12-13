@@ -27,6 +27,7 @@
 #include "IsoRealms/Editing/Property/IOptionalObject.h"
 
 namespace IsoRealms {
+  class DigitalControl;
   class DigitalInput;
   class IComponentData;
 
@@ -58,7 +59,7 @@ namespace IsoRealms {
      */
     static sf::Keyboard::Key getKey(const std::string& name);
 
-    static std::unique_ptr<DigitalInput> createDigitalInput(IComponentData& owner, const std::string& which);
+    static std::unique_ptr<DigitalInput> createDigitalInput(DigitalControl& control, const std::string& which);
     
      /**
       * Retrieve the name of the specified key.  The name is always such that it

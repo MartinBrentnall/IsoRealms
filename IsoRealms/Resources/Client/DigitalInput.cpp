@@ -21,12 +21,19 @@
 #include "IsoRealms/Project/Project.h"
 
 namespace IsoRealms {
-  DigitalInput::DigitalInput(IComponentData& owner) :
-            Resource<DigitalInput, IDigitalInput, IComponentData>(owner, owner.getProject().getResource(this, "KeyboardKey", owner)) {
+  DigitalInput::DigitalInput(IComponentData& owner, std::function<void()> mappingChangedListener) :
+            Resource<DigitalInput, IDigitalInput, IComponentData>(owner, owner.getProject().getResource(this, "KeyboardKey", owner)),
+            cMappingChangedListener(std::move(mappingChangedListener)) {
   }
 
   std::string DigitalInput::getTreeItemLabel() const {
     return Resource::getTreeItemLabel() + " (" + cResource->getLocalizedName() + ")";
+  }
+
+  void DigitalInput::stateChanged() {
+    if (cMappingChangedListener) {
+      cMappingChangedListener();
+    }
   }
 }
  

@@ -57,6 +57,10 @@ namespace IsoRealms {
     return JSONObject(*this, cDocument[name]);
   }
 
+  JSONObject JSONDocument::getRootObject() {
+    return JSONObject(*this, cDocument);
+  }
+
   std::string JSONDocument::getString(const std::string& name, const std::string& defaultValue) const {
     return cDocument.HasMember(name) ? cDocument[name].GetString() : defaultValue;
   }

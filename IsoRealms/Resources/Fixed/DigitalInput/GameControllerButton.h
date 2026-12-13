@@ -26,6 +26,7 @@
 #include "IsoRealms/Editing/Property/IOptionalObject.h"
 
 namespace IsoRealms {
+  class DigitalControl;
   class DigitalInput;
   class IComponentData;
 
@@ -50,7 +51,7 @@ namespace IsoRealms {
 
     GameControllerButton(IComponentData& owner);
 
-    static std::unique_ptr<DigitalInput> createDigitalInput(IComponentData& owner, unsigned int button);
+    static std::unique_ptr<DigitalInput> createDigitalInput(DigitalControl& control, unsigned int button);
 
     /****************************\
      * Implements IDigitalInput *

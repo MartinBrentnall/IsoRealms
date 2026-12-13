@@ -42,7 +42,7 @@
     */
    class DigitalControl final : public IBoolean {
      public:
-     DigitalControl(IComponentData& componentData, std::function<void(bool)> stateChangedCallback = nullptr);
+     DigitalControl(IComponentData& componentData, std::function<void(bool)> stateChangedCallback = nullptr, std::function<void()> mappingsChangedCallback = nullptr);
      void define(IComponentDefiner& definer);
      void reset();
      bool input(sf::Event& event);
@@ -52,6 +52,11 @@
       * Add a default physical input binding owned by this control.
       */
      void addDefaultBinding(std::unique_ptr<DigitalInput> input);
+
+     IComponentData& getComponentData();
+
+     /** Create a DigitalInput that notifies this control when its mapping changes. */
+     std::unique_ptr<DigitalInput> createBoundDigitalInput();
  
      /**********************\
       * IBoolean Interface *
@@ -78,9 +83,12 @@
        bool cState = false;
      };
  
+     void notifyMappingsChanged();
+
      // External interfaces.
      IComponentData& cComponentData;
      std::function<void(bool)> cStateChangedCallback;
+     std::function<void()> cMappingsChangedCallback;
  
      // Definition data.
      std::vector<std::unique_ptr<InputMapping>> cDefMapping; /// Default input mapping.

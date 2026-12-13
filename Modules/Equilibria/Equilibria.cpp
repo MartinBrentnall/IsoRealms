@@ -47,25 +47,25 @@ namespace IsoRealms::Equilibria {
               {"UseTool",            &cUseTool},
               {"Exit",               &cExit},
             }),
-            cActiveLeft(   cComponentData),
-            cActiveRight(  cComponentData),
-            cActiveUp(     cComponentData),
-            cActiveDown(   cComponentData),
-            cActiveHigher( cComponentData),
-            cActiveLower(  cComponentData),
-            cActiveSlow(   cComponentData),
-            cActiveFast(   cComponentData),
-            cRotatingView( cComponentData),
-            cZoomingView(  cComponentData),
-            cCancel(       cComponentData),
-            cConfigureTool(cComponentData),
-            cNextTheme(    cComponentData),
-            cNextTool(     cComponentData),
-            cPreviousTheme(cComponentData),
-            cPreviousTool( cComponentData),
-            cToolMode(     cComponentData),
-            cUseTool(      cComponentData),
-            cExit(         cComponentData),
+            cActiveLeft(   cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cActiveRight(  cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cActiveUp(     cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cActiveDown(   cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cActiveHigher( cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cActiveLower(  cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cActiveSlow(   cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cActiveFast(   cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cRotatingView( cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cZoomingView(  cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cCancel(       cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cConfigureTool(cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cNextTheme(    cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cNextTool(     cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cPreviousTheme(cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cPreviousTool( cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cToolMode(     cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cUseTool(      cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+            cExit(         cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
             cToolDelete(),
             cToolProperties(),
             cToolCopyZone(ZoneTool::Type::COPY),
@@ -110,36 +110,36 @@ namespace IsoRealms::Equilibria {
     registry.add(&cComponentZone,             "Zone");
     registry.add(&cComponentZoneObject,       "ZoneObject");
 
-    cCancel.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "Escape"));
-    cCancel.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 1));
-    cConfigureTool.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "F3"));
-    cConfigureTool.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 2));
-    cActiveDown.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "ArrowDown"));
-    cActiveLower.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "PageDown"));
-    cActiveLower.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 4));
-    cActiveFast.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "LeftControl"));
-    cActiveUp.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "ArrowUp"));
-    cActiveLeft.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "ArrowLeft"));
-    cActiveRight.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "ArrowRight"));
-    cActiveSlow.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "LeftShift"));
-    cActiveHigher.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "PageUp"));
-    cActiveHigher.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 5));
-    cZoomingView.addDefaultBinding(MouseButton::createDigitalInput(cComponentData, "Right"));
-    cNextTheme.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "End"));
-    cNextTheme.addDefaultBinding(GameControllerHat::createDigitalInput(cComponentData, "Up"));
-    cNextTool.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "F2"));
-    cNextTool.addDefaultBinding(GameControllerHat::createDigitalInput(cComponentData, "Right"));
-    cPreviousTheme.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "Home"));
-    cPreviousTheme.addDefaultBinding(GameControllerHat::createDigitalInput(cComponentData, "Down"));
-    cPreviousTool.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "F1"));
-    cPreviousTool.addDefaultBinding(GameControllerHat::createDigitalInput(cComponentData, "Left"));
-    cRotatingView.addDefaultBinding(MouseButton::createDigitalInput(cComponentData, "Left"));
-    cToolMode.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "Tab"));
-    cToolMode.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 3));
-    cUseTool.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "Space"));
-    cUseTool.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 0));
-    cExit.addDefaultBinding(KeyboardKey::createDigitalInput(cComponentData, "Escape"));
-    cExit.addDefaultBinding(GameControllerButton::createDigitalInput(cComponentData, 9));
+    cCancel.addDefaultBinding(KeyboardKey::createDigitalInput(cCancel, "Escape"));
+    cCancel.addDefaultBinding(GameControllerButton::createDigitalInput(cCancel, 1));
+    cConfigureTool.addDefaultBinding(KeyboardKey::createDigitalInput(cConfigureTool, "F3"));
+    cConfigureTool.addDefaultBinding(GameControllerButton::createDigitalInput(cConfigureTool, 2));
+    cActiveDown.addDefaultBinding(KeyboardKey::createDigitalInput(cActiveDown, "ArrowDown"));
+    cActiveLower.addDefaultBinding(KeyboardKey::createDigitalInput(cActiveLower, "PageDown"));
+    cActiveLower.addDefaultBinding(GameControllerButton::createDigitalInput(cActiveLower, 4));
+    cActiveFast.addDefaultBinding(KeyboardKey::createDigitalInput(cActiveFast, "LeftControl"));
+    cActiveUp.addDefaultBinding(KeyboardKey::createDigitalInput(cActiveUp, "ArrowUp"));
+    cActiveLeft.addDefaultBinding(KeyboardKey::createDigitalInput(cActiveLeft, "ArrowLeft"));
+    cActiveRight.addDefaultBinding(KeyboardKey::createDigitalInput(cActiveRight, "ArrowRight"));
+    cActiveSlow.addDefaultBinding(KeyboardKey::createDigitalInput(cActiveSlow, "LeftShift"));
+    cActiveHigher.addDefaultBinding(KeyboardKey::createDigitalInput(cActiveHigher, "PageUp"));
+    cActiveHigher.addDefaultBinding(GameControllerButton::createDigitalInput(cActiveHigher, 5));
+    cZoomingView.addDefaultBinding(MouseButton::createDigitalInput(cZoomingView, "Right"));
+    cNextTheme.addDefaultBinding(KeyboardKey::createDigitalInput(cNextTheme, "End"));
+    cNextTheme.addDefaultBinding(GameControllerHat::createDigitalInput(cNextTheme, "Up"));
+    cNextTool.addDefaultBinding(KeyboardKey::createDigitalInput(cNextTool, "F2"));
+    cNextTool.addDefaultBinding(GameControllerHat::createDigitalInput(cNextTool, "Right"));
+    cPreviousTheme.addDefaultBinding(KeyboardKey::createDigitalInput(cPreviousTheme, "Home"));
+    cPreviousTheme.addDefaultBinding(GameControllerHat::createDigitalInput(cPreviousTheme, "Down"));
+    cPreviousTool.addDefaultBinding(KeyboardKey::createDigitalInput(cPreviousTool, "F1"));
+    cPreviousTool.addDefaultBinding(GameControllerHat::createDigitalInput(cPreviousTool, "Left"));
+    cRotatingView.addDefaultBinding(MouseButton::createDigitalInput(cRotatingView, "Left"));
+    cToolMode.addDefaultBinding(KeyboardKey::createDigitalInput(cToolMode, "Tab"));
+    cToolMode.addDefaultBinding(GameControllerButton::createDigitalInput(cToolMode, 3));
+    cUseTool.addDefaultBinding(KeyboardKey::createDigitalInput(cUseTool, "Space"));
+    cUseTool.addDefaultBinding(GameControllerButton::createDigitalInput(cUseTool, 0));
+    cExit.addDefaultBinding(KeyboardKey::createDigitalInput(cExit, "Escape"));
+    cExit.addDefaultBinding(GameControllerButton::createDigitalInput(cExit, 9));
   }
   
   void Equilibria::init(std::function<void()> initialiser) {

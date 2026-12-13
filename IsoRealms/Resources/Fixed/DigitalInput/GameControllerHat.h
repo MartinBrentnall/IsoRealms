@@ -26,6 +26,7 @@
 #include "IsoRealms/Input/HatHandler.h"
 
 namespace IsoRealms {
+  class DigitalControl;
   class DigitalInput;
   class IComponentData;
 
@@ -47,7 +48,7 @@ namespace IsoRealms {
      */
     static HatHandler::Direction getDirection(const std::string& name);
 
-    static std::unique_ptr<DigitalInput> createDigitalInput(IComponentData& owner, const std::string& direction);
+    static std::unique_ptr<DigitalInput> createDigitalInput(DigitalControl& control, const std::string& direction);
 
     /**
      * Retrieve the name of the specified direction.  The name is always such that it

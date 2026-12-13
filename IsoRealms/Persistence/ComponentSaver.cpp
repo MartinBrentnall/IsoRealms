@@ -234,7 +234,14 @@ namespace IsoRealms {
     if (!module.hasPreferences()) {
       return;
     }
-    pushDocument(modulePreferencesFilename(module), nullptr);
+
+    // Push document without starting object.
+    const std::string mFilename = modulePreferencesFilename(module);
+    cDocuments.push_back(std::make_unique<JSONDocument>());
+    cFilenames.push_back(mFilename);
+    cPersistingProjectFiles.push_back(nullptr);
+    cObjects.push_back(cDocuments.back()->getRootObject());
+    
     module.definePreferences(*this);
     cDocuments.back()->save(cFilenames.back());
     popDocument();

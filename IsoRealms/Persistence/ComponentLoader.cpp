@@ -332,7 +332,7 @@ namespace IsoRealms {
       return;
     }
     std::unique_ptr<JSONDocument> mDocument = std::make_unique<JSONDocument>(mFilename, true);
-    pushObject(mDocument->getObject("project"));
+    pushObject(mDocument->getRootObject());
     module.definePreferences(*this);
     popObject();
   }
