@@ -35,7 +35,7 @@ namespace IsoRealms {
   }
 
   std::unique_ptr<DigitalInput> GameControllerButton::createDigitalInput(DigitalControl& control, unsigned int button) {
-    std::unique_ptr<DigitalInput> mInput = control.createBoundDigitalInput();
+    std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(control.getComponentData());
     JSONDocument mDocument;
     JSONObject mConfiguration = mDocument.addObject("mapping");
     mConfiguration.addString("key", "GameControllerButton");
@@ -65,11 +65,15 @@ namespace IsoRealms {
   }
 
   void GameControllerButton::defineResource(IComponentDefiner& definer) {
-    definer.propertyInteger("button", [this]() {return static_cast<int>(cButton);}, [this](int button) {cButton = static_cast<unsigned int>(button);}, 0, [](int) {return true;}, nullptr, IComponentDefiner::HINT_HIDDEN);
+    definer.propertyInteger("button", [this]() {return static_cast<int>(cButton);}, [this](int button) {
+      cButton = static_cast<unsigned int>(button);
+      notifyConfigurationChanged();
+    }, 0, [](int) {return true;}, nullptr, IComponentDefiner::HINT_HIDDEN);
     definer.propertyOptional("button", cButtonChooser, "", []() {
       return true;
     }, [this](const std::string& button) {
       cButton = static_cast<unsigned int>(std::stoul(button.substr(1)));
+      notifyConfigurationChanged();
     }, [this]() {
       return getLocalizedName();
     }, IComponentDefiner::HINT_TRANSIENT);

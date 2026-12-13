@@ -39,11 +39,12 @@ namespace IsoRealms {
     std::string getPropertyName() const override;
     bool isRemovable() const override;
     void remove() override;
+    std::function<void()> extractRemoveCallback() override;
     std::string getTooltip() const override;
 
     private:
     PropertyData cData;
     IComponentAccessManager& cConfirmationManager;
-    const std::function<void()> cRemoveFunction;
+    std::function<void()> cRemoveFunction;
   };
 }

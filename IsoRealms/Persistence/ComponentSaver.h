@@ -48,6 +48,8 @@ namespace IsoRealms {
     ComponentSaver(IComponentData& resourceData);
     ComponentSaver(IComponentData& resourceData, ProjectFile& persistingProjectFile);
 
+    static void captureTreeSelectorProperties(IComponentData& componentData, ITreeSelectorObject& item, JSONObject object);
+
     void finish() override;
 
     void propertyAdd(             const std::string& key, const std::string& value, std::function<void()> addPropertyFunction, const Options& hint = Options::EMPTY) override;

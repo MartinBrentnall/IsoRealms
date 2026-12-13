@@ -82,6 +82,9 @@ namespace IsoRealms {
     /** Defer scope sub-properties until after the current definition pass completes. */
     inline static const std::string HINT_KEY_DEFER = "defer";
 
+    /** When set on array(), persist an empty array instead of omitting the property. */
+    inline static const std::string HINT_KEY_SAVE_EMPTY_ARRAY = "saveEmptyArray";
+
     /** Module that owns the resource metadata for this scope; empty for application resources. */
     inline static const std::string HINT_KEY_METADATA_MODULE = "metadataModule";
 
@@ -177,6 +180,11 @@ namespace IsoRealms {
 
     /** Loads, saves, or presents UI for one module's user preferences (when hasPreferences()). */
     virtual void scopeModulePreferences(Module& module) = 0;
+
+    /** When true, components may surface code defaults where nothing was persisted yet (property UI only). */
+    virtual bool presentsAbsentMappingDefaults() const {
+      return false;
+    }
 
     template <typename CONTAINER, typename VALUE_FUNC, typename PROPERTY_FUNC, typename ADD_FUNC>
     void keyedArray(const std::string& key, const std::string& addKey, const CONTAINER& container, VALUE_FUNC value, PROPERTY_FUNC createProperty, ADD_FUNC add, const Options& hint = Options::EMPTY) {

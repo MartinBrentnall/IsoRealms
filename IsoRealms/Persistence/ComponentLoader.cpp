@@ -419,9 +419,16 @@ namespace IsoRealms {
   }
 
   void ComponentLoader::array(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint) {
+    if (!currentObject().hasMember(key)) {
+      return;
+    }
+    const bool mEmptyArray = currentObject().isArray(key) && currentObject().getArray(key).isEmpty();
     loadPropertyArray(key, [&source]() {
       source.defineNewMember();
     }, hint);
+    if (mEmptyArray) {
+      source.notePersistedEmptyArray();
+    }
   }
 
   void ComponentLoader::fixedArray(const std::string& key, IFixedArraySource& source, const Options& hint) {

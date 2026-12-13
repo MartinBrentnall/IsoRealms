@@ -240,9 +240,21 @@ namespace IsoRealms {
           }
           
           case Action::REMOVE: {
-            getUIManager().getProject().updateLater([this, &item]() {
-              item.getProperty()->remove();
-              removeItem(item);
+            const unsigned int mItemIndex = getSelectedItemIndex();
+            getUIManager().getProject().updateLater([this, mItemIndex]() {
+              if (mItemIndex >= getItems().size()) {
+                return;
+              }
+              IMenuItem& mItem = *getItems()[mItemIndex];
+              IProperty* mProperty = mItem.getProperty();
+              std::function<void()> mRemove;
+              if (mProperty != nullptr && mProperty->isRemovable()) {
+                mRemove = mProperty->extractRemoveCallback();
+              }
+              removeItem(mItem);
+              if (mRemove) {
+                mRemove();
+              }
             });
             cClosingProperty = nullptr;
             break;

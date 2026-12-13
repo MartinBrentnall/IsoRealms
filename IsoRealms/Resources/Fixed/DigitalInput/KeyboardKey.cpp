@@ -35,7 +35,7 @@ namespace IsoRealms {
   }
 
   std::unique_ptr<DigitalInput> KeyboardKey::createDigitalInput(DigitalControl& control, const std::string& which) {
-    std::unique_ptr<DigitalInput> mInput = control.createBoundDigitalInput();
+    std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(control.getComponentData());
     JSONDocument mDocument;
     JSONObject mConfiguration = mDocument.addObject("mapping");
     mConfiguration.addString("key", "KeyboardKey");
@@ -71,6 +71,7 @@ namespace IsoRealms {
       return true;
     }, [this](const std::string& key) {
       cKey = getKey(key);
+      notifyConfigurationChanged();
     }, [this]() {
       return getLocalizedName();
     });

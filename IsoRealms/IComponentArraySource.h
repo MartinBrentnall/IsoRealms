@@ -81,6 +81,10 @@ namespace IsoRealms {
     virtual bool isEmpty() const = 0;
     virtual void forEachMember(const std::function<void(const std::function<void()>& define)>& visit) = 0;
     virtual void defineNewMember() = 0;
+
+    /** Invoked when loading a persisted property array that is present but empty. */
+    virtual void notePersistedEmptyArray() {
+    }
   };
 
   class IFixedArraySource {

@@ -18,6 +18,7 @@
  */
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -83,7 +84,20 @@ namespace IsoRealms {
      */
     virtual std::string getLocalizedName() const = 0;
 
+    void setConfigurationChangeListener(std::function<void()> listener) {
+      cConfigurationChangeListener = std::move(listener);
+    }
+
     virtual ~IDigitalInput() {
     }
+
+    protected:
+    void notifyConfigurationChanged() const {
+      if (cConfigurationChangeListener) {
+        cConfigurationChangeListener();
+      }
+    }
+
+    mutable std::function<void()> cConfigurationChangeListener;
   };
 }

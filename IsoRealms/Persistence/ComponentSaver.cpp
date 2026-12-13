@@ -45,6 +45,13 @@ namespace IsoRealms {
     pushDocument(persistingProjectFile.cFile.getRelativePath(), &persistingProjectFile);
   }
 
+  void ComponentSaver::captureTreeSelectorProperties(IComponentData& componentData, ITreeSelectorObject& item, JSONObject object) {
+    ComponentSaver mSaver(componentData);
+    mSaver.pushObject(object);
+    item.defineTreeItem(mSaver);
+    mSaver.popObject();
+  }
+
   void ComponentSaver::pushDocument(const std::string& file, ProjectFile* persistingProjectFile) {
     cDocuments.push_back(std::make_unique<JSONDocument>());
     cFilenames.push_back(file);
@@ -273,7 +280,11 @@ namespace IsoRealms {
     if (hint.getOption(IComponentDefiner::HINT_KEY_NESTED) == "true") {
       pushObject(currentObject().addObject(key));
       subProperties();
+      const bool mEmpty = currentObject().isEmpty();
       popObject();
+      if (mEmpty) {
+        currentObject().removeMember(key);
+      }
     } else {
       subProperties();
     }
@@ -382,6 +393,13 @@ namespace IsoRealms {
 
   void ComponentSaver::array(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint) {
     if (source.isEmpty()) {
+      if (hint.getOption(IComponentDefiner::HINT_KEY_SAVE_EMPTY_ARRAY) != "true") {
+        return;
+      }
+      if (!beginSavePropertyArray(key)) {
+        return;
+      }
+      endSavePropertyArray();
       return;
     }
     if (!beginSavePropertyArray(key)) {

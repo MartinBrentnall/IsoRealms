@@ -34,7 +34,7 @@ namespace IsoRealms {
   }
 
   std::unique_ptr<DigitalInput> GameControllerHat::createDigitalInput(DigitalControl& control, const std::string& direction) {
-    std::unique_ptr<DigitalInput> mInput = control.createBoundDigitalInput();
+    std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(control.getComponentData());
     JSONDocument mDocument;
     JSONObject mConfiguration = mDocument.addObject("mapping");
     mConfiguration.addString("key", "GameControllerHat");
@@ -112,6 +112,7 @@ namespace IsoRealms {
       return true;
     }, [this](const std::string& direction) {
       cDirection = getDirection(direction);
+      notifyConfigurationChanged();
     }, [this]() {
       return getLocalizedName();
     });

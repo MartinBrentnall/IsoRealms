@@ -47,7 +47,13 @@ namespace IsoRealms {
   }
   
   void Property::remove() {
-    cRemoveFunction();
+    if (cRemoveFunction) {
+      cRemoveFunction();
+    }
+  }
+
+  std::function<void()> Property::extractRemoveCallback() {
+    return std::move(cRemoveFunction);
   }
 
   std::string Property::getTooltip() const {

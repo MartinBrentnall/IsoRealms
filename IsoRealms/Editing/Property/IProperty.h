@@ -18,6 +18,7 @@
  */
 #pragma once
 
+#include <functional>
 #include <string>
 
 namespace IsoRealms {
@@ -34,6 +35,9 @@ namespace IsoRealms {
     virtual void configure(IPropertyManager& manager) = 0;
     virtual bool isRemovable() const = 0;
     virtual void remove() = 0;
+    virtual std::function<void()> extractRemoveCallback() {
+      return nullptr;
+    }
     virtual std::string getTooltip() const = 0;
     
     virtual ~IProperty() {}

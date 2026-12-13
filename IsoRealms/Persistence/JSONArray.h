@@ -46,6 +46,7 @@ namespace IsoRealms {
 
     JSONArray(JSONDocument& parent, rapidjson::Value& object);
     JSONObject addObject();
+    bool isEmpty() const;
     Iterator begin();
     Iterator end();
 

@@ -96,6 +96,16 @@ namespace IsoRealms {
     return cObject.HasMember(name);
   }
 
+  bool JSONObject::isEmpty() const {
+    return cObject.IsObject() && cObject.ObjectEmpty();
+  }
+
+  void JSONObject::removeMember(const std::string& name) {
+    if (cObject.IsObject() && cObject.HasMember(name)) {
+      cObject.RemoveMember(rapidjson::StringRef(name.c_str(), static_cast<rapidjson::SizeType>(name.length())));
+    }
+  }
+
   JSONArray JSONObject::getArray(const std::string& name) {
     return JSONArray(cParent, cObject[name]);
   }

@@ -34,6 +34,10 @@ namespace IsoRealms {
     return JSONObject(cParent, cArray[cArray.Size() - 1]);
   }
 
+  bool JSONArray::isEmpty() const {
+    return cArray.IsArray() && cArray.Empty();
+  }
+
   JSONArray::Iterator JSONArray::begin() {
     return Iterator(*this, 0);
   }

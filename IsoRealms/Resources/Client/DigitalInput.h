@@ -30,11 +30,20 @@ namespace IsoRealms {
     public:
     DigitalInput(IComponentData& owner, std::function<void()> mappingChangedListener = nullptr);
 
+    void copyMappingFrom(DigitalInput& source);
+    void setMappingChangedListener(std::function<void()> mappingChangedListener);
+
     void stateChanged() override;
 
     std::string getTreeItemLabel() const override;
 
+    void defineTreeItem(IComponentDefiner& definer) override;
+
+    void notifyResourceChanged(const IDigitalInput* oldResource, const IDigitalInput* newResource);
+
     private:
+    void wireConfigurationChangeListener(IDigitalInput& resource);
+
     std::function<void()> cMappingChangedListener;
   };
 }
