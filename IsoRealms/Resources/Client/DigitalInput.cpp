@@ -18,9 +18,7 @@
  */
 #include "DigitalInput.h"
 
-#include "IsoRealms/Persistence/ComponentLoader.h"
-#include "IsoRealms/Persistence/ComponentSaver.h"
-#include "IsoRealms/Persistence/JSONDocument.h"
+#include "IsoRealms/Application.h"
 #include "IsoRealms/Project/Project.h"
 
 namespace IsoRealms {
@@ -65,10 +63,7 @@ namespace IsoRealms {
   }
 
   void DigitalInput::copyMappingFrom(DigitalInput& source) {
-    JSONDocument mDocument;
-    JSONObject mObject = mDocument.getRootObject();
-    ComponentSaver::captureTreeSelectorProperties(cManager, source, mObject);
-    ComponentLoader::applyTreeSelectorProperties(cManager, *this, mObject);
+    cManager.getProject().getApplication().copyTreeSelectorProperties(cManager, *this, source);
     if (cResource != nullptr) {
       wireConfigurationChangeListener(*cResource);
     }

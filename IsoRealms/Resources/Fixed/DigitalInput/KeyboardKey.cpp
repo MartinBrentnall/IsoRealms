@@ -22,7 +22,7 @@
 
 #include "IsoRealms/IComponentDefiner.h"
 #include "IsoRealms/Input/DigitalControl.h"
-#include "IsoRealms/Persistence/ComponentLoader.h"
+#include "IsoRealms/Application.h"
 #include "IsoRealms/Persistence/JSONDocument.h"
 #include "IsoRealms/Project/Project.h"
 #include "IsoRealms/Project/Registry/TreeItemInfo.h"
@@ -40,7 +40,7 @@ namespace IsoRealms {
     JSONObject mConfiguration = mDocument.addObject("mapping");
     mConfiguration.addString("key", "KeyboardKey");
     mConfiguration.addString("which", which);
-    ComponentLoader::applyTreeSelectorProperties(control.getComponentData(), *mInput, mConfiguration);
+    control.getComponentData().getProject().getApplication().applyTreeSelectorProperties(control.getComponentData(), *mInput, mConfiguration);
     return mInput;
   }
 

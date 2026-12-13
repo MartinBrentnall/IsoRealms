@@ -22,8 +22,15 @@
 #include "IsoRealms/Exception/InitException.h"
 #include "IsoRealms/Input/HatHandler.h"
 #include "IsoRealms/Persistence/ParseException.h"
+#include "IsoRealms/Editing/Property/ITreeSelectorObject.h"
+#include "IsoRealms/IComponentData.h"
 #include "IsoRealms/Persistence/ComponentLoader.h"
 #include "IsoRealms/Persistence/ComponentSaver.h"
+#include "IsoRealms/Persistence/JSONDocument.h"
+#include "IsoRealms/Persistence/JSONObject.h"
+
+#include "rapidjson/stringbuffer.h"
+#include "rapidjson/writer.h"
 #include "IsoRealms/Project/Options.h"
 #include "IsoRealms/Project/Project.h"
 #include "IsoRealms/System.h"
@@ -103,6 +110,33 @@ namespace IsoRealms {
 
   std::unique_ptr<IComponentDefiner> Application::createComponentSaver(Project& project) {
     return std::make_unique<ComponentSaver>(project);
+  }
+
+  namespace {
+    std::string treeSelectorPropertySnapshot(IComponentData& componentData, const ITreeSelectorObject& item) {
+      JSONDocument mDocument;
+      JSONObject mObject = mDocument.getRootObject();
+      ComponentSaver::captureTreeSelectorProperties(componentData, const_cast<ITreeSelectorObject&>(item), mObject);
+      rapidjson::StringBuffer mBuffer;
+      rapidjson::Writer<rapidjson::StringBuffer> mWriter(mBuffer);
+      mDocument.getDocument().Accept(mWriter);
+      return mBuffer.GetString();
+    }
+  }
+
+  bool Application::sameTreeSelectorProperties(IComponentData& componentData, const ITreeSelectorObject& left, const ITreeSelectorObject& right) const {
+    return treeSelectorPropertySnapshot(componentData, left) == treeSelectorPropertySnapshot(componentData, right);
+  }
+
+  void Application::copyTreeSelectorProperties(IComponentData& componentData, ITreeSelectorObject& target, const ITreeSelectorObject& source) {
+    JSONDocument mDocument;
+    JSONObject mObject = mDocument.getRootObject();
+    ComponentSaver::captureTreeSelectorProperties(componentData, const_cast<ITreeSelectorObject&>(source), mObject);
+    ComponentLoader::applyTreeSelectorProperties(componentData, target, mObject);
+  }
+
+  void Application::applyTreeSelectorProperties(IComponentData& componentData, ITreeSelectorObject& item, JSONObject object, const Options& hint) {
+    ComponentLoader::applyTreeSelectorProperties(componentData, item, object, hint);
   }
 
   int Application::run(Options& options) {

@@ -20,7 +20,7 @@
 
 #include "IsoRealms/IComponentDefiner.h"
 #include "IsoRealms/Input/DigitalControl.h"
-#include "IsoRealms/Persistence/ComponentLoader.h"
+#include "IsoRealms/Application.h"
 #include "IsoRealms/Persistence/JSONDocument.h"
 #include "IsoRealms/Project/Project.h"
 #include "IsoRealms/Resources/Client/DigitalInput.h"
@@ -39,7 +39,7 @@ namespace IsoRealms {
     JSONObject mConfiguration = mDocument.addObject("mapping");
     mConfiguration.addString("key", "GameControllerHat");
     mConfiguration.addString("direction", direction);
-    ComponentLoader::applyTreeSelectorProperties(control.getComponentData(), *mInput, mConfiguration);
+    control.getComponentData().getProject().getApplication().applyTreeSelectorProperties(control.getComponentData(), *mInput, mConfiguration);
     return mInput;
   }
 

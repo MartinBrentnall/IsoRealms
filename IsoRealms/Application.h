@@ -46,6 +46,9 @@
 namespace IsoRealms {
   class ComponentLoader;
   class ComponentSaver;
+  class IComponentData;
+  class ITreeSelectorObject;
+  class JSONObject;
   class Options;
   class Project;
   
@@ -214,6 +217,10 @@ namespace IsoRealms {
     std::unique_ptr<IComponentDefiner> createComponentLoader(Project& project);
     std::unique_ptr<IComponentDefiner> createComponentSaver(Project& project, ProjectFile& file);
     std::unique_ptr<IComponentDefiner> createComponentSaver(Project& project);
+
+    bool sameTreeSelectorProperties(IComponentData& componentData, const ITreeSelectorObject& left, const ITreeSelectorObject& right) const;
+    void copyTreeSelectorProperties(IComponentData& componentData, ITreeSelectorObject& target, const ITreeSelectorObject& source);
+    void applyTreeSelectorProperties(IComponentData& componentData, ITreeSelectorObject& item, JSONObject object, const Options& hint = IComponentDefiner::HINT_INLINE_IMMEDIATE);
 
     JSONDocument createDocument();
     JSONDocument openDocument(const std::string& name);

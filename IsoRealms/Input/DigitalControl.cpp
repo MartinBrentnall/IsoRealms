@@ -18,27 +18,12 @@
  */
 #include "DigitalControl.h"
 
+#include "IsoRealms/Application.h"
 #include "IsoRealms/IComponentDefiner.h"
-#include "IsoRealms/Persistence/ComponentSaver.h"
-#include "IsoRealms/Persistence/JSONDocument.h"
+#include "IsoRealms/Project/Project.h"
 #include "IsoRealms/Resources/Client/DigitalInput.h"
 
-#include "rapidjson/stringbuffer.h"
-#include "rapidjson/writer.h"
-
 namespace IsoRealms {
-  namespace {
-    std::string serialiseMapping(IComponentData& owner, const DigitalInput& input) {
-      JSONDocument mDocument;
-      JSONObject mObject = mDocument.getRootObject();
-      ComponentSaver::captureTreeSelectorProperties(owner, const_cast<DigitalInput&>(input), mObject);
-      rapidjson::StringBuffer mBuffer;
-      rapidjson::Writer<rapidjson::StringBuffer> mWriter(mBuffer);
-      mDocument.getDocument().Accept(mWriter);
-      return mBuffer.GetString();
-    }
-  }
-
   DigitalControl::DigitalControl(IComponentData& componentData, std::function<void(bool)> stateChangedCallback, std::function<void()> mappingsChangedCallback) :
             cComponentData(componentData),
             cStateChangedCallback(stateChangedCallback),
@@ -71,8 +56,9 @@ namespace IsoRealms {
     if (cRuntimeMapping.size() != cDefMapping.size()) {
       return false;
     }
+    Application& mApplication = cComponentData.getProject().getApplication();
     for (std::size_t i = 0; i < cDefMapping.size(); i++) {
-      if (serialiseMapping(cComponentData, *cRuntimeMapping[i]->cInput) != serialiseMapping(cComponentData, *cDefMapping[i]->cInput)) {
+      if (!mApplication.sameTreeSelectorProperties(cComponentData, *cRuntimeMapping[i]->cInput, *cDefMapping[i]->cInput)) {
         return false;
       }
     }
