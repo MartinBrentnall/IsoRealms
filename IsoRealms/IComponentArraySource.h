@@ -223,11 +223,12 @@ namespace IsoRealms {
   template <typename CONTAINER, typename VALUE_FUNC, typename PROPERTY_FUNC, typename ADD_FUNC>
   class ArraySource : public IArraySource {
     public:
-    ArraySource(const CONTAINER& container, VALUE_FUNC value, PROPERTY_FUNC createProperty, ADD_FUNC add) :
+    ArraySource(const CONTAINER& container, VALUE_FUNC value, PROPERTY_FUNC createProperty, ADD_FUNC add, bool* loadedFromPreferences = nullptr) :
               cContainer(container),
               cValue(value),
               cCreateProperty(createProperty),
-              cAdd(add) {
+              cAdd(add),
+              cLoadedFromPreferences(loadedFromPreferences) {
     }
 
     bool isEmpty() const override {
@@ -243,14 +244,28 @@ namespace IsoRealms {
     }
 
     void defineNewMember() override {
+      noteLoadedFromPreferences();
       cCreateProperty(cAdd());
     }
 
+    void notePersistedEmptyArray() override {
+      noteLoadedFromPreferences();
+      auto& mContainer = const_cast<CONTAINER&>(cContainer);
+      mContainer.clear();
+    }
+
     private:
+    void noteLoadedFromPreferences() {
+      if (cLoadedFromPreferences != nullptr) {
+        *cLoadedFromPreferences = true;
+      }
+    }
+
     const CONTAINER& cContainer;
     VALUE_FUNC cValue;
     PROPERTY_FUNC cCreateProperty;
     ADD_FUNC cAdd;
+    bool* cLoadedFromPreferences;
   };
 
   template <typename CONTAINER, typename VALUE_FUNC, typename PROPERTY_FUNC>

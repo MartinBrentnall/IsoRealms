@@ -392,6 +392,9 @@ namespace IsoRealms {
   }
 
   void ComponentSaver::array(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint) {
+    if (hint.getOption(IComponentDefiner::HINT_KEY_TRANSIENT) == "true") {
+      return;
+    }
     if (source.isEmpty()) {
       if (hint.getOption(IComponentDefiner::HINT_KEY_SAVE_EMPTY_ARRAY) != "true") {
         return;

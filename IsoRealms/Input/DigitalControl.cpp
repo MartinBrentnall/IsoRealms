@@ -18,41 +18,27 @@
  */
 #include "DigitalControl.h"
 
-#include "IsoRealms/IComponentArraySource.h"
 #include "IsoRealms/IComponentDefiner.h"
+#include "IsoRealms/Persistence/ComponentSaver.h"
+#include "IsoRealms/Persistence/JSONDocument.h"
 #include "IsoRealms/Resources/Client/DigitalInput.h"
 
+#include "rapidjson/stringbuffer.h"
+#include "rapidjson/writer.h"
+
 namespace IsoRealms {
-  class DigitalControl::LoadMappingsSource : public IArraySource {
-    public:
-    LoadMappingsSource(DigitalControl& control, IComponentDefiner& definer, const std::function<InputMapping&()>& addMapping) :
-              cControl(control),
-              cDefiner(definer),
-              cAddMapping(addMapping) {
+  namespace {
+    std::string serialiseMapping(IComponentData& owner, const DigitalInput& input) {
+      JSONDocument mDocument;
+      JSONObject mObject = mDocument.getRootObject();
+      ComponentSaver::captureTreeSelectorProperties(owner, const_cast<DigitalInput&>(input), mObject);
+      rapidjson::StringBuffer mBuffer;
+      rapidjson::Writer<rapidjson::StringBuffer> mWriter(mBuffer);
+      mDocument.getDocument().Accept(mWriter);
+      return mBuffer.GetString();
     }
+  }
 
-    bool isEmpty() const override {
-      return cControl.cRuntimeMapping.empty();
-    }
-
-    void forEachMember(const std::function<void(const std::function<void()>& define)>& visit) override {
-    }
-
-    void defineNewMember() override {
-      InputMapping& mMapping = cAddMapping();
-      mMapping.define(cDefiner, nullptr);
-    }
-
-    void notePersistedEmptyArray() override {
-      cControl.cUsingCustomMappings = true;
-      cControl.cMappingsOnDisk = true;
-    }
-
-    private:
-    DigitalControl& cControl;
-    IComponentDefiner& cDefiner;
-    std::function<InputMapping&()> cAddMapping;
-  };
   DigitalControl::DigitalControl(IComponentData& componentData, std::function<void(bool)> stateChangedCallback, std::function<void()> mappingsChangedCallback) :
             cComponentData(componentData),
             cStateChangedCallback(stateChangedCallback),
@@ -60,18 +46,10 @@ namespace IsoRealms {
   }
 
   void DigitalControl::notifyMappingsChanged() {
-    if (cApplyingPersistedMappings) {
+    if (cLoadingMappings || !cMappingsChangedCallback) {
       return;
     }
-    promoteDefaultsToCustom();
-    markMappingsDirty();
-  }
-
-  void DigitalControl::markMappingsDirty() {
-    cMappingsDirty = true;
-    if (cMappingsChangedCallback) {
-      cMappingsChangedCallback();
-    }
+    cMappingsChangedCallback();
   }
 
   std::unique_ptr<DigitalInput> DigitalControl::createBoundDigitalInput() {
@@ -80,113 +58,82 @@ namespace IsoRealms {
     });
   }
 
-  void DigitalControl::promoteDefaultsToCustom() {
-    if (cUsingCustomMappings || cDefMapping.empty()) {
-      return;
-    }
-    cApplyingPersistedMappings = true;
+  void DigitalControl::initRuntimeFromDefaults() {
     cRuntimeMapping.clear();
     for (const std::unique_ptr<InputMapping>& mDefault : cDefMapping) {
-      cRuntimeMapping.push_back(cloneMapping(*mDefault));
+      std::unique_ptr<DigitalInput> mInput = createBoundDigitalInput();
+      mInput->copyMappingFrom(*mDefault->cInput);
+      cRuntimeMapping.push_back(std::make_unique<InputMapping>(std::move(mInput)));
     }
-    cApplyingPersistedMappings = false;
-    cUsingCustomMappings = true;
   }
 
-  std::unique_ptr<DigitalControl::InputMapping> DigitalControl::cloneMapping(const InputMapping& source) {
-    std::unique_ptr<DigitalInput> mInput = createBoundDigitalInput();
-    mInput->copyMappingFrom(*source.cInput);
-    return std::make_unique<InputMapping>(std::move(mInput));
-  }
-
-  void DigitalControl::removeMapping(InputMapping& mapping) {
-    if (!cUsingCustomMappings) {
-      std::ptrdiff_t mIndex = -1;
-      for (std::size_t i = 0; i < cDefMapping.size(); i++) {
-        if (cDefMapping[i].get() == &mapping) {
-          mIndex = static_cast<std::ptrdiff_t>(i);
-          break;
-        }
-      }
-      promoteDefaultsToCustom();
-      if (mIndex >= 0 && static_cast<std::size_t>(mIndex) < cRuntimeMapping.size()) {
-        cRuntimeMapping.erase(cRuntimeMapping.begin() + mIndex);
-      }
-    } else {
-      Utils::removeElementUnique(cRuntimeMapping, &mapping);
+  bool DigitalControl::runtimeMatchesDefaults() const {
+    if (cRuntimeMapping.size() != cDefMapping.size()) {
+      return false;
     }
-    markMappingsDirty();
-  }
-
-  std::vector<std::unique_ptr<DigitalControl::InputMapping>>& DigitalControl::activeMappings() {
-    return cUsingCustomMappings ? cRuntimeMapping : cDefMapping;
-  }
-
-  const std::vector<std::unique_ptr<DigitalControl::InputMapping>>& DigitalControl::activeMappings() const {
-    return cUsingCustomMappings ? cRuntimeMapping : cDefMapping;
-  }
-
-  std::vector<std::unique_ptr<DigitalControl::InputMapping>>& DigitalControl::editingMappings() {
-    return cUsingCustomMappings ? cRuntimeMapping : cDefMapping;
-  }
-
-  void DigitalControl::defineMappingsArray(IComponentDefiner& definer, std::vector<std::unique_ptr<InputMapping>>& mappings, const std::function<InputMapping&()>& addMapping, const Options& hint) {
-    definer.array("mappings", mappings, [](const std::unique_ptr<InputMapping>& mMapping) -> InputMapping& {
-      return *mMapping;
-    }, [this, &definer](InputMapping& mapping) {
-      mapping.define(definer, [this, &mapping]() {
-        removeMapping(mapping);
-      });
-    }, addMapping, hint);
+    for (std::size_t i = 0; i < cDefMapping.size(); i++) {
+      if (serialiseMapping(cComponentData, *cRuntimeMapping[i]->cInput) != serialiseMapping(cComponentData, *cDefMapping[i]->cInput)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   void DigitalControl::define(IComponentDefiner& definer) {
-    const std::function<InputMapping&()> mLoadMapping = [this]() -> InputMapping& {
-      return *cRuntimeMapping.emplace_back(std::make_unique<InputMapping>(std::make_unique<DigitalInput>(cComponentData)));
-    };
-    const std::function<InputMapping&()> mEditMapping = [this]() -> InputMapping& {
-      promoteDefaultsToCustom();
+    const std::function<InputMapping&()> mAddMapping = [this]() -> InputMapping& {
       InputMapping& mMapping = *cRuntimeMapping.emplace_back(std::make_unique<InputMapping>(createBoundDigitalInput()));
-      markMappingsDirty();
+      notifyMappingsChanged();
       return mMapping;
     };
 
-    definer.scope("", "", [this, &definer, mLoadMapping, mEditMapping]() {
-      definer.onInitialised([this, &definer, mLoadMapping]() {
-        cApplyingPersistedMappings = true;
-        LoadMappingsSource mSource(*this, definer, mLoadMapping);
-        definer.array("mappings", "mappings", mSource);
-        for (std::unique_ptr<InputMapping>& mMapping : cRuntimeMapping) {
-          std::unique_ptr<DigitalInput> mLoaded = std::move(mMapping->cInput);
-          std::unique_ptr<DigitalInput> mBound = createBoundDigitalInput();
-          mBound->copyMappingFrom(*mLoaded);
-          mMapping->cInput = std::move(mBound);
+    const auto mDefineMappings = [&](const Options& hint) {
+      definer.array("mappings", cRuntimeMapping, [](const std::unique_ptr<InputMapping>& mMapping) -> InputMapping& {
+        return *mMapping;
+      }, [this, &definer](InputMapping& mapping) {
+        mapping.define(definer, [this, &mapping]() {
+          Utils::removeElementUnique(cRuntimeMapping, &mapping);
+          notifyMappingsChanged();
+        });
+      }, mAddMapping, hint);
+    };
+
+    definer.scope("", "", [this, &definer, mAddMapping, mDefineMappings]() {
+      definer.onInitialised([this, &definer]() {
+        cLoadingMappings = true;
+        bool mLoadedFromFile = false;
+        cRuntimeMapping.clear();
+        definer.array("mappings", cRuntimeMapping, [](const std::unique_ptr<InputMapping>& mMapping) -> InputMapping& {
+          return *mMapping;
+        }, [&definer](InputMapping& mapping) {
+          mapping.define(definer, nullptr);
+        }, [this]() -> InputMapping& {
+          return *cRuntimeMapping.emplace_back(std::make_unique<InputMapping>(std::make_unique<DigitalInput>(cComponentData)));
+        }, Options::EMPTY, &mLoadedFromFile);
+        if (!mLoadedFromFile) {
+          initRuntimeFromDefaults();
+        } else {
+          for (std::unique_ptr<InputMapping>& mMapping : cRuntimeMapping) {
+            std::unique_ptr<DigitalInput> mLoaded = std::move(mMapping->cInput);
+            std::unique_ptr<DigitalInput> mBound = createBoundDigitalInput();
+            mBound->copyMappingFrom(*mLoaded);
+            mMapping->cInput = std::move(mBound);
+          }
         }
-        cApplyingPersistedMappings = false;
-        if (!cRuntimeMapping.empty()) {
-          cUsingCustomMappings = true;
-          cMappingsOnDisk = true;
-        }
+        cLoadingMappings = false;
       }, IComponentDefiner::HINT_IMMEDIATE);
 
-      definer.onPersisted([this, &definer, mEditMapping]() {
-        if (!cMappingsDirty && !cMappingsOnDisk) {
-          return;
-        }
-        if (!cUsingCustomMappings) {
+      definer.onPersisted([this, mDefineMappings]() {
+        if (runtimeMatchesDefaults()) {
           return;
         }
         Options mHint;
         if (cRuntimeMapping.empty()) {
           mHint.addOption(IComponentDefiner::HINT_KEY_SAVE_EMPTY_ARRAY, "true");
         }
-        defineMappingsArray(definer, cRuntimeMapping, mEditMapping, mHint);
-        cMappingsOnDisk = true;
+        mDefineMappings(mHint);
       });
 
-      if (definer.presentsAbsentMappingDefaults()) {
-        defineMappingsArray(definer, editingMappings(), mEditMapping);
-      }
+      mDefineMappings(IComponentDefiner::HINT_TRANSIENT);
     }, nullptr, IComponentDefiner::resourceMetadataHint("", "DigitalControl") + IComponentDefiner::HINT_INLINE);
   }
 
@@ -202,7 +149,7 @@ namespace IsoRealms {
 
   bool DigitalControl::input(sf::Event& event) {
     bool mActive = false;
-    for (std::unique_ptr<InputMapping>& mInput : activeMappings()) {
+    for (std::unique_ptr<InputMapping>& mInput : cRuntimeMapping) {
       if (mInput->input(event)) {
         mActive = true;
       }
@@ -226,15 +173,12 @@ namespace IsoRealms {
       }
     }
 
-    for (std::unique_ptr<InputMapping>& mInput : activeMappings()) {
+    for (std::unique_ptr<InputMapping>& mInput : cRuntimeMapping) {
       mInput->reset();
     }
   }
 
   void DigitalControl::addDefaultBinding(std::unique_ptr<DigitalInput> input) {
-    input->setMappingChangedListener([this]() {
-      notifyMappingsChanged();
-    });
     cDefMapping.push_back(std::make_unique<InputMapping>(std::move(input)));
   }
 

@@ -219,10 +219,6 @@ namespace IsoRealms {
     mModuleMetadata->second->scopeCategories(*this, getProperties(), module, removeFunction);
   }
 
-  bool ComponentEditor::presentsAbsentMappingDefaults() const {
-    return true;
-  }
-
   void ComponentEditor::scopeModulePreferences(Module& module) {
     if (!module.hasPreferences()) {
       return;

@@ -181,11 +181,6 @@ namespace IsoRealms {
     /** Loads, saves, or presents UI for one module's user preferences (when hasPreferences()). */
     virtual void scopeModulePreferences(Module& module) = 0;
 
-    /** When true, components may surface code defaults where nothing was persisted yet (property UI only). */
-    virtual bool presentsAbsentMappingDefaults() const {
-      return false;
-    }
-
     template <typename CONTAINER, typename VALUE_FUNC, typename PROPERTY_FUNC, typename ADD_FUNC>
     void keyedArray(const std::string& key, const std::string& addKey, const CONTAINER& container, VALUE_FUNC value, PROPERTY_FUNC createProperty, ADD_FUNC add, const Options& hint = Options::EMPTY) {
       KeyedArraySource<CONTAINER, VALUE_FUNC, PROPERTY_FUNC, ADD_FUNC> mSource(container, value, createProperty, add);
@@ -211,8 +206,8 @@ namespace IsoRealms {
     }
 
     template <typename CONTAINER, typename VALUE_FUNC, typename PROPERTY_FUNC, typename ADD_FUNC>
-    void array(const std::string& key, const CONTAINER& container, VALUE_FUNC value, PROPERTY_FUNC createProperty, ADD_FUNC add, const Options& hint = Options::EMPTY) {
-      ArraySource<CONTAINER, VALUE_FUNC, PROPERTY_FUNC, ADD_FUNC> mSource(container, value, createProperty, add);
+    void array(const std::string& key, const CONTAINER& container, VALUE_FUNC value, PROPERTY_FUNC createProperty, ADD_FUNC add, const Options& hint = Options::EMPTY, bool* loadedFromPreferences = nullptr) {
+      ArraySource<CONTAINER, VALUE_FUNC, PROPERTY_FUNC, ADD_FUNC> mSource(container, value, createProperty, add, loadedFromPreferences);
       array(key, key, mSource, hint);
     }
 

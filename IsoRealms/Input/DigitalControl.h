@@ -27,14 +27,12 @@
 namespace IsoRealms {
   class IComponentDefiner;
 
-  /**
-   * Digital input with code defaults (cDefMapping) and optional user overrides
-   * (cRuntimeMapping).  Overrides are persisted only after the user changes them.
-   */
+  /** Code defaults in cDefMapping; working and persisted bindings in cRuntimeMapping. */
   class DigitalControl final : public IBoolean {
     public:
     DigitalControl(IComponentData& componentData, std::function<void(bool)> stateChangedCallback = nullptr, std::function<void()> mappingsChangedCallback = nullptr);
     void define(IComponentDefiner& definer);
+    void initRuntimeFromDefaults();
     void reset();
     bool input(sf::Event& event);
     void resetInput();
@@ -46,9 +44,6 @@ namespace IsoRealms {
     bool getValue() const override;
 
     private:
-    class LoadMappingsSource;
-    friend class LoadMappingsSource;
-
     class InputMapping {
       friend class DigitalControl;
 
@@ -67,14 +62,7 @@ namespace IsoRealms {
     };
 
     void notifyMappingsChanged();
-    void promoteDefaultsToCustom();
-    void markMappingsDirty();
-    void defineMappingsArray(IComponentDefiner& definer, std::vector<std::unique_ptr<InputMapping>>& mappings, const std::function<InputMapping&()>& addMapping, const Options& hint = Options::EMPTY);
-    void removeMapping(InputMapping& mapping);
-    std::vector<std::unique_ptr<InputMapping>>& activeMappings();
-    const std::vector<std::unique_ptr<InputMapping>>& activeMappings() const;
-    std::vector<std::unique_ptr<InputMapping>>& editingMappings();
-    std::unique_ptr<InputMapping> cloneMapping(const InputMapping& source);
+    bool runtimeMatchesDefaults() const;
 
     IComponentData& cComponentData;
     std::function<void(bool)> cStateChangedCallback;
@@ -82,10 +70,7 @@ namespace IsoRealms {
 
     std::vector<std::unique_ptr<InputMapping>> cDefMapping;
     std::vector<std::unique_ptr<InputMapping>> cRuntimeMapping;
-    bool cUsingCustomMappings = false;
-    bool cMappingsDirty = false;
-    bool cMappingsOnDisk = false;
-    bool cApplyingPersistedMappings = false;
+    bool cLoadingMappings = false;
     bool cRuntimeState = false;
   };
 }

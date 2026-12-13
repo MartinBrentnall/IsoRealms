@@ -140,6 +140,10 @@ namespace IsoRealms::Equilibria {
     cUseTool.addDefaultBinding(GameControllerButton::createDigitalInput(cUseTool, 0));
     cExit.addDefaultBinding(KeyboardKey::createDigitalInput(cExit, "Escape"));
     cExit.addDefaultBinding(GameControllerButton::createDigitalInput(cExit, 9));
+
+    for (const std::pair<const std::string, DigitalControl*>& mPair : cWorldEditorDigitalInputsByName) {
+      mPair.second->initRuntimeFromDefaults();
+    }
   }
   
   void Equilibria::init(std::function<void()> initialiser) {

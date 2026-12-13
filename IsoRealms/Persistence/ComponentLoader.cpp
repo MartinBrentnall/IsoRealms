@@ -419,6 +419,9 @@ namespace IsoRealms {
   }
 
   void ComponentLoader::array(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint) {
+    if (hint.getOption(IComponentDefiner::HINT_KEY_TRANSIENT) == "true") {
+      return;
+    }
     if (!currentObject().hasMember(key)) {
       return;
     }
