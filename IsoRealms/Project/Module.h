@@ -39,6 +39,7 @@
 #include "IsoRealms/IComponentTypeRegistry.h"
 
 namespace IsoRealms {
+  class IComponentDefiner;
   class IModuleHandle;
   class IProperty;
   class LuaState;
@@ -53,7 +54,7 @@ namespace IsoRealms {
     
     void publish();
     bool needsSaving(const ProjectFile* savingProject) const;
-    void getProperties();
+    void definePreferences(IComponentDefiner& definer);
     void updateInputs(unsigned int milliseconds);
     void updateRuntime(unsigned int milliseconds);
     void updateEditing(unsigned int milliseconds);
@@ -105,6 +106,8 @@ namespace IsoRealms {
     virtual ~Module();
 
     private:
+    void loadPresentationMetadata();
+
     Project& cProject;
     ResourcePublisher cModuleResourceRegistry;
     std::map<std::string, std::unique_ptr<ComponentType>> cComponentTypes;

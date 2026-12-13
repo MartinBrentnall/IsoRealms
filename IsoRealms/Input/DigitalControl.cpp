@@ -25,14 +25,16 @@ namespace IsoRealms {
   }
 
   void DigitalControl::define(IComponentDefiner& definer) {
-    definer.array("mappings", cDefMapping, [](const std::unique_ptr<InputMapping>& mMapping)->InputMapping& {return *mMapping;}, [this, &definer](InputMapping& mapping) {
-      mapping.define(definer, [this, &mapping]() {
-        Utils::removeElementUnique(cDefMapping, &mapping);
+    definer.scope("", "", [this, &definer]() {
+      definer.array("mappings", cDefMapping, [](const std::unique_ptr<InputMapping>& mMapping)->InputMapping& {return *mMapping;}, [this, &definer](InputMapping& mapping) {
+        mapping.define(definer, [this, &mapping]() {
+          Utils::removeElementUnique(cDefMapping, &mapping);
+        });
+      }, [this]()->InputMapping& {
+        std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(cComponentData);
+        return *cDefMapping.emplace_back(std::make_unique<InputMapping>(std::move(mInput)));
       });
-    }, [this]()->InputMapping& {
-      std::unique_ptr<DigitalInput> mInput = std::make_unique<DigitalInput>(cComponentData);
-      return *cDefMapping.emplace_back(std::make_unique<InputMapping>(std::move(mInput)));
-    });
+    }, nullptr, IComponentDefiner::resourceMetadataHint("", "DigitalControl") + IComponentDefiner::HINT_INLINE);
   }
 
   void DigitalControl::reset() {
@@ -110,7 +112,7 @@ namespace IsoRealms {
   }
 
   void DigitalControl::InputMapping::define(IComponentDefiner& definer, std::function<void()> removeFunction) {
-    definer.propertyResource("DefaultMapping", *cInput, IComponentDefiner::HINT_INLINE_IMMEDIATE, removeFunction);
+    definer.propertyResource("mapping", *cInput, IComponentDefiner::HINT_INLINE_IMMEDIATE, removeFunction);
   }
 }
  

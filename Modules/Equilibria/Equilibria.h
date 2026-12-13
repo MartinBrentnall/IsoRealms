@@ -243,6 +243,7 @@ namespace IsoRealms::Equilibria {
     void reset() override;
     void input(sf::Event& event) override;
     void resetInput() override;
+    void definePreferences(IComponentDefiner& definer) override;
 
     void remove(IWorldEditorTool* resource);
     

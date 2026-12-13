@@ -77,6 +77,7 @@ namespace IsoRealms {
     Project(Application& application, std::function<void(bool)> onFinish, const std::string& file, bool user);
     virtual ~Project();
     void define(IComponentDefiner& definer, ProjectFile* loadOwner = nullptr);
+    void definePreferences(IComponentDefiner& definer);
 
     void reset();
     void reset(Options& options);
@@ -228,6 +229,7 @@ namespace IsoRealms {
     template <typename TYPE> friend struct ResourceContainerTraits;
 
     private:
+
     class QuitAction : public IAction {
       public:
       QuitAction(Project& parent);

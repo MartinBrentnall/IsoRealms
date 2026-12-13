@@ -341,6 +341,9 @@ namespace IsoRealms {
       return;
     }
     if (hint.getOption(IComponentDefiner::HINT_KEY_NESTED) == "true") {
+      if (!currentObject().hasMember(key)) {
+        return;
+      }
       pushObject(currentObject().getObject(key));
       subProperties();
       popObject();

@@ -159,6 +159,19 @@ namespace IsoRealms {
 
     definer.finish();
   }
+
+  void Project::definePreferences(IComponentDefiner& definer) {
+    for (const std::unique_ptr<Module>& mModule : cDefModules) {
+      Module* mModulePointer = mModule.get();
+      Options mModuleHint;
+      mModuleHint.addOption(IComponentDefiner::HINT_KEY_NESTED, "true");
+      mModuleHint.addOption("name", "");
+      mModuleHint.addOption("description", mModulePointer->getDescription());
+      definer.scope(mModulePointer->getName(), mModulePointer->getLongName(), [mModulePointer, &definer]() {
+        mModulePointer->definePreferences(definer);
+      }, nullptr, mModuleHint);
+    }
+  }
   
   Module* Project::getModule(const std::string& name) {
     for (const std::unique_ptr<Module>& mModule : cDefModules) {

@@ -21,9 +21,12 @@
 #include "IsoRealms/IModuleHandle.h"
 #include "IsoRealms/Exception/InitException.h"
 #include "IsoRealms/Exception/ComponentInitException.h"
+#include "IsoRealms/Persistence/JSONDocument.h"
 #include "IsoRealms/System.h"
 
 #include "ComponentType.h"
+
+#include <locale>
 
 namespace IsoRealms {
   Module::Module(const std::string& name, Project& project, LuaState* luaState) :
@@ -67,6 +70,37 @@ namespace IsoRealms {
 
     // Create the module.
     cModule = mCreateFunction(&project, this);
+
+    loadPresentationMetadata();
+  }
+
+  void Module::loadPresentationMetadata() {
+    cLongName = cName;
+    std::locale mLocale("");
+    std::string mMetadataPath = "Metadata/" + cName + "/" + cName + "." + mLocale.name();
+    std::string::size_type mLastExtensionIndex = mMetadataPath.find_last_of('.');
+    std::string::size_type mLastDashIndex = mMetadataPath.find_last_of('_');
+    std::string::size_type mLastSeparatorIndex = (mLastExtensionIndex != std::string::npos && (mLastDashIndex == std::string::npos || mLastExtensionIndex > mLastDashIndex))
+                                               ? mLastExtensionIndex
+                                               : mLastDashIndex;
+    while (!System::fileExists(mMetadataPath + ".json", false) && mLastSeparatorIndex != std::string::npos) {
+      mMetadataPath = mMetadataPath.substr(0, mLastSeparatorIndex);
+      mLastExtensionIndex = mMetadataPath.find_last_of('.');
+      mLastDashIndex = mMetadataPath.find_last_of('_');
+      mLastSeparatorIndex = (mLastExtensionIndex != std::string::npos && (mLastDashIndex == std::string::npos || mLastExtensionIndex > mLastDashIndex))
+                          ? mLastExtensionIndex
+                          : mLastDashIndex;
+    }
+
+    if (!System::fileExists(mMetadataPath + ".json", false)) {
+      return;
+    }
+
+    JSONDocument mMetadataDocument(mMetadataPath + ".json", false);
+    cDescription = mMetadataDocument.getString("description");
+    if (mMetadataDocument.hasMember("longName")) {
+      cLongName = mMetadataDocument.getString("longName");
+    }
   }
 
   void Module::publish() {
@@ -82,6 +116,10 @@ namespace IsoRealms {
       }
     }
     return false;
+  }
+
+  void Module::definePreferences(IComponentDefiner& definer) {
+    cModule->definePreferences(definer);
   }
 
   void Module::updateInputs(unsigned int milliseconds) {

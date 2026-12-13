@@ -7,6 +7,11 @@
     "Logic": "Resources for controlling the behaviour of the game world."
   },
   "resources": {
+    "WorldEditorInputs": {
+      "description": "Keyboard, mouse, and game controller bindings for the Equilibria world editor.",
+      "properties": {
+      }
+    },
     "CameraGameplay": {
       "description": "A camera shows a single zone at a time, with ability to view the zone from different isometric angles.",
       "properties": {

@@ -28,6 +28,10 @@
     "ApplicationConfiguration": {"value": "Application Configuration", "description": "Overall configuration of this application."},
     "Module": {"name": "Load Module...", "description": "Load a module into this application."}
   },
+  "DigitalControl": {
+    "mappings": {"name": "Add Mapping", "description": "Add a physical input mapping for this digital control."},
+    "mapping": {"name": "Mapping", "description": "A physical input that triggers this digital control."}
+  },
   "GameControllerAxis": {
     "axis": {"name": "Axis", "description": "The game controller axis associated with this analogue input mapping."},
     "AxisChoice": {"name": "Axis %1", "description": "Game controller axis %1."},

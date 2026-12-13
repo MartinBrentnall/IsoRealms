@@ -125,6 +125,13 @@ namespace IsoRealms::Basics {
       project.define(definer);
     }), "");
   }
+
+  void ProjectConfigurer::setModulePreferences(IsoRealms::Project& project) {
+    cComponentEditor.refreshMetadata(project);
+    cProjectConfigurationUI.openUI(std::make_unique<PropertiesMenu>(cProjectConfigurationUI, *this, cComponentEditor, project, [&project](IComponentDefiner& definer) {
+      project.definePreferences(definer);
+    }), "");
+  }
   
   void ProjectConfigurer::hide() {
     cProjectConfigurationUI.hide();

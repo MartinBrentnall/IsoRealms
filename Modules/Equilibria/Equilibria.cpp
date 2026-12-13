@@ -353,6 +353,42 @@ namespace IsoRealms::Equilibria {
     }
   }
 
+  void Equilibria::definePreferences(IComponentDefiner& definer) {
+    static const std::map<std::string, std::string> WORLD_EDITOR_INPUT_LABELS = {
+      {"Cancel",             "Cancel"},
+      {"ConfigureTool",      "Configure Tool"},
+      {"Exit",               "Exit"},
+      {"MoveCursorBackward", "Move Cursor Backward"},
+      {"MoveCursorDown",     "Move Cursor Down"},
+      {"MoveCursorFaster",   "Move Cursor Faster"},
+      {"MoveCursorForward",  "Move Cursor Forward"},
+      {"MoveCursorLeft",     "Move Cursor Left"},
+      {"MoveCursorRight",    "Move Cursor Right"},
+      {"MoveCursorSlower",   "Move Cursor Slower"},
+      {"MoveCursorUp",       "Move Cursor Up"},
+      {"MoveView",           "Move View"},
+      {"NextTheme",          "Next Theme"},
+      {"NextTool",           "Next Tool"},
+      {"PreviousTheme",      "Previous Theme"},
+      {"PreviousTool",       "Previous Tool"},
+      {"RotateView",         "Rotate View"},
+      {"ToolMode",           "Tool Mode"},
+      {"UseTool",            "Use Tool"},
+    };
+    for (const std::pair<const std::string, DigitalControl*>& mPair : cWorldEditorDigitalInputsByName) {
+      std::map<std::string, std::string>::const_iterator mLabel = WORLD_EDITOR_INPUT_LABELS.find(mPair.first);
+      const std::string& mDisplayName = mLabel != WORLD_EDITOR_INPUT_LABELS.end() ? mLabel->second : mPair.first;
+      DigitalControl* mControl = mPair.second;
+      Options mControlHint;
+      mControlHint.addOption(IComponentDefiner::HINT_KEY_NESTED, "true");
+      mControlHint.addOption("name", mDisplayName);
+      mControlHint.addOption("value", "Edit...");
+      definer.scope(mPair.first, "Edit...", [mControl, &definer]() {
+        mControl->define(definer);
+      }, nullptr, mControlHint);
+    }
+  }
+
   void Equilibria::bind( Player* value) {cRuntimeParameterPlayer.setValue(value);}
   void Equilibria::bind1(Zone*   value) {cRuntimeParameterZone1.setValue( value);}
   void Equilibria::bind2(Zone*   value) {cRuntimeParameterZone2.setValue( value);}

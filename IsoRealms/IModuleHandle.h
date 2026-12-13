@@ -23,6 +23,8 @@
 
 #include <SFML/Window/Event.hpp>
 
+#include "IsoRealms/IComponentDefiner.h"
+
 namespace IsoRealms {
   class JSONObject;
   class IProperty;
@@ -41,6 +43,12 @@ namespace IsoRealms {
     virtual void reset() = 0;
     virtual void input(sf::Event& event) {}
     virtual void resetInput() {}
+
+    /**
+     * Expose module-level settings for the project configurer (for example
+     * editor control bindings). Persisted separately from project configuration.
+     */
+    virtual void definePreferences(IComponentDefiner& definer) {}
 
     template <typename COMPONENT_TYPE_DEFINITION> void updateInputs2(COMPONENT_TYPE_DEFINITION& resources, int milliseconds) {
       for (auto* mComponent : resources) {

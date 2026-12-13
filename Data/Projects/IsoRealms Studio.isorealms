@@ -1390,7 +1390,71 @@
                         "variable": "project"
                       }
                     ],
-                    "code": "-- Get rid of the menus.\ncloseAllMenusFunction:execute()\n\n-- Enable project configurer navigation input (mapped from editing inputs... TODO: Maybe I'll change or remove this).\ninteractiveInput:setInputHandler(inputHandlerEditor)\n\n-- Enable project configurer direct input (for text fields etc.)\ndirectConfigurerInput:setInputHandler(configurerInput)\n\n-- Show the application configuration menu.\ngActiveProjectConfigurer = true\nif projectConfigurer:isHidden() then\n  projectConfigurer:show()\nelse\n  projectConfigurer:setProject(project:getProject())\nend\n\n-- Is this still needed?\nif gActiveEditor ~= nil then\n  gActiveEditor:notifyLostFocus()\nend"
+                    "code": "-- Get rid of the menus.\ncloseAllMenusFunction:execute()\n\n-- Enable project configurer navigation input (mapped from editing inputs... TODO: Maybe I'll change or remove this).\ninteractiveInput:setInputHandler(inputHandlerEditor)\n\n-- Enable project configurer direct input (for text fields etc.)\ndirectConfigurerInput:setInputHandler(configurerInput)\n\n-- Show the application configuration menu.\ngActiveProjectConfigurer = true\nif projectConfigurer:isHidden() then\n  projectConfigurer:show()\nend\nprojectConfigurer:setProject(project:getProject())\n\n-- Is this still needed?\nif gActiveEditor ~= nil then\n  gActiveEditor:notifyLostFocus()\nend"
+                  }
+                }
+              },
+              {
+                "item": {
+                  "key": "Action",
+                  "label": "Module Preferences",
+                  "onSelection": {
+                    "key": "Basics/Script",
+                    "bindings": [
+                      {
+                        "to": {
+                          "key": ":Action",
+                          "resource": {
+                            "key": "Basics/Function/CloseAllMenus",
+                            "bindings": []
+                          }
+                        },
+                        "variable": "closeAllMenusFunction"
+                      },
+                      {
+                        "to": {
+                          "key": "Basics/InputSwitch/Main"
+                        },
+                        "variable": "interactiveInput"
+                      },
+                      {
+                        "to": {
+                          "key": ":InputHandler",
+                          "resource": {
+                            "key": "Basics/InputGroup/EditorInput"
+                          }
+                        },
+                        "variable": "inputHandlerEditor"
+                      },
+                      {
+                        "to": {
+                          "key": "Basics/InputSwitch/DirectConfigurerInput"
+                        },
+                        "variable": "directConfigurerInput"
+                      },
+                      {
+                        "to": {
+                          "key": ":InputHandler",
+                          "resource": {
+                            "key": "Basics/ProjectConfigurer/ProjectConfigurer"
+                          }
+                        },
+                        "variable": "configurerInput"
+                      },
+                      {
+                        "to": {
+                          "key": "Basics/ProjectConfigurer/ProjectConfigurer"
+                        },
+                        "variable": "projectConfigurer"
+                      },
+                      {
+                        "to": {
+                          "key": "Basics/Project/Project"
+                        },
+                        "variable": "project"
+                      }
+                    ],
+                    "code": "-- Get rid of the menus.\ncloseAllMenusFunction:execute()\n\ninteractiveInput:setInputHandler(inputHandlerEditor)\ndirectConfigurerInput:setInputHandler(configurerInput)\n\ngActiveProjectConfigurer = true\nif projectConfigurer:isHidden() then\n  projectConfigurer:show()\nend\nprojectConfigurer:setModulePreferences(project:getProject())\n\nif gActiveEditor ~= nil then\n  gActiveEditor:notifyLostFocus()\nend"
                   }
                 }
               },
