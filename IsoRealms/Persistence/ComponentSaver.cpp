@@ -29,6 +29,17 @@
 #include "IsoRealms/Resources/Type/IEditable.h"
 
 namespace IsoRealms {
+  namespace {
+
+    std::string modulePreferencesFilename(Module& module) {
+      return "Module_" + module.getName() + ".json";
+    }
+  }
+
+  ComponentSaver::ComponentSaver(IComponentData& resourceData) :
+            cComponentData(resourceData) {
+  }
+
   ComponentSaver::ComponentSaver(IComponentData& resourceData, ProjectFile& persistingProjectFile) :
             cComponentData(resourceData) {
     pushDocument(persistingProjectFile.cFile.getRelativePath(), &persistingProjectFile);
@@ -49,7 +60,9 @@ namespace IsoRealms {
   }
 
   void ComponentSaver::finish() {
-    cDocuments.back()->save(cFilenames.back());
+    if (!cDocuments.empty()) {
+      cDocuments.back()->save(cFilenames.back());
+    }
   }
 
   ProjectFile* ComponentSaver::getPersistingProjectFile() {
@@ -215,6 +228,16 @@ namespace IsoRealms {
         }
       }
     }
+  }
+
+  void ComponentSaver::scopeModulePreferences(Module& module) {
+    if (!module.hasPreferences()) {
+      return;
+    }
+    pushDocument(modulePreferencesFilename(module), nullptr);
+    module.definePreferences(*this);
+    cDocuments.back()->save(cFilenames.back());
+    popDocument();
   }
 
   void ComponentSaver::scope(const std::string& key, const std::string& value, std::function<void()> subProperties, std::function<void()> removeFunction, const Options& hint, std::function<bool()> icon) {

@@ -219,6 +219,19 @@ namespace IsoRealms {
     mModuleMetadata->second->scopeCategories(*this, getProperties(), module, removeFunction);
   }
 
+  void ComponentEditor::scopeModulePreferences(Module& module) {
+    if (!module.hasPreferences()) {
+      return;
+    }
+    Options mModuleHint;
+    mModuleHint.addOption(IComponentDefiner::HINT_KEY_NESTED, "true");
+    mModuleHint.addOption("name", "");
+    mModuleHint.addOption("description", module.getDescription());
+    scope(module.getName(), module.getLongName(), [&module, this]() {
+      module.definePreferences(*this);
+    }, nullptr, mModuleHint);
+  }
+
   void ComponentEditor::scope(const std::string& key, const std::string& value, std::function<void()> subProperties, std::function<void()> removeFunction, const Options& hint, std::function<bool()> icon) {
     if (hint.getOption(IComponentDefiner::HINT_KEY_HIDDEN) == "true") {
       return;

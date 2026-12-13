@@ -75,6 +75,7 @@ namespace IsoRealms {
       mModule->publish();
     }
     cComponentsLoaded = true;
+    loadPreferences();
 
     // Initialise everything
     for (unsigned int j = 0; j < cInitialisers.size(); j++) {
@@ -162,18 +163,18 @@ namespace IsoRealms {
 
   void Project::definePreferences(IComponentDefiner& definer) {
     for (const std::unique_ptr<Module>& mModule : cDefModules) {
-      if (!mModule->hasPreferences()) {
-        continue;
-      }
-      Module* mModulePointer = mModule.get();
-      Options mModuleHint;
-      mModuleHint.addOption(IComponentDefiner::HINT_KEY_NESTED, "true");
-      mModuleHint.addOption("name", "");
-      mModuleHint.addOption("description", mModulePointer->getDescription());
-      definer.scope(mModulePointer->getName(), mModulePointer->getLongName(), [mModulePointer, &definer]() {
-        mModulePointer->definePreferences(definer);
-      }, nullptr, mModuleHint);
+      definer.scopeModulePreferences(*mModule);
     }
+  }
+
+  void Project::loadPreferences() {
+    std::unique_ptr<IComponentDefiner> mLoader = cApplication.createComponentLoader(*this);
+    definePreferences(*mLoader);
+  }
+
+  void Project::savePreferences() {
+    std::unique_ptr<IComponentDefiner> mSaver = cApplication.createComponentSaver(*this);
+    definePreferences(*mSaver);
   }
   
   Module* Project::getModule(const std::string& name) {
@@ -317,6 +318,10 @@ namespace IsoRealms {
   Module* Project::loadModule(const std::string& moduleName) {
     Module* mModule = cDefModules.emplace_back(std::make_unique<Module>(moduleName, *this, &cLuaState)).get();
     mModule->publish();
+    if (!cLoading && mModule->hasPreferences()) {
+      std::unique_ptr<IComponentDefiner> mLoader = cApplication.createComponentLoader(*this);
+      mLoader->scopeModulePreferences(*mModule);
+    }
     return mModule;
   }
 

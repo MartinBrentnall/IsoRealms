@@ -46,6 +46,7 @@ namespace IsoRealms {
    */
   class ComponentLoader : public IComponentDefiner {
     public:
+    ComponentLoader(IComponentData& resourceData);
     ComponentLoader(IComponentData& resourceData, JSONObject object);
     ComponentLoader(IComponentData& resourceData, const std::string& file, bool user);
 
@@ -79,6 +80,7 @@ namespace IsoRealms {
     void scopeOwnedKeyedArray(const std::string& key, const std::string& addKey, IOwnedKeyedArraySource& source, std::function<void(IOwnedKeyedMember& member)> scopeMember, const Options& hint = Options::EMPTY) override;
     void array(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint = Options::EMPTY) override;
     void fixedArray(const std::string& key, IFixedArraySource& source, const Options& hint = Options::EMPTY) override;
+    void scopeModulePreferences(Module& module) override;
 
     void onInitialised(std::function<void()> callback, const Options& hint = Options::EMPTY) override;
     void onResourceLoaded(std::function<void()> callback) override;

@@ -93,8 +93,16 @@ namespace IsoRealms {
     return std::make_unique<ComponentLoader>(project, file, user);
   }
 
+  std::unique_ptr<IComponentDefiner> Application::createComponentLoader(Project& project) {
+    return std::make_unique<ComponentLoader>(project);
+  }
+
   std::unique_ptr<IComponentDefiner> Application::createComponentSaver(Project& project, ProjectFile& file) {
     return std::make_unique<ComponentSaver>(project, file);
+  }
+
+  std::unique_ptr<IComponentDefiner> Application::createComponentSaver(Project& project) {
+    return std::make_unique<ComponentSaver>(project);
   }
 
   int Application::run(Options& options) {

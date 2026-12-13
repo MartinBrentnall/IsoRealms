@@ -106,5 +106,7 @@ namespace IsoRealms::Basics {
     LuaBinding<ProjectConfigurer> cLuaBinding;
     
     LuaBinding<IEditable> cBindingEditor;
+
+    Project* cPreferencesProject = nullptr;
   };
 }

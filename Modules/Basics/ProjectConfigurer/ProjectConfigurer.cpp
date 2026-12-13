@@ -120,6 +120,7 @@ namespace IsoRealms::Basics {
   }
 
   void ProjectConfigurer::setProject(IsoRealms::Project& project) {
+    cPreferencesProject = nullptr;
     cComponentEditor.refreshMetadata(project);
     cProjectConfigurationUI.openUI(std::make_unique<PropertiesMenu>(cProjectConfigurationUI, *this, cComponentEditor, project, [&project](IComponentDefiner& definer) {
       project.define(definer);
@@ -127,6 +128,7 @@ namespace IsoRealms::Basics {
   }
 
   void ProjectConfigurer::setModulePreferences(IsoRealms::Project& project) {
+    cPreferencesProject = &project;
     cComponentEditor.refreshMetadata(project);
     cProjectConfigurationUI.openUI(std::make_unique<PropertiesMenu>(cProjectConfigurationUI, *this, cComponentEditor, project, [&project](IComponentDefiner& definer) {
       project.definePreferences(definer);
@@ -134,6 +136,10 @@ namespace IsoRealms::Basics {
   }
   
   void ProjectConfigurer::hide() {
+    if (cPreferencesProject != nullptr) {
+      cPreferencesProject->savePreferences();
+      cPreferencesProject = nullptr;
+    }
     cProjectConfigurationUI.hide();
   }
   

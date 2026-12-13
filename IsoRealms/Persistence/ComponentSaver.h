@@ -45,6 +45,7 @@ namespace IsoRealms {
    */
   class ComponentSaver : public IComponentDefiner {
     public:
+    ComponentSaver(IComponentData& resourceData);
     ComponentSaver(IComponentData& resourceData, ProjectFile& persistingProjectFile);
 
     void finish() override;
@@ -78,6 +79,7 @@ namespace IsoRealms {
     void scopeOwnedResource(ProjectFile* ownerProjectFile, ProjectFile* loadingProjectFile, std::function<void()> scopeMember) override;
     void array(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint = Options::EMPTY) override;
     void fixedArray(const std::string& key, IFixedArraySource& source, const Options& hint = Options::EMPTY) override;
+    void scopeModulePreferences(Module& module) override;
 
     void onPersisted(std::function<void()> callback) override;
 

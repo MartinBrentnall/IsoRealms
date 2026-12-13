@@ -78,6 +78,8 @@ namespace IsoRealms {
     virtual ~Project();
     void define(IComponentDefiner& definer, ProjectFile* loadOwner = nullptr);
     void definePreferences(IComponentDefiner& definer);
+    void loadPreferences();
+    void savePreferences();
 
     void reset();
     void reset(Options& options);

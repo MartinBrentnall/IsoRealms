@@ -34,10 +34,15 @@
 #include "IsoRealms/Project/Project.h"
 #include "IsoRealms/Resources/Fixed/DigitalInput/KeyboardKey.h"
 #include "IsoRealms/Resources/Type/IEditable.h"
+#include "IsoRealms/System.h"
 #include "IsoRealms/Utils.h"
 
 namespace IsoRealms {
   namespace {
+
+    std::string modulePreferencesFilename(Module& module) {
+      return "Module_" + module.getName() + ".json";
+    }
     template <typename VALIDITY_CHECKER>
     void requireValidPropertyValue(const std::string& key, const std::string& value, VALIDITY_CHECKER validityChecker) {
       if (validityChecker && !validityChecker(value)) {
@@ -59,6 +64,12 @@ namespace IsoRealms {
         task();
       }
     }
+  }
+
+  ComponentLoader::ComponentLoader(IComponentData& resourceData) :
+            cComponentData(resourceData) {
+    cDocuments.push_back(std::make_unique<JSONDocument>());
+    cObjects.push_back(cDocuments.back()->addObject("project"));
   }
 
   ComponentLoader::ComponentLoader(IComponentData& resourceData, JSONObject object) :
@@ -310,6 +321,20 @@ namespace IsoRealms {
         popObject();
       }
     }
+  }
+
+  void ComponentLoader::scopeModulePreferences(Module& module) {
+    if (!module.hasPreferences()) {
+      return;
+    }
+    const std::string mFilename = modulePreferencesFilename(module);
+    if (!System::fileExists(mFilename, true)) {
+      return;
+    }
+    std::unique_ptr<JSONDocument> mDocument = std::make_unique<JSONDocument>(mFilename, true);
+    pushObject(mDocument->getObject("project"));
+    module.definePreferences(*this);
+    popObject();
   }
 
   void ComponentLoader::scope(const std::string& key, const std::string& value, std::function<void()> subProperties, std::function<void()> removeFunction, const Options& hint, std::function<bool()> icon) {
