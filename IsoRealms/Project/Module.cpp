@@ -118,6 +118,10 @@ namespace IsoRealms {
     return false;
   }
 
+  bool Module::hasPreferences() const {
+    return cModule->hasPreferences();
+  }
+
   void Module::definePreferences(IComponentDefiner& definer) {
     cModule->definePreferences(definer);
   }

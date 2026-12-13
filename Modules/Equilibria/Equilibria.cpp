@@ -353,6 +353,10 @@ namespace IsoRealms::Equilibria {
     }
   }
 
+  bool Equilibria::hasPreferences() const {
+    return true;
+  }
+
   void Equilibria::definePreferences(IComponentDefiner& definer) {
     static const std::map<std::string, std::string> WORLD_EDITOR_INPUT_LABELS = {
       {"Cancel",             "Cancel"},

@@ -45,6 +45,13 @@ namespace IsoRealms {
     virtual void resetInput() {}
 
     /**
+     * @returns Whether this module exposes settings via definePreferences.
+     */
+    virtual bool hasPreferences() const {
+      return false;
+    }
+
+    /**
      * Expose module-level settings for the project configurer (for example
      * editor control bindings). Persisted separately from project configuration.
      */

@@ -162,6 +162,9 @@ namespace IsoRealms {
 
   void Project::definePreferences(IComponentDefiner& definer) {
     for (const std::unique_ptr<Module>& mModule : cDefModules) {
+      if (!mModule->hasPreferences()) {
+        continue;
+      }
       Module* mModulePointer = mModule.get();
       Options mModuleHint;
       mModuleHint.addOption(IComponentDefiner::HINT_KEY_NESTED, "true");

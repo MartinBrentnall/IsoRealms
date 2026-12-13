@@ -54,6 +54,7 @@ namespace IsoRealms {
     
     void publish();
     bool needsSaving(const ProjectFile* savingProject) const;
+    bool hasPreferences() const;
     void definePreferences(IComponentDefiner& definer);
     void updateInputs(unsigned int milliseconds);
     void updateRuntime(unsigned int milliseconds);
