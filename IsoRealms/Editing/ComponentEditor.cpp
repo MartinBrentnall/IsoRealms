@@ -292,13 +292,14 @@ namespace IsoRealms {
     }
   }
 
-  void ComponentEditor::array(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint) {
+  void ComponentEditor::arraySource(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint, const std::function<void()>& defineNewMember) {
     source.forEachMember([](const std::function<void()>& define) {
       define();
     });
-    propertyAdd(addKey, "Add...", [&source]() {
-      source.defineNewMember();
-    }, hint);
+    if (hint.getOption(IComponentDefiner::HINT_KEY_NO_ADD) == "true") {
+      return;
+    }
+    propertyAdd(addKey, "Add...", defineNewMember, hint);
   }
 
   void ComponentEditor::fixedArray(const std::string& key, IFixedArraySource& source, const Options& hint) {

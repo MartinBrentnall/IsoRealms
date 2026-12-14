@@ -175,7 +175,8 @@ namespace IsoRealms {
     virtual void scopeComponents(const std::string& key, const std::string& addKey, IComponentKeyedArraySource& source, std::function<void(IComponent& component)> scopeMember, const Options& hint = Options::EMPTY) = 0;
     virtual void scopeModules(const std::string& key, const std::string& addKey, IModuleKeyedArraySource& source, std::function<void(Module& module)> scopeMember, const Options& hint = Options::EMPTY) = 0;
     virtual void scopeOwnedKeyedArray(const std::string& key, const std::string& addKey, IOwnedKeyedArraySource& source, std::function<void(IOwnedKeyedMember& member)> scopeMember, const Options& hint = Options::EMPTY) = 0;
-    virtual void array(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint = Options::EMPTY) = 0;
+    virtual void arraySource(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint, const std::function<void()>& defineNewMember) = 0;
+
     virtual void fixedArray(const std::string& key, IFixedArraySource& source, const Options& hint = Options::EMPTY) = 0;
 
     /** Loads, saves, or presents UI for one module's user preferences (when hasPreferences()). */
@@ -207,8 +208,10 @@ namespace IsoRealms {
 
     template <typename CONTAINER, typename VALUE_FUNC, typename PROPERTY_FUNC, typename ADD_FUNC>
     void array(const std::string& key, const CONTAINER& container, VALUE_FUNC value, PROPERTY_FUNC createProperty, ADD_FUNC add, const Options& hint = Options::EMPTY, bool* loadedFromPreferences = nullptr) {
-      ArraySource<CONTAINER, VALUE_FUNC, PROPERTY_FUNC, ADD_FUNC> mSource(container, value, createProperty, add, loadedFromPreferences);
-      array(key, key, mSource, hint);
+      std::shared_ptr<ArraySource<CONTAINER, VALUE_FUNC, PROPERTY_FUNC, ADD_FUNC>> mSource = std::make_shared<ArraySource<CONTAINER, VALUE_FUNC, PROPERTY_FUNC, ADD_FUNC>>(container, value, createProperty, add, loadedFromPreferences);
+      arraySource(key, key, *mSource, hint, [mSource]() {
+        mSource->defineNewMember();
+      });
     }
 
     template <typename CONTAINER, typename VALUE_FUNC, typename PROPERTY_FUNC>

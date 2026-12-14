@@ -418,7 +418,7 @@ namespace IsoRealms {
     }, hint);
   }
 
-  void ComponentLoader::array(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint) {
+  void ComponentLoader::arraySource(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint, const std::function<void()>& defineNewMember) {
     if (hint.getOption(IComponentDefiner::HINT_KEY_TRANSIENT) == "true") {
       return;
     }
@@ -426,9 +426,7 @@ namespace IsoRealms {
       return;
     }
     const bool mEmptyArray = currentObject().isArray(key) && currentObject().getArray(key).isEmpty();
-    loadPropertyArray(key, [&source]() {
-      source.defineNewMember();
-    }, hint);
+    loadPropertyArray(key, defineNewMember, hint);
     if (mEmptyArray) {
       source.notePersistedEmptyArray();
     }

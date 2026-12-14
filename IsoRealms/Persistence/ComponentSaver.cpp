@@ -391,7 +391,7 @@ namespace IsoRealms {
     }
   }
 
-  void ComponentSaver::array(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint) {
+  void ComponentSaver::arraySource(const std::string& key, const std::string& addKey, IArraySource& source, const Options& hint, const std::function<void()>& defineNewMember) {
     if (hint.getOption(IComponentDefiner::HINT_KEY_TRANSIENT) == "true") {
       return;
     }
