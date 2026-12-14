@@ -365,10 +365,11 @@ namespace IsoRealms::Equilibria {
     definer.scope("", "", [this, &definer]() {
       for (const std::pair<const std::string, DigitalControl*>& mPair : cWorldEditorDigitalInputsByName) {
         DigitalControl* mControl = mPair.second;
+        const std::string mInputsLabel = mControl->getInputsString();
         Options mControlHint;
         mControlHint.addOption(IComponentDefiner::HINT_KEY_NESTED, "true");
-        mControlHint.addOption("value", "Edit...");
-        definer.scope(mPair.first, "Edit...", [mControl, &definer]() {
+        mControlHint.addOption("value", mInputsLabel);
+        definer.scope(mPair.first, mInputsLabel, [mControl, &definer]() {
           mControl->define(definer);
         }, nullptr, mControlHint);
       }

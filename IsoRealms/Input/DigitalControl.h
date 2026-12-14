@@ -40,6 +40,7 @@ namespace IsoRealms {
     void addDefaultBinding(std::unique_ptr<DigitalInput> input);
     IComponentData& getComponentData();
     std::unique_ptr<DigitalInput> createBoundDigitalInput();
+    std::string getInputsString() const;
 
     bool getValue() const override;
 
@@ -54,6 +55,7 @@ namespace IsoRealms {
       bool input(sf::Event& event);
       void reset();
       std::string getShortName() const;
+      std::string getLongName() const;
       void define(IComponentDefiner& definer, std::function<void()> removeFunction);
 
       private:

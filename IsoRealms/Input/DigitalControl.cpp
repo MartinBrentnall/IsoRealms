@@ -168,6 +168,17 @@ namespace IsoRealms {
     cDefMapping.push_back(std::make_unique<InputMapping>(std::move(input)));
   }
 
+  std::string DigitalControl::getInputsString() const {
+    std::string mInputsString;
+    for (const std::unique_ptr<InputMapping>& mMapping : cRuntimeMapping) {
+      if (!mInputsString.empty()) {
+        mInputsString += ", ";
+      }
+      mInputsString += mMapping->getLongName();
+    }
+    return mInputsString;
+  }
+
   IComponentData& DigitalControl::getComponentData() {
     return cComponentData;
   }
@@ -197,6 +208,10 @@ namespace IsoRealms {
 
   std::string DigitalControl::InputMapping::getShortName() const {
     return (*cInput)->getShortName();
+  }
+
+  std::string DigitalControl::InputMapping::getLongName() const {
+    return (*cInput)->getLongName();
   }
 
   void DigitalControl::InputMapping::define(IComponentDefiner& definer, std::function<void()> removeFunction) {
