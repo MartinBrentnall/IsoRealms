@@ -104,6 +104,20 @@ namespace IsoRealms {
     }
   }
 
+  void ComponentEditor::refreshOpenMenus() {
+    for (IPropertyManager* mManager : cPropertyManagers) {
+      mManager->refreshProperties();
+    }
+  }
+
+  void ComponentEditor::confirmUserAction(const std::string& message, std::function<void()> onConfirm, std::function<void()> onCancel) {
+    confirm(message, onConfirm, onCancel);
+  }
+
+  void ComponentEditor::refreshPropertyUI() {
+    refreshOpenMenus();
+  }
+
   IComponentData& ComponentEditor::getParent() const {
     return getProperties().getOwner();
   }

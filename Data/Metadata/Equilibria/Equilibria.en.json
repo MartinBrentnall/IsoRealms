@@ -28,7 +28,8 @@
         "PreviousTool": {"name": "Previous Tool", "description": "Select the previous world editor tool."},
         "RotateView": {"name": "Rotate View", "description": "Rotate the world editor view."},
         "ToolMode": {"name": "Tool Mode", "description": "Toggle world editor tool mode."},
-        "UseTool": {"name": "Use Tool", "description": "Use the active world editor tool."}
+        "UseTool": {"name": "Use Tool", "description": "Use the active world editor tool."},
+        "resetWorldEditorControls": {"name": "", "description": "Restore all configurable world editor control bindings to their default settings."}
       }
     },
     "CameraGameplay": {

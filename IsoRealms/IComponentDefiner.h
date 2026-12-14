@@ -125,6 +125,17 @@ namespace IsoRealms {
       // Invoked once at the end of a successful define pass.
     }
 
+    /** Present a confirmation dialog when editing; otherwise runs @p onConfirm immediately. */
+    virtual void confirmUserAction(const std::string& message, std::function<void()> onConfirm, std::function<void()> onCancel = nullptr) {
+      if (onConfirm) {
+        onConfirm();
+      }
+    }
+
+    /** Rebuild open property menus after data changes; no-op when not editing. */
+    virtual void refreshPropertyUI() {
+    }
+
     virtual void scopeOwnedResource(ProjectFile* ownerProjectFile, ProjectFile* loadingProjectFile, std::function<void()> scopeMember) {
       scopeMember();
     }

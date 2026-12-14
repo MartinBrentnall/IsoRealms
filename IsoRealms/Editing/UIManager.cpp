@@ -49,12 +49,15 @@ namespace IsoRealms {
       cClosedConfirmationSelection = std::move(cConfirmationSelection);
       cConfirmationSelection = nullptr;
       if (choice == "Yes") {
-        confirm();
+        if (confirm) {
+          confirm();
+        }
         return true;
-      } else {
-        cancel();
-        return false;
       }
+      if (cancel) {
+        cancel();
+      }
+      return false;
     });
     return true; // TODO: I think this function should not return.
   }

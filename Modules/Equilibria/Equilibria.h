@@ -276,6 +276,7 @@ namespace IsoRealms::Equilibria {
     void stateChanged(ITexture* resource);
 
     private:
+    void resetWorldEditorControlBindingsToDefaults();
 
     // Fixed tool names.
     inline static const std::string TOOL_DELETE      = "DeleteTool";

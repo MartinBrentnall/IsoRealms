@@ -361,6 +361,13 @@ namespace IsoRealms::Equilibria {
     return true;
   }
 
+  void Equilibria::resetWorldEditorControlBindingsToDefaults() {
+    for (const std::pair<const std::string, DigitalControl*>& mPair : cWorldEditorDigitalInputsByName) {
+      mPair.second->initRuntimeFromDefaults();
+    }
+    cProject.savePreferencesLater();
+  }
+
   void Equilibria::definePreferences(IComponentDefiner& definer) {
     definer.scope("", "", [this, &definer]() {
       for (const std::pair<const std::string, DigitalControl*>& mPair : cWorldEditorDigitalInputsByName) {
@@ -378,6 +385,21 @@ namespace IsoRealms::Equilibria {
           mControl->define(definer);
         }, nullptr, mControlHint);
       }
+
+      definer.spacer(0.5f);
+      const std::string mResetLabel = "Reset Controls to Defaults";
+      Options mResetHint;
+      mResetHint.addOption("name", "");
+      mResetHint.addOption("value", mResetLabel);
+      definer.propertyAdd("resetWorldEditorControls", mResetLabel, [this, &definer]() {
+        definer.confirmUserAction(
+          "Reset all world editor control bindings to their defaults?",
+          [this, &definer]() {
+            resetWorldEditorControlBindingsToDefaults();
+            definer.refreshPropertyUI();
+          },
+          nullptr);
+      }, mResetHint);
     }, nullptr, IComponentDefiner::resourceMetadataHint(cComponentData.getComponentID(), "WorldEditorInputs") + IComponentDefiner::HINT_INLINE);
   }
 

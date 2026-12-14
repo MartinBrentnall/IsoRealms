@@ -45,6 +45,10 @@ namespace IsoRealms {
     void refreshMetadata(Project& project);
     void openMenu(IPropertyManager& properties);
     void closeMenu();
+    void refreshOpenMenus();
+
+    void confirmUserAction(const std::string& message, std::function<void()> onConfirm, std::function<void()> onCancel = nullptr) override;
+    void refreshPropertyUI() override;
 
     const Metadata& getApplicationMetadata(const std::string& section) const;
     const Metadata& getParentMenuMetadata() const;
