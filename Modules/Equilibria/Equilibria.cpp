@@ -364,6 +364,11 @@ namespace IsoRealms::Equilibria {
   void Equilibria::definePreferences(IComponentDefiner& definer) {
     definer.scope("", "", [this, &definer]() {
       for (const std::pair<const std::string, DigitalControl*>& mPair : cWorldEditorDigitalInputsByName) {
+
+        // Exit is not configurable because it could prevent leaving the World Editor if misconfigured.
+        if (mPair.second == &cExit) {
+          continue;
+        }
         DigitalControl* mControl = mPair.second;
         const std::string mInputsLabel = mControl->getInputsString();
         Options mControlHint;

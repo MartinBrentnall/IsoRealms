@@ -168,6 +168,13 @@ namespace IsoRealms {
     }
   }
 
+  void Project::defineModulePreferences(IComponentDefiner& definer, const std::string& moduleName) {
+    Module* mModule = getModule(moduleName);
+    if (mModule != nullptr && mModule->hasPreferences()) {
+      mModule->definePreferences(definer);
+    }
+  }
+
   void Project::loadPreferences() {
     std::unique_ptr<IComponentDefiner> mLoader = cApplication.createComponentLoader(*this);
     definePreferences(*mLoader);

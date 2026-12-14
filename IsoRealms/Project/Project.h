@@ -78,6 +78,7 @@ namespace IsoRealms {
     virtual ~Project();
     void define(IComponentDefiner& definer, ProjectFile* loadOwner = nullptr);
     void definePreferences(IComponentDefiner& definer);
+    void defineModulePreferences(IComponentDefiner& definer, const std::string& moduleName);
     void loadPreferences();
     void savePreferences();
     void savePreferencesLater();
