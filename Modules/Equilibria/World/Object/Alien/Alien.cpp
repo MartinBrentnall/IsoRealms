@@ -182,7 +182,7 @@ namespace IsoRealms::Equilibria {
   }
 
   bool Alien::triggersContacts() const {
-    return false;
+    return true;
   }
 
   Zone* Alien::getHome() const {
