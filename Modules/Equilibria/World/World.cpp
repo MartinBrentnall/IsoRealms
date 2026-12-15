@@ -1064,6 +1064,40 @@ World::World(Equilibria& equilibria, IComponentData& data) :
           PhysicalState mNewState = calculateNewState(object, cDefBounceTime);
           mState.cMomentum.x      = mNewState.cMomentum.x;
           mState.cMomentum.y      = mNewState.cMomentum.y;
+
+          // getXAcceleration is -dz/dx. A flat surface leaves the launch above unchanged.
+          float mPhysicsSlopeX = -mMountedSurface->getXAcceleration(mState.cLocation.x, mState.cLocation.y);
+          float mPhysicsSlopeY = -mMountedSurface->getYAcceleration(mState.cLocation.x, mState.cLocation.y);
+          if (mPhysicsSlopeX != 0.0f || mPhysicsSlopeY != 0.0f) {
+
+            // Handle bounce angle deflection for slopes..
+            double mVisualSlopeX = mPhysicsSlopeX * VISUAL_HEIGHT_SCALE;
+            double mVisualSlopeY = mPhysicsSlopeY * VISUAL_HEIGHT_SCALE;
+            double mNormalX = -mVisualSlopeX;
+            double mNormalY = -mVisualSlopeY;
+            double mNormalZ = 1.0;
+            double mNormalLength = std::sqrt(mNormalX * mNormalX + mNormalY * mNormalY + mNormalZ * mNormalZ);
+            mNormalX /= mNormalLength;
+            mNormalY /= mNormalLength;
+            mNormalZ /= mNormalLength;
+        
+            // Horizontal momentum is kept; vertical momentum is the flat-trampoline launch speed.
+            double mVisualX = mState.cMomentum.x;
+            double mVisualY = mState.cMomentum.y;
+            double mVisualZ = -mState.cMomentum.z * VISUAL_HEIGHT_SCALE;
+            double mIncidence = mVisualX * mNormalX + mVisualY * mNormalY + mVisualZ * mNormalZ;
+            double mReflectedX = mVisualX - 2.0 * mIncidence * mNormalX;
+            double mReflectedY = mVisualY - 2.0 * mIncidence * mNormalY;
+            double mReflectedZ = mVisualZ - 2.0 * mIncidence * mNormalZ;
+        
+            // Steeper than 45 degrees would send a vertical drop down into the floor.
+            if (mReflectedZ < 0.0) {
+              mReflectedZ = 0.0;
+            }
+            mState.cMomentum.x = mReflectedX;
+            mState.cMomentum.y = mReflectedY;
+            mState.cMomentum.z = mReflectedZ / VISUAL_HEIGHT_SCALE;
+          }
           object->leaveSurface(event.getSurface(), mState);
         }
         break;

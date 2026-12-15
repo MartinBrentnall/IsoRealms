@@ -219,6 +219,9 @@ namespace IsoRealms::Equilibria {
     inline static const int DEFAULT_EDITOR_MAX_Z          = 7;
     inline static const int DEFAULT_EDITOR_MIN_Z          = 0;
 
+    // Drawn height is half the physics height, so bounce angles follow the visible slope.
+    inline static const double VISUAL_HEIGHT_SCALE = 0.5;
+
     // World types.
     class ElementSurfaces {
       public:
