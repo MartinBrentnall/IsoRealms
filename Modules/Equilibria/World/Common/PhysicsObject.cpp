@@ -73,9 +73,9 @@ namespace IsoRealms::Equilibria {
   
   void PhysicsObject::bounceSurface(ISurface* surface, PhysicalState& state) {
     cSurface = surface;
+    setPhysicalState(state);
     cSurface->notifyImpact();
     cObject->bounceSurface();
-    setPhysicalState(state);
   }
 
   bool PhysicsObject::isHuggable(Wall* wall) const {

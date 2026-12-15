@@ -5866,7 +5866,7 @@
                   "variable": "player"
                 }
               ],
-              "code": "-- This is kinda hacky for a difficult part of the game.\nif (gPlayerLeftSurfaceAtZ - location:getZ() > 2.75) then\n  player:setStepReach(0.93)\nelse\n  player:setStepReach(0.8)\nend\n\n-- Bounce height increases under certain conditions.\nif fallDistance:getValue() > 2.75 or gPlayerLeftSurfaceMomentumZ ~= 0.0 then\n  player:setBounceFactor(0.31)\nelse\n  player:setBounceFactor(0.0)\nend"
+              "code": "-- This is kinda hacky for a difficult part of the game.\nlocation = player:getLocation()\nlocal fallDistance = gPlayerLeftSurfaceAtZ - location:getZ()\nif fallDistance > 2.75 then\n  player:setStepReach(0.93)\nelse\n  player:setStepReach(0.8)\nend\n\n-- Bounce height increases under certain conditions.\nif fallDistance > 2.75 or gPlayerLeftSurfaceMomentumZ ~= 0.0 then\n  player:setBounceFactor(0.31)\nelse\n  player:setBounceFactor(0.0)\nend"
             },
             "onWallBounce": {
               "key": "Basics/Script",
