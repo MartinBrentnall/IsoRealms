@@ -50,11 +50,11 @@ namespace IsoRealms::Basics {
         cRuntimeEventPosition += milliseconds;
         int mNextEventTime = cEvents[cRuntimeEvent]->getTime();
         while (cRuntimeEvent < cEvents.size() && cRuntimeEventPosition >= mNextEventTime) {
-          static_cast<DERIVED*>(this)->eventTriggered(*cEvents[cRuntimeEvent].get());
           cRuntimeEvent++;
           if (cRuntimeEvent < cEvents.size()) {
             mNextEventTime = cEvents[cRuntimeEvent]->getTime();;
           }
+          static_cast<DERIVED*>(this)->eventTriggered(*cEvents[cRuntimeEvent - 1].get());
         }
         mStillPlaying = true;
       }
