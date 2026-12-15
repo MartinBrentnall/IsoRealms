@@ -8841,7 +8841,6 @@
           "Icon Active State 1": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -8877,7 +8876,6 @@
           "Icon Active State 10": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -8913,7 +8911,6 @@
           "Icon Active State 11": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -8949,7 +8946,6 @@
           "Icon Active State 2": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -8985,7 +8981,6 @@
           "Icon Active State 3": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9021,7 +9016,6 @@
           "Icon Active State 4": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9057,7 +9051,6 @@
           "Icon Active State 5": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9093,7 +9086,6 @@
           "Icon Active State 6": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9129,7 +9121,6 @@
           "Icon Active State 7": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9165,7 +9156,6 @@
           "Icon Active State 8": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9201,7 +9191,6 @@
           "Icon Active State 9": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9237,7 +9226,6 @@
           "Icon Compass": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9274,7 +9262,6 @@
           "Icon Hint State 1": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9311,7 +9298,6 @@
           "Icon Hint State 10": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9348,7 +9334,6 @@
           "Icon Hint State 11": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9385,7 +9370,6 @@
           "Icon Hint State 2": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9422,7 +9406,6 @@
           "Icon Hint State 3": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9459,7 +9442,6 @@
           "Icon Hint State 4": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9496,7 +9478,6 @@
           "Icon Hint State 5": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9533,7 +9514,6 @@
           "Icon Hint State 6": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9570,7 +9550,6 @@
           "Icon Hint State 7": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9607,7 +9586,6 @@
           "Icon Hint State 8": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
@@ -9644,7 +9622,6 @@
           "Icon Hint State 9": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },

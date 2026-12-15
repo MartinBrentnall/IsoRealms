@@ -14,7 +14,6 @@
           "Game World": {
             "gravity": -0.00019999999494757503,
             "slopeForce": 0.000026499999876250514,
-            "bounceControl": 1,
             "automaticZoneManagement": {
               "key": "Zone"
             },
