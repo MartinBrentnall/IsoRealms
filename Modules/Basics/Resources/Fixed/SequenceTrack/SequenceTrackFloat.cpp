@@ -89,6 +89,11 @@ namespace IsoRealms::Basics {
     definer.propertyResource("start", cDefStartValue);
   }
 
+  void SequenceTrackFloat::copyStartingStateToEvent(SequenceTrackFloatEvent& event) const {
+    IComponentData& mOwner = getSequence().getComponentData();
+    mOwner.getProject().getApplication().copyTreeSelectorProperties(mOwner, event.getTargetValue(), cDefStartValue);
+  }
+
   void SequenceTrackFloat::stateChanged(IFloat* value) {
     for (std::unique_ptr<SequenceTrackFloatInstance>& mInstance : getInstances()) {
       mInstance->stateChanged(value);

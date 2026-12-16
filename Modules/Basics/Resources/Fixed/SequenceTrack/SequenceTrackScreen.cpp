@@ -75,6 +75,11 @@ namespace IsoRealms::Basics {
     definer.propertyResource("start", cDefStartScreen);
   }
 
+  void SequenceTrackScreen::copyStartingStateToEvent(SequenceTrackScreenEvent& event) const {
+    IComponentData& mOwner = getSequence().getComponentData();
+    mOwner.getProject().getApplication().copyTreeSelectorProperties(mOwner, event.getTargetScreen(), cDefStartScreen);
+  }
+
   void SequenceTrackScreen::stateChanged(IScreen* screen) {
     for (std::unique_ptr<SequenceTrackScreenInstance>& mInstance : getInstances()) {
       mInstance->positionChanged();

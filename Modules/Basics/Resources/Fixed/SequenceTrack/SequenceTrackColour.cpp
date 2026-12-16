@@ -96,6 +96,11 @@ namespace IsoRealms::Basics {
     definer.propertyResource("start", cDefInitColour);
   }
 
+  void SequenceTrackColour::copyStartingStateToEvent(SequenceTrackColourEvent& event) const {
+    IComponentData& mOwner = getSequence().getComponentData();
+    mOwner.getProject().getApplication().copyTreeSelectorProperties(mOwner, event.getTargetColour(), cDefInitColour);
+  }
+
   void SequenceTrackColour::stateChanged(IColour* colour) {
     for (std::unique_ptr<SequenceTrackColourInstance>& mInstance : getInstances()) {
       mInstance->stateChanged(colour);

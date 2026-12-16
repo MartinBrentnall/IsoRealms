@@ -135,6 +135,13 @@ namespace IsoRealms {
     ComponentLoader::applyTreeSelectorProperties(componentData, target, mObject);
   }
 
+  void Application::copyDefinedProperties(IComponentData& componentData, const std::function<void(IComponentDefiner&)>& defineTarget, const std::function<void(IComponentDefiner&)>& defineSource, const Options& hint) {
+    JSONDocument mDocument;
+    JSONObject mObject = mDocument.getRootObject();
+    ComponentSaver::captureDefinedProperties(componentData, defineSource, mObject);
+    ComponentLoader::applyDefinedProperties(componentData, defineTarget, mObject, hint);
+  }
+
   void Application::applyTreeSelectorProperties(IComponentData& componentData, ITreeSelectorObject& item, JSONObject object, const Options& hint) {
     ComponentLoader::applyTreeSelectorProperties(componentData, item, object, hint);
   }

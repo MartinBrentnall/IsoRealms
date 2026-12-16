@@ -669,7 +669,9 @@ namespace IsoRealms::Basics {
                 cEditingProperties = true;
               } else {
                 if (cCursorEvent == nullptr) {
-                  cCursorEvent = cSequence.getTrack(cCursorTrack.value())->createEvent(cSequence.getComponentData(), std::round(cCursorTimeline.value()));
+                  ISequenceTrack& mTrack = *(*cSequence.getTrack(cCursorTrack.value()));
+                  unsigned int mTime = std::round(cCursorTimeline.value());
+                  cCursorEvent = mTrack.createEvent(cSequence.getComponentData(), mTime);
                 }
 
                 if (cCursorEvent != nullptr) {

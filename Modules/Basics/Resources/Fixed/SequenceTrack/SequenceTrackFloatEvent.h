@@ -33,6 +33,7 @@ namespace IsoRealms::Basics {
 
     IFloat* getValue() const;
     bool isFade() const;
+    Float& getTargetValue();
 
     /**********************************\
      * Implements ISequenceTrackEvent *

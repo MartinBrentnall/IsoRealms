@@ -32,6 +32,7 @@ namespace IsoRealms::Basics {
     SequenceTrackScreenEvent(SequenceTrackScreen& parent, IComponentData& owner, unsigned int time);
 
     IScreen* getScreen() const;
+    Screen& getTargetScreen();
 
     /**********************************\
       * Implements ISequenceTrackEvent *

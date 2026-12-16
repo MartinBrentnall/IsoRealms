@@ -18,6 +18,7 @@
  */
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -49,6 +50,7 @@ namespace IsoRealms {
     ComponentSaver(IComponentData& resourceData, ProjectFile& persistingProjectFile);
 
     static void captureTreeSelectorProperties(IComponentData& componentData, ITreeSelectorObject& item, JSONObject object);
+    static void captureDefinedProperties(IComponentData& componentData, const std::function<void(IComponentDefiner&)>& defineProperties, JSONObject object);
 
     void finish() override;
 

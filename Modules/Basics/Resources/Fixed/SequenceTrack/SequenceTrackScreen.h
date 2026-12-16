@@ -53,6 +53,7 @@ namespace IsoRealms::Basics {
     unsigned int getTime() const override;
     void setTime(unsigned int time) override;
     void getEventProperties(IComponentDefiner& definer) override;
+    void copyStartingStateToEvent(SequenceTrackScreenEvent& event) const;
     std::string getResourceModuleName() const override;
     std::string getResourceTypeName() const override;
     

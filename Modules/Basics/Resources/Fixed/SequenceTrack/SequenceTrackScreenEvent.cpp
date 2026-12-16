@@ -43,4 +43,8 @@ namespace IsoRealms::Basics {
   IScreen* SequenceTrackScreenEvent::getScreen() const {
     return *cDefScreen;
   }
+
+  Screen& SequenceTrackScreenEvent::getTargetScreen() {
+    return cDefScreen;
+  }
 }

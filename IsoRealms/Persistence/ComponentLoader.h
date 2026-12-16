@@ -51,6 +51,7 @@ namespace IsoRealms {
     ComponentLoader(IComponentData& resourceData, const std::string& file, bool user);
 
     static void applyTreeSelectorProperties(IComponentData& componentData, ITreeSelectorObject& item, JSONObject object, const Options& hint = IComponentDefiner::HINT_INLINE_IMMEDIATE);
+    static void applyDefinedProperties(IComponentData& componentData, const std::function<void(IComponentDefiner&)>& defineProperties, JSONObject object, const Options& hint = IComponentDefiner::HINT_INLINE_IMMEDIATE);
 
     void propertyAdd(             const std::string& key, const std::string& value, std::function<void()> addPropertyFunction, const Options& hint = Options::EMPTY) override;
     void propertyBoolean(         const std::string& key, std::function<bool()>         getter, std::function<void(bool)>               setter, bool               defaultValue, std::function<void()> removeFunction, PropertyBooleanConfirmCallback confirmCustom = nullptr) override;

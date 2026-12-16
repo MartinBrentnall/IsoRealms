@@ -36,6 +36,10 @@ namespace IsoRealms::Basics {
 
     ISequenceTrackEvent* getEvent(unsigned int time);
 
+    void copyStartingStateToEvent(SequenceTrackActionEvent& event) const {
+      (void)event;
+    }
+
     /*****************************\
      * Implements ISequenceTrack *
     \*****************************/

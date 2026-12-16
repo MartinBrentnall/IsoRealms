@@ -49,4 +49,8 @@ namespace IsoRealms::Basics {
   bool SequenceTrackFloatEvent::isFade() const {
     return cDefFade;
   }
+
+  Float& SequenceTrackFloatEvent::getTargetValue() {
+    return cDefValue;
+  }
 }

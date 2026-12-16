@@ -41,6 +41,10 @@ namespace IsoRealms::Basics {
     float getVolume() const;
     ISequenceTrackEvent* getEvent(unsigned int time);
 
+    void copyStartingStateToEvent(SequenceTrackAudioEvent& event) const {
+      (void)event;
+    }
+
     /*****************************\
      * Implements ISequenceTrack *
     \*****************************/

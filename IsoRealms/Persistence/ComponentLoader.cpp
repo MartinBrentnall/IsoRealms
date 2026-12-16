@@ -90,6 +90,11 @@ namespace IsoRealms {
     mLoader.loadTreeSelectorResourceProperties(item, object, hint, mLoadedCallbacks);
   }
 
+  void ComponentLoader::applyDefinedProperties(IComponentData& componentData, const std::function<void(IComponentDefiner&)>& defineProperties, JSONObject object, const Options& hint) {
+    ComponentLoader mLoader(componentData, object);
+    defineProperties(mLoader);
+  }
+
   ProjectFile* ComponentLoader::getPersistingProjectFile() {
     return cPersistingProjectFiles.empty() ? nullptr : cPersistingProjectFiles.back();
   }

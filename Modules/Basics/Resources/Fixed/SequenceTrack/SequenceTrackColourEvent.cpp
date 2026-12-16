@@ -50,4 +50,8 @@ namespace IsoRealms::Basics {
   bool SequenceTrackColourEvent::isFade() const {
     return cDefFade;
   }
+
+  Colour& SequenceTrackColourEvent::getTargetColour() {
+    return cDefTarget;
+  }
 }

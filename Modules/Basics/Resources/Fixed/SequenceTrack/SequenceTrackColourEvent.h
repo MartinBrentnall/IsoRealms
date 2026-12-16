@@ -33,6 +33,7 @@ namespace IsoRealms::Basics {
 
     const IColour* getColour() const;
     bool isFade() const;
+    Colour& getTargetColour();
 
     /**********************************\
       * Implements ISequenceTrackEvent *

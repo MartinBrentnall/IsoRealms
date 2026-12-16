@@ -52,6 +52,13 @@ namespace IsoRealms {
     mSaver.popObject();
   }
 
+  void ComponentSaver::captureDefinedProperties(IComponentData& componentData, const std::function<void(IComponentDefiner&)>& defineProperties, JSONObject object) {
+    ComponentSaver mSaver(componentData);
+    mSaver.pushObject(object);
+    defineProperties(mSaver);
+    mSaver.popObject();
+  }
+
   void ComponentSaver::pushDocument(const std::string& file, ProjectFile* persistingProjectFile) {
     cDocuments.push_back(std::make_unique<JSONDocument>());
     cFilenames.push_back(file);

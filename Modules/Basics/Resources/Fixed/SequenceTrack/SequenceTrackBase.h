@@ -22,6 +22,7 @@
 
 #include "IsoRealms.h"
 
+#include "IsoRealms/Application.h"
 #include "Modules/Basics/Resources/Type/ISequenceTrack.h"
 
 namespace IsoRealms::Basics {
@@ -66,11 +67,22 @@ namespace IsoRealms::Basics {
       for (unsigned int i = 0; i < cDefEvents.size(); i++) {
         if (cDefEvents[i]->getTime() == time) {
           return cDefEvents[i].get();
-        } else if (cDefEvents[i]->getTime() > time) {
-          return cDefEvents.insert(cDefEvents.begin() + i, std::make_unique<EVENT>(*static_cast<DERIVED*>(this), owner, time))->get();
         }
       }
-      return cDefEvents.emplace_back(std::make_unique<EVENT>(*static_cast<DERIVED*>(this), owner, time)).get();
+
+      ISequenceTrackEvent* mSource = findPredecessorEvent(time);
+      EVENT* mCreated = nullptr;
+      for (unsigned int i = 0; i < cDefEvents.size(); i++) {
+        if (cDefEvents[i]->getTime() > time) {
+          mCreated = cDefEvents.insert(cDefEvents.begin() + i, std::make_unique<EVENT>(*static_cast<DERIVED*>(this), owner, time))->get();
+          break;
+        }
+      }
+      if (mCreated == nullptr) {
+        mCreated = cDefEvents.emplace_back(std::make_unique<EVENT>(*static_cast<DERIVED*>(this), owner, time)).get();
+      }
+      initialiseNewEvent(*mCreated, time, mSource);
+      return mCreated;
     }
 
     void deleteEvent(ISequenceTrackEvent* event) override {
@@ -133,6 +145,44 @@ namespace IsoRealms::Basics {
     }
 
     private:
+
+    ISequenceTrackEvent* findPredecessorEvent(unsigned int time) {
+      unsigned int mSourceTime = 0U;
+      ISequenceTrackEvent* mSource = nullptr;
+      ISequenceTrackEvent* mTrackStart = static_cast<DERIVED*>(this)->getEvent(0U);
+      if (mTrackStart != nullptr) {
+        const unsigned int mCandidateTime = mTrackStart->getTime();
+        if (mCandidateTime < time) {
+          mSourceTime = mCandidateTime;
+          mSource = mTrackStart;
+        }
+      }
+      for (const std::unique_ptr<EVENT>& mEvent : cDefEvents) {
+        const unsigned int mCandidateTime = mEvent->getTime();
+        if (mCandidateTime < time && mCandidateTime >= mSourceTime) {
+          mSourceTime = mCandidateTime;
+          mSource = mEvent.get();
+        }
+      }
+      return mSource;
+    }
+
+    void initialiseNewEvent(EVENT& event, unsigned int time, ISequenceTrackEvent* source) {
+      if (source == nullptr) {
+        return;
+      }
+      const DERIVED& mTrack = *static_cast<const DERIVED*>(this);
+      if (source == static_cast<DERIVED*>(this)->getEvent(0U)) {
+        mTrack.copyStartingStateToEvent(event);
+      } else {
+        Options mHint = IComponentDefiner::resourceMetadataHint(mTrack.getResourceModuleName(), mTrack.getResourceTypeName()) + IComponentDefiner::HINT_INLINE;
+        cOwner.getProject().getApplication().copyDefinedProperties(cOwner,
+          [&event](IComponentDefiner& definer) { event.getEventProperties(definer); },
+          [source](IComponentDefiner& definer) { source->getEventProperties(definer); },
+          mHint);
+      }
+      event.setTime(time);
+    }
 
     // External interfaces.
     Sequence& cSequence;

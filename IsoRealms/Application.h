@@ -220,6 +220,7 @@ namespace IsoRealms {
 
     bool sameTreeSelectorProperties(IComponentData& componentData, const ITreeSelectorObject& left, const ITreeSelectorObject& right) const;
     void copyTreeSelectorProperties(IComponentData& componentData, ITreeSelectorObject& target, const ITreeSelectorObject& source);
+    void copyDefinedProperties(IComponentData& componentData, const std::function<void(IComponentDefiner&)>& defineTarget, const std::function<void(IComponentDefiner&)>& defineSource, const Options& hint = IComponentDefiner::HINT_INLINE_IMMEDIATE);
     void applyTreeSelectorProperties(IComponentData& componentData, ITreeSelectorObject& item, JSONObject object, const Options& hint = IComponentDefiner::HINT_INLINE_IMMEDIATE);
 
     JSONDocument createDocument();
