@@ -18,9 +18,6 @@
  */
 #include "World.h"
 
-#include "IsoRealms/Project/Options.h"
-#include "IsoRealms/Utils.h"
-
 #include "Modules/Equilibria/Resources/Type/IPhysicalObjectType.h"
 #include "Modules/Equilibria/Resources/Type/IWorldEditorTool.h"
 #include "Modules/Equilibria/Equilibria.h"

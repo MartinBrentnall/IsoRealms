@@ -32,7 +32,6 @@
 #include "AlienType/AlienType.h"
 #include "BoundaryHandler/BoundaryHandler.h"
 #include "CollisionHandler/CollisionHandler.h"
-#include "IsoRealms/Resources/IEventBindings.h"
 #include "LiftType/LiftType.h"
 #include "ModelCycler/ModelCycler.h"
 #include "PickUpType/PickUpType.h"

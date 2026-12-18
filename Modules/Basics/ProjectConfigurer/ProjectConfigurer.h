@@ -20,8 +20,6 @@
 
 #include "IsoRealms.h"
 
-#include "IsoRealms/Editing/ComponentEditor.h"
-
 #include "SignalInputID.h"
 
 namespace IsoRealms::Basics {

@@ -27,7 +27,6 @@
 
 #include "IsoRealms.h"
 
-#include "IsoRealms/Resources/IEventBindings.h"
 #include "Modules/Equilibria/Resources/Type/IPhysicalObjectType.h"
 #include "Modules/Equilibria/Resources/Type/IWorldEditorTool.h"
 #include "Modules/Equilibria/EquilibriaResourceRegistry.h"

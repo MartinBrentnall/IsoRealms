@@ -22,8 +22,6 @@
 
 #include "IsoRealms.h"
 
-#include "IsoRealms/Editing/ComponentEditor.h"
-
 #include "Modules/Equilibria/Resources/Type/IWorldEditorTool.h"
 #include "Modules/Equilibria/IWorldObject.h"
 

@@ -19,8 +19,6 @@
 #pragma once
 
 #include "IsoRealms.h"
-#include "IsoRealms/Editing/Property/ITreeSelectorObject.h"
-#include "IsoRealms/Project/Registry/TreeItemInfo.h"
 
 #include "Modules/UI/Resources/Type/IMenuItem.h"
 

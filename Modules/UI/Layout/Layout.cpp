@@ -18,8 +18,6 @@
  */
 #include "Layout.h"
 
-#include "IsoRealms/Project/Options.h"
-
 #include "Modules/UI/UI.h"
 
 namespace IsoRealms::UI {

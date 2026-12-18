@@ -22,7 +22,6 @@
 
 #include "IsoRealms.h"
 
-#include "IsoRealms/Application.h"
 #include "Modules/Basics/Resources/Type/ISequenceTrack.h"
 
 namespace IsoRealms::Basics {

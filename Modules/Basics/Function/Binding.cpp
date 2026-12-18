@@ -18,8 +18,6 @@
  */
 #include "Binding.h"
 
-#include "IsoRealms/Project/Options.h"
-
 #include "Function.h"
 
 namespace IsoRealms::Basics {

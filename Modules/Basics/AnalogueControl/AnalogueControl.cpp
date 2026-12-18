@@ -20,8 +20,6 @@
 
 #include "Modules/Basics/Basics.h"
 
-#include "IsoRealms/Project/Options.h"
-
 namespace IsoRealms::Basics {
   AnalogueControl::AnalogueControl(Basics& basics, IComponentData& data) :
             cComponentData(data),

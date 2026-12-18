@@ -18,7 +18,6 @@
  */
 #include "Equilibria.h"
 
-#include "IsoRealms/Project/Module.h"
 #include "World/Editor/WorldEditor.h"
 
 namespace IsoRealms::Equilibria {

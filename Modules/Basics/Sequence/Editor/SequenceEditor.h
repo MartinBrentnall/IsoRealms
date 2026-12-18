@@ -22,8 +22,6 @@
 
 #include "IsoRealms.h"
 
-#include "IsoRealms/Editing/ComponentEditor.h"
-
 namespace IsoRealms::Basics {
   class Sequence;
   class ISequenceTrackEvent;

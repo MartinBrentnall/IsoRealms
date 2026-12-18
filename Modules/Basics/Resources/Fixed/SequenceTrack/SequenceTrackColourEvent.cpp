@@ -18,7 +18,6 @@
  */
 #include "SequenceTrackColourEvent.h"
 
-#include "IsoRealms/IComponentDefiner.h"
 #include "SequenceTrackColour.h"
 
 namespace IsoRealms::Basics {
