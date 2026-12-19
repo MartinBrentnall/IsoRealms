@@ -41,7 +41,11 @@ namespace IsoRealms::UI {
   }
 
   void ScreenModel::defineResource(IComponentDefiner& definer) {
+    // TODO: If user changes model in editor, how will instance update???
     definer.propertyResource("model", cDefModel);
+    definer.onInitialised([this]() {
+      cDefModelInstance->set(cDefModel->createModel());
+    });
   }
   
   bool ScreenModel::isDefaultConfiguration() const {

@@ -45,6 +45,7 @@ namespace IsoRealms::Basics {
   }
 
   void Sprite::render(float size) const {
+    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     cDefTexture->set();
     glAlphaFunc(GL_GREATER, 0.1f);
     glEnable(GL_ALPHA_TEST);

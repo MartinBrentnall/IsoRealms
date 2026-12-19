@@ -803,6 +803,20 @@
         "String": {
           "MissionToLoad": {},
           "MissionType": {}
+        },
+        "Sprite": {
+          "Studio Background": {
+            "texture": {
+              "key": "Basics/Texture/Studio Background"
+            }
+          }
+        },
+        "Texture": {
+          "Studio Background": {
+            "filename": {
+              "path": "Images/Studio.png"
+            }
+          }
         }
       },
       "UI": {
@@ -812,19 +826,13 @@
               {
                 "id": "Background",
                 "screen": {
-                  "key": "UI/Gradient",
-                  "colourA": {
-                    "key": "Literal",
-                    "blue": 0.5,
-                    "alpha": 1.0
-                  },
-                  "colourB": {
-                    "key": "Literal",
-                    "red": 0.5,
-                    "blue": 0.25,
-                    "alpha": 1.0
-                  },
-                  "orientation": "Horizontal"
+                  "key": "UI/Model",
+                  "model": {
+                    "key": "Basics/Sprite/Studio Background",
+                    "scaleX": 3.555555582046509,
+                    "scaleY": 2.0,
+                    "scaleZ": 1.0
+                  }
                 },
                 "left": {
                   "location": {
