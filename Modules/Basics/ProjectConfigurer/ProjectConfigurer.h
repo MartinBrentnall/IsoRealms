@@ -78,7 +78,8 @@ namespace IsoRealms::Basics {
      * Scripting Interface *
     \***********************/
     void setProject(IsoRealms::Project& project);
-    void setModulePreferences(IsoRealms::Project& project, const std::string& moduleName = "");
+    void setPreferences(IsoRealms::Project& project);
+    void setModulePreferences(IsoRealms::Project& project, const std::string& moduleName);
     void hide();
     void show();
     bool isHidden() const;

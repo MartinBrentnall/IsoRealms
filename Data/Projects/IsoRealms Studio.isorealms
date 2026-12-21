@@ -1462,7 +1462,7 @@
                         "variable": "project"
                       }
                     ],
-                    "code": "-- Get rid of the menus.\ncloseAllMenusFunction:execute()\n\ninteractiveInput:setInputHandler(inputHandlerEditor)\ndirectConfigurerInput:setInputHandler(configurerInput)\n\ngActiveProjectConfigurer = true\nif projectConfigurer:isHidden() then\n  projectConfigurer:show()\nend\nprojectConfigurer:setModulePreferences(project:getProject())\n\nif gActiveEditor ~= nil then\n  gActiveEditor:notifyLostFocus()\nend"
+                    "code": "-- Get rid of the menus.\ncloseAllMenusFunction:execute()\n\ninteractiveInput:setInputHandler(inputHandlerEditor)\ndirectConfigurerInput:setInputHandler(configurerInput)\n\ngActiveProjectConfigurer = true\nif projectConfigurer:isHidden() then\n  projectConfigurer:show()\nend\nprojectConfigurer:setPreferences(project:getProject())\n\nif gActiveEditor ~= nil then\n  gActiveEditor:notifyLostFocus()\nend"
                   }
                 }
               },

@@ -127,17 +127,20 @@ namespace IsoRealms::Basics {
     }), "");
   }
 
+  void ProjectConfigurer::setPreferences(IsoRealms::Project& project) {
+    cPreferencesProject = &project;
+    cComponentEditor.refreshMetadata(project);
+    cProjectConfigurationUI.openUI(std::make_unique<PropertiesMenu>(cProjectConfigurationUI, *this, cComponentEditor, project, [&project](IComponentDefiner& definer) {
+      project.definePreferences(definer);
+    }), "");
+  }
+
   void ProjectConfigurer::setModulePreferences(IsoRealms::Project& project, const std::string& moduleName) {
     cPreferencesProject = &project;
     cComponentEditor.refreshMetadata(project);
-    std::function<void(IComponentDefiner&)> mPropertyFetcher = moduleName.empty()
-        ? std::function<void(IComponentDefiner&)>([&project](IComponentDefiner& definer) {
-            project.definePreferences(definer);
-          })
-        : std::function<void(IComponentDefiner&)>([&project, moduleName](IComponentDefiner& definer) {
-            project.defineModulePreferences(definer, moduleName);
-          });
-    cProjectConfigurationUI.openUI(std::make_unique<PropertiesMenu>(cProjectConfigurationUI, *this, cComponentEditor, project, mPropertyFetcher), "");
+    cProjectConfigurationUI.openUI(std::make_unique<PropertiesMenu>(cProjectConfigurationUI, *this, cComponentEditor, project, [&project, moduleName](IComponentDefiner& definer) {
+      project.defineModulePreferences(definer, moduleName);
+    }), "");
   }
   
   void ProjectConfigurer::hide() {

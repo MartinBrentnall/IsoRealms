@@ -96,6 +96,7 @@ namespace IsoRealms {
                                                                           "requestQuit",                &Project::requestQuit,
                                                                           "isQuitRequestGranted",       &Project::isQuitRequestGranted);
       mLua.new_usertype<ProjectConfigurer>("ProjectConfigurer",           "setProject",                 &ProjectConfigurer::setProject,
+                                                                          "setPreferences",             &ProjectConfigurer::setPreferences,
                                                                           "setModulePreferences",       &ProjectConfigurer::setModulePreferences,
                                                                           "hide",                       &ProjectConfigurer::hide,
                                                                           "show",                       &ProjectConfigurer::show,
