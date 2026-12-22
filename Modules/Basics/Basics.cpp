@@ -101,16 +101,27 @@ namespace IsoRealms::Basics {
     registry.add(&cComponentTypeSprite,            "Sprite");
 
     cPreviousTrack.addDefaultBinding(GameControllerHat::createDigitalInput(cPreviousTrack, "Up"));
+    cPreviousTrack.addDefaultBinding(KeyboardKey::createDigitalInput(cPreviousTrack, "ArrowUp"));
     cNextTrack.addDefaultBinding(    GameControllerHat::createDigitalInput(cNextTrack,     "Down"));
+    cNextTrack.addDefaultBinding(    KeyboardKey::createDigitalInput(cNextTrack, "ArrowDown"));
     cPreviousTime.addDefaultBinding( GameControllerHat::createDigitalInput(cPreviousTime,  "Left"));
+    cPreviousTime.addDefaultBinding( KeyboardKey::createDigitalInput(cPreviousTime, "ArrowLeft"));
     cNextTime.addDefaultBinding(     GameControllerHat::createDigitalInput(cNextTime,      "Right"));
+    cNextTime.addDefaultBinding(     KeyboardKey::createDigitalInput(cNextTime, "ArrowRight"));
     cUseTool.addDefaultBinding(      GameControllerButton::createDigitalInput(cUseTool,      0));
+    cUseTool.addDefaultBinding(      KeyboardKey::createDigitalInput(cUseTool, "Space"));
     cToolMode.addDefaultBinding(     GameControllerButton::createDigitalInput(cToolMode,     1));
+    cToolMode.addDefaultBinding(     KeyboardKey::createDigitalInput(cToolMode, "Tab"));
     cStartPreview.addDefaultBinding( GameControllerButton::createDigitalInput(cStartPreview, 2));
+    cStartPreview.addDefaultBinding( KeyboardKey::createDigitalInput(cStartPreview, "F9"));
     cStopPreview.addDefaultBinding(  GameControllerButton::createDigitalInput(cStopPreview,  3));
+    cStopPreview.addDefaultBinding(  KeyboardKey::createDigitalInput(cStopPreview, "F10"));
     cMoveMode.addDefaultBinding(     GameControllerButton::createDigitalInput(cMoveMode,     4));
+    cMoveMode.addDefaultBinding(     KeyboardKey::createDigitalInput(cMoveMode, "LeftShift"));
     cMoveAllMode.addDefaultBinding(  GameControllerButton::createDigitalInput(cMoveAllMode,  5));
+    cMoveAllMode.addDefaultBinding(  KeyboardKey::createDigitalInput(cMoveAllMode, "RightShift"));
     cDelete.addDefaultBinding(       GameControllerButton::createDigitalInput(cDelete,       6));
+    cDelete.addDefaultBinding(       KeyboardKey::createDigitalInput(cDelete, "Delete"));
     cConfigureTool.addDefaultBinding(KeyboardKey::createDigitalInput(cConfigureTool, "F1"));
     cExit.addDefaultBinding(         KeyboardKey::createDigitalInput(cExit,         "Escape"));
     cExit.addDefaultBinding(         GameControllerButton::createDigitalInput(cExit,         9));
