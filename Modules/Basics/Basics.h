@@ -45,11 +45,14 @@
 #include "Script.h"
 
 namespace IsoRealms::Basics {
+  class SequenceEditor;
+
   class Basics : public IModuleHandle {
     public:
     Basics(IsoRealms::Project& project, IComponentTypeRegistry& registry);
 
     void refreshResourceRegistration(Sequence& sequence);
+    void bindSequenceEditorInputs(SequenceEditor& editor);
 
     /****************************\
      * Implements IModuleHandle *
@@ -59,6 +62,10 @@ namespace IsoRealms::Basics {
     void updateRuntime(unsigned int milliseconds) override;
     void updateEditing(unsigned int milliseconds) override;
     void reset() override;
+    void input(sf::Event& event) override;
+    void resetInput() override;
+    bool hasPreferences() const override;
+    void definePreferences(IComponentDefiner& definer) override;
 
     IsoRealms::Project& getProject() const;
     unsigned int getAvailableFunctionID() const;
@@ -100,10 +107,27 @@ namespace IsoRealms::Basics {
     void setMusicVolume(float volume);
 
     private:
+    void resetSequenceEditorControlBindingsToDefaults();
 
     // External interfaces.
     IsoRealms::Project& cProject;
     IComponentTypeRegistry& cModule;
+    IComponentData& cComponentData;
+
+    const std::map<std::string, DigitalControl*> cSequenceEditorDigitalInputsByName;
+    DigitalControl cPreviousTrack;
+    DigitalControl cNextTrack;
+    DigitalControl cPreviousTime;
+    DigitalControl cNextTime;
+    DigitalControl cUseTool;
+    DigitalControl cToolMode;
+    DigitalControl cStartPreview;
+    DigitalControl cStopPreview;
+    DigitalControl cMoveMode;
+    DigitalControl cMoveAllMode;
+    DigitalControl cDelete;
+    DigitalControl cConfigureTool;
+    DigitalControl cExit;
     
     Script cActionScript;
 

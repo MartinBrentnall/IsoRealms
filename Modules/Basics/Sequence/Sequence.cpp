@@ -154,6 +154,7 @@ namespace IsoRealms::Basics {
   IEditableScreen* Sequence::createEditableScreen(IsoRealms::Project* project, IDialogManager& dialogManager) {
     std::unique_ptr<SequenceEditor> mScreen = std::make_unique<SequenceEditor>(*this, dialogManager);
     IEditableScreen* mReturnValue = mScreen.get();
+    cBasics.bindSequenceEditorInputs(*mScreen);
     cEditors[mReturnValue] = std::move(mScreen);
     return mReturnValue;
   }

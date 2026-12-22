@@ -147,7 +147,36 @@ namespace IsoRealms::Basics {
               mStringStream << mDays << "d";
               return mStringStream.str();
             }),
-            cHatHandler(sequence.getProject().getApplication().getHatHandler()),
+            cDigitalInputsByName({
+              {"PreviousTrack", &cPreviousTrack},
+              {"NextTrack",     &cNextTrack},
+              {"PreviousTime",  &cPreviousTime},
+              {"NextTime",      &cNextTime},
+              {"UseTool",       &cUseTool},
+              {"ToolMode",      &cToolMode},
+              {"StartPreview",  &cStartPreview},
+              {"StopPreview",   &cStopPreview},
+              {"MoveMode",      &cMoveModeInput},
+              {"MoveAllMode",   &cMoveAllModeInput},
+              {"Delete",        &cDeleteInput},
+              {"ConfigureTool", &cConfigureTool},
+              {"Exit",          &cExit},
+            }),
+            cPreviousTrack( *this, SequenceEditorInputID::PREVIOUS_TRACK),
+            cNextTrack(     *this, SequenceEditorInputID::NEXT_TRACK),
+            cPreviousTime(  *this, SequenceEditorInputID::PREVIOUS_TIME),
+            cNextTime(      *this, SequenceEditorInputID::NEXT_TIME),
+            cUseTool(       *this, SequenceEditorInputID::USE_TOOL),
+            cToolMode(      *this, SequenceEditorInputID::TOOL_MODE),
+            cStartPreview(  *this, SequenceEditorInputID::START_PREVIEW),
+            cStopPreview(   *this, SequenceEditorInputID::STOP_PREVIEW),
+            cMoveModeInput( *this, SequenceEditorInputID::MOVE_MODE),
+            cMoveAllModeInput(*this, SequenceEditorInputID::MOVE_ALL_MODE),
+            cDeleteInput(   *this, SequenceEditorInputID::DELETE),
+            cConfigureTool( *this, SequenceEditorInputID::CONFIGURE_TOOL),
+            cExit(          *this, SequenceEditorInputID::EXIT),
+            cSignalConsumed(false),
+            cToolModePressed(false),
             cSequence(sequence),
             cTimelinePan(0.0f),
             cTimelineZoomSpeed(0.0f),
@@ -162,8 +191,6 @@ namespace IsoRealms::Basics {
             cMoveIndicatorBottom(0.0f),
             cCursorTimelineSpeed(0.0f),
             cCursorEvent(nullptr),
-            cMoveMode(false),
-            cMoveAllMode(false),
             cMovingEvent(nullptr),
             cTrackLocks(cSequence.getTrackCount(), 0),
             cHasFocus(true),
@@ -399,7 +426,183 @@ namespace IsoRealms::Basics {
     cPropertiesUI.render(aspectRatio);
   }
 
+  void SequenceEditor::setDigitalInput(const std::string& name, IBoolean* input) {
+    cDigitalInputsByName.find(name)->second->set(input);
+  }
+
+  bool SequenceEditor::signal(SequenceEditorInputID id) {
+    if (cHasFocus && !cSignalConsumed && !cEditingProperties) {
+      switch (id) {
+        case SequenceEditorInputID::EXIT: {
+          if (cExitAction != nullptr) {
+            cExitAction->execute();
+          }
+          return true;
+        }
+
+        case SequenceEditorInputID::PREVIOUS_TRACK: {
+          if (cCursorTrack.value() > 0) {
+            cCursorTrack -= 1;
+          }
+          return true;
+        }
+
+        case SequenceEditorInputID::NEXT_TRACK: {
+          if (cCursorTrack.value() < static_cast<int>(cSequence.getTrackCount())) {
+            cCursorTrack += 1;
+          }
+          return true;
+        }
+
+        case SequenceEditorInputID::PREVIOUS_TIME: {
+          if (cCursorTrack.value() < static_cast<int>(cSequence.getTrackCount())) {
+            if (cMovingEvent != nullptr) {
+              cCursorTimeline = getPreviousAlignedEventTime();
+            } else if (cCursorTimeline.value() == 0) {
+              cCursorTrackProperties = true;
+            } else {
+              cCursorTimeline = getPreviousEventTime();
+            }
+          }
+          return true;
+        }
+
+        case SequenceEditorInputID::NEXT_TIME: {
+          if (cCursorTrack.value() < static_cast<int>(cSequence.getTrackCount())) {
+            if (cMovingEvent != nullptr) {
+              cCursorTimeline = getNextAlignedEventTime();
+            } else if (cCursorTrackProperties) {
+              cCursorTrackProperties = false;
+            } else {
+              cCursorTimeline = getNextEventTime();
+            }
+          }
+          return true;
+        }
+
+        case SequenceEditorInputID::USE_TOOL: {
+          activateUseTool();
+          return true;
+        }
+
+        case SequenceEditorInputID::START_PREVIEW: {
+          cSequence.stopPreview();
+          cSequence.setPreviewPosition(cCursorTimeline.value());
+          cPreviewing = true;
+          cPreviewPosition = cCursorTimeline.value();
+          return true;
+        }
+
+        case SequenceEditorInputID::STOP_PREVIEW: {
+          cSequence.stopPreview();
+          cPreviewing = false;
+          return true;
+        }
+
+        case SequenceEditorInputID::DELETE: {
+          activateDelete();
+          return true;
+        }
+
+        case SequenceEditorInputID::CONFIGURE_TOOL: {
+          // TODO: Implement configure tool.
+          return true;
+        }
+
+        default: {
+          break;
+        }
+      }
+    }
+    return false;
+  }
+
+  void SequenceEditor::activateUseTool() {
+    if (cCursorTrack.value() == static_cast<int>(cSequence.getTrackCount())) {
+      cSequence.addTrack();
+      cTrackLocks.emplace_back(0);
+      cCursorTrackProperties = true;
+      cCursorTimeline = 0.0f;
+    }
+
+    if (cCursorTrackProperties) {
+      cPropertiesUI.openUI(std::make_unique<PropertiesMenu>(cPropertiesUI, *this, cComponentEditor, cSequence.getComponentData(), [this](IComponentDefiner& definer) {
+        definer.propertyResource("track", cSequence.getTrack(cCursorTrack.value()));
+        definer.propertyString(  "name",  [this]() {
+          return cSequence.getTrack(cCursorTrack.value())->getName();
+        }, [this](const std::string& name) {
+          cSequence.getTrack(cCursorTrack.value())->setName(name);
+        }, "", [this](const std::string& name) {
+          for (int i = 0; i < static_cast<int>(cSequence.getTrackCount()); i++) {
+            if (i != cCursorTrack.value() && name == cSequence.getTrack(i)->getName()) {
+              return false;
+            }
+          }
+          return true;
+        });
+      }), "Track Configuration");
+      cEditingProperties = true;
+    } else {
+      if (cCursorEvent == nullptr) {
+        ISequenceTrack& mTrack = *(*cSequence.getTrack(cCursorTrack.value()));
+        unsigned int mTime = std::round(cCursorTimeline.value());
+        cCursorEvent = mTrack.createEvent(cSequence.getComponentData(), mTime);
+      }
+
+      if (cCursorEvent != nullptr) {
+        cPropertiesUI.openUI(std::make_unique<PropertiesMenu>(cPropertiesUI, *this, cComponentEditor, cSequence.getComponentData(), [this](IComponentDefiner& definer) {
+          SequenceTrack& mTrack = cSequence.getTrack(cCursorTrack.value());
+          definer.scope("", "", [this, &definer]() {
+            cCursorEvent->getEventProperties(definer);
+          }, nullptr, IComponentDefiner::resourceMetadataHint(mTrack->getResourceModuleName(), mTrack->getResourceTypeName()) + IComponentDefiner::HINT_INLINE);
+        }), "Event Configuration");
+        cEditingProperties = true;
+      }
+    }
+  }
+
+  void SequenceEditor::activateToolModePress() {
+    if (cCursorTrackProperties) {
+      cTrackLocks[cCursorTrack.value()] = cTrackLocks[cCursorTrack.value()] == 0 ? 1 : 0;
+    } else if (cCursorEvent != nullptr) {
+      cCursorTimeline.init(cCursorEvent->getTime());
+      cMovingEvent = cCursorEvent;
+    }
+  }
+
+  void SequenceEditor::activateDelete() {
+    if (cCursorTrack.value() < static_cast<int>(cSequence.getTrackCount())) {
+      if (cCursorTrackProperties) {
+        cEditingProperties = true;
+        cPropertiesUI.confirm("Are you sure you want to delete this track?", [this]() {
+          cSequence.deleteTrack(cCursorTrack.value());
+          cTrackLocks.erase(cTrackLocks.begin() + cCursorTrack.value());
+          cEditingProperties = false;
+        }, [this]() {
+          cEditingProperties = false;
+        });
+      } else if (cCursorEvent != nullptr) {
+        cSequence.getTrack(cCursorTrack.value())->deleteEvent(cCursorEvent);
+      }
+    }
+  }
+
   void SequenceEditor::updateScreen(unsigned int milliseconds) {
+    for (std::pair<std::string, EditorDigitalInput<SequenceEditor, SequenceEditorInputID>*> mPair : cDigitalInputsByName) {
+      if (mPair.second->triggerOnChange()) {
+        cSignalConsumed = true;
+      }
+    }
+
+    bool mToolMode = cToolMode.get();
+    if (mToolMode && !cToolModePressed) {
+      activateToolModePress();
+      cToolModePressed = true;
+    } else if (!mToolMode && cToolModePressed) {
+      cMovingEvent = nullptr;
+      cToolModePressed = false;
+    }
+
     cCursorTimeline = std::max(cCursorTimeline.value() + cCursorTimelineSpeed * cTimelineZoom, 0.0);
     unsigned int mOldTimeline = std::round(cCursorTimeline.animation());
     cCursorTrack.update(milliseconds);
@@ -454,7 +657,7 @@ namespace IsoRealms::Basics {
 
     unsigned int mNewTimeline = std::round(cCursorTimeline.animation());
     int mMovement = mNewTimeline - mOldTimeline;
-    if (cMoveMode && !cCursorTrackProperties && cCursorTrack.value() < static_cast<int>(cSequence.getTrackCount())) {
+    if (cMoveModeInput.get() && !cCursorTrackProperties && cCursorTrack.value() < static_cast<int>(cSequence.getTrackCount())) {
       cMoveIndicatorBottom = cCursorTrack.value() + 0.5f;
       cMoveIndicatorTop    = cCursorTrack.value() - 0.5f;
       std::vector<ISequenceTrackEvent*> mEvents = cSequence.getTrack(cCursorTrack.value())->getEvents();
@@ -465,7 +668,7 @@ namespace IsoRealms::Basics {
       }
     } else if (cMovingEvent != nullptr) {
       cSequence.getTrack(cCursorTrack.value())->setEventTime(cMovingEvent, cMovingEvent->getTime() + mMovement);
-    } else if (cMoveAllMode && !cCursorTrackProperties && cCursorTrack.value() < static_cast<int>(cSequence.getTrackCount())) {
+    } else if (cMoveAllModeInput.get() && !cCursorTrackProperties && cCursorTrack.value() < static_cast<int>(cSequence.getTrackCount())) {
       cMoveIndicatorBottom = cSequence.getTrackCount() - 0.5f;
       cMoveIndicatorTop    =                           - 0.5f;
       for (unsigned int i = 0; i < cSequence.getTrackCount(); i++) {
@@ -493,6 +696,8 @@ namespace IsoRealms::Basics {
       cSequence.preview(milliseconds);
       cPreviewPosition += milliseconds;
     }
+
+    cSignalConsumed = false;
   }
 
   bool SequenceEditor::input(sf::Event& event) {
@@ -538,82 +743,7 @@ namespace IsoRealms::Basics {
           // TODO: Implement this.
         }
 
-        case sf::Event::KeyPressed: {
-          switch (event.key.code) {
-            case sf::Keyboard::F1: {
-              // TODO: Implement this.
-              break;
-            }
-
-            case sf::Keyboard::Escape: {
-              cExitAction->execute();
-              break;
-            }
-
-            default: {
-              break;
-            }
-          }
-          return true;
-        }
-
-        case sf::Event::KeyReleased: {
-          switch (event.key.code) {
-            case sf::Keyboard::LControl:
-            case sf::Keyboard::RControl: {
-              // TODO: Implement this.
-              break;
-            }
-
-            default: {
-              break;
-            }
-          }
-          return true;
-        }
-
         case sf::Event::JoystickMoved: {
-          if (cHatHandler.upPressed()) {
-            if (cCursorTrack.value() > 0) {
-              cCursorTrack -= 1;
-            }
-            return true;
-          }
-          if (cHatHandler.downPressed()) {
-            if (cCursorTrack.value() < static_cast<int>(cSequence.getTrackCount())) {
-              cCursorTrack += 1;
-            }
-            return true;
-          }
-          if (cHatHandler.leftPressed()) {
-            if (cCursorTrack.value() < static_cast<int>(cSequence.getTrackCount())) {
-              if (cMovingEvent != nullptr) {
-                cCursorTimeline = getPreviousAlignedEventTime();
-              } else {
-                if (cCursorTimeline.value() == 0) {
-                  cCursorTrackProperties = true;
-                } else {
-                  cCursorTimeline = getPreviousEventTime();
-                }
-              }
-            }
-            return true;
-          }
-          if (cHatHandler.rightPressed()) {
-            if (cCursorTrack.value() < static_cast<int>(cSequence.getTrackCount())) {
-              if (cMovingEvent != nullptr) {
-                cCursorTimeline = getNextAlignedEventTime();
-              } else {
-                if (cCursorTrackProperties) {
-                  cCursorTrackProperties = false;
-                } else {
-                  cCursorTimeline = getNextEventTime();
-                }
-              }
-            }
-            return true;
-          }
-
           float mAmount = std::abs(event.joystickMove.position) < ANALOGUE_INPUT_DEAD_ZONE ? 0 : (event.joystickMove.position - (event.joystickMove.position < 0 ? -ANALOGUE_INPUT_DEAD_ZONE : ANALOGUE_INPUT_DEAD_ZONE)) * (100.0f / (100.0f - ANALOGUE_INPUT_DEAD_ZONE));
           switch (event.joystickMove.axis) {
             case 0: {
@@ -638,137 +768,6 @@ namespace IsoRealms::Basics {
             }
           }
           return true;
-        }
-
-        case sf::Event::JoystickButtonPressed: {
-          switch (event.joystickButton.button) {
-            case 0: {
-              if (cCursorTrack.value() == static_cast<int>(cSequence.getTrackCount())) {
-                cSequence.addTrack();
-                cTrackLocks.emplace_back(0);
-                cCursorTrackProperties = true;
-                cCursorTimeline = 0.0f;
-              }
-
-              if (cCursorTrackProperties) {
-                cPropertiesUI.openUI(std::make_unique<PropertiesMenu>(cPropertiesUI, *this, cComponentEditor, cSequence.getComponentData(), [this](IComponentDefiner& definer) {
-                  definer.propertyResource("track", cSequence.getTrack(cCursorTrack.value()));
-                  definer.propertyString(  "name",  [this]() {
-                    return cSequence.getTrack(cCursorTrack.value())->getName();
-                  }, [this](const std::string& name) {
-                    cSequence.getTrack(cCursorTrack.value())->setName(name);
-                  }, "", [this](const std::string& name) {
-                    for (int i = 0; i < static_cast<int>(cSequence.getTrackCount()); i++) {
-                      if (i != cCursorTrack.value() && name == cSequence.getTrack(i)->getName()) {
-                        return false;
-                      }
-                    }
-                    return true;
-                  });
-                }), "Track Configuration");
-                cEditingProperties = true;
-              } else {
-                if (cCursorEvent == nullptr) {
-                  ISequenceTrack& mTrack = *(*cSequence.getTrack(cCursorTrack.value()));
-                  unsigned int mTime = std::round(cCursorTimeline.value());
-                  cCursorEvent = mTrack.createEvent(cSequence.getComponentData(), mTime);
-                }
-
-                if (cCursorEvent != nullptr) {
-                  cPropertiesUI.openUI(std::make_unique<PropertiesMenu>(cPropertiesUI, *this, cComponentEditor, cSequence.getComponentData(), [this](IComponentDefiner& definer) {
-                    SequenceTrack& mTrack = cSequence.getTrack(cCursorTrack.value());
-                    definer.scope("", "", [this, &definer]() {
-                      cCursorEvent->getEventProperties(definer);
-                    }, nullptr, IComponentDefiner::resourceMetadataHint(mTrack->getResourceModuleName(), mTrack->getResourceTypeName()) + IComponentDefiner::HINT_INLINE);
-                  }), "Event Configuration");
-                  cEditingProperties = true;
-                }
-              }
-              break;
-            }
-
-            case 1: {
-              if (cCursorTrackProperties) {
-                cTrackLocks[cCursorTrack.value()] = cTrackLocks[cCursorTrack.value()] == 0 ? 1 : 0;
-              } else {
-                if (cCursorEvent != nullptr) {
-                  cCursorTimeline.init(cCursorEvent->getTime());
-                  cMovingEvent = cCursorEvent;
-                }
-              }
-              break;
-            }
-
-            case 2: {
-              cSequence.stopPreview();
-              cSequence.setPreviewPosition(cCursorTimeline.value());
-              cPreviewing = true;
-              cPreviewPosition = cCursorTimeline.value();
-              break;
-            }
-
-            case 3: {
-              cSequence.stopPreview();
-              cPreviewing = false;
-              break;
-            }
-
-            case 4: {
-              cMoveMode = true;
-              break;
-            }
-
-            case 5: {
-              cMoveAllMode = true;
-              break;
-            }
-
-            case 6: {
-              if (cCursorTrack.value() < static_cast<int>(cSequence.getTrackCount())) {
-                if (cCursorTrackProperties) {
-                  cEditingProperties = true;
-                  cPropertiesUI.confirm("Are you sure you want to delete this track?", [this]() {
-                    cSequence.deleteTrack(cCursorTrack.value());
-                    cTrackLocks.erase(cTrackLocks.begin() + cCursorTrack.value());
-                    cEditingProperties = false;
-                  }, [this]() {
-                    cEditingProperties = false;
-                  });
-                } else if (cCursorEvent != nullptr) {
-                  cSequence.getTrack(cCursorTrack.value())->deleteEvent(cCursorEvent);
-                  }
-                }
-              }
-              break;
-            case 9: {
-              cExitAction->execute();
-              break;
-            }
-
-            default: {
-              break;
-            }
-          }
-          return true;
-        }
-
-        case sf::Event::JoystickButtonReleased: {
-          switch (event.joystickButton.button) {
-            case 1: {
-              cMovingEvent = nullptr;
-              break;
-            }
-
-            case 4: {
-              cMoveMode = false;
-              break;
-            }
-
-            case 5: {
-              cMoveAllMode = false;
-              break;
-            }
-          }
         }
 
         default: {

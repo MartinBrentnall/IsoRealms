@@ -22,6 +22,8 @@
 
 #include "IsoRealms.h"
 
+#include "SequenceEditorInputID.h"
+
 namespace IsoRealms::Basics {
   class Sequence;
   class ISequenceTrackEvent;
@@ -31,6 +33,8 @@ namespace IsoRealms::Basics {
     public:
     SequenceEditor(Sequence& sequence, IDialogManager& dialogManager);
     void updateScreen(unsigned int milliseconds);
+    void setDigitalInput(const std::string& name, IBoolean* input);
+    bool signal(SequenceEditorInputID id);
 
     /******************************\
      * Implements IEditableScreen *
@@ -92,8 +96,23 @@ namespace IsoRealms::Basics {
       std::function<std::string(long)> cTimeFormat;
     };
 
-    // External interfaces.
-    HatHandler& cHatHandler;
+    const std::map<std::string, EditorDigitalInput<SequenceEditor, SequenceEditorInputID>*> cDigitalInputsByName;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cPreviousTrack;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cNextTrack;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cPreviousTime;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cNextTime;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cUseTool;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cToolMode;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cStartPreview;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cStopPreview;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cMoveModeInput;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cMoveAllModeInput;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cDeleteInput;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cConfigureTool;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cExit;
+
+    bool cSignalConsumed;
+    bool cToolModePressed;
 
     IAction* cExitAction;
 
@@ -115,8 +134,6 @@ namespace IsoRealms::Basics {
     AnimatedFloat cMoveIndicatorBottom;
     double cCursorTimelineSpeed;
     ISequenceTrackEvent* cCursorEvent;
-    bool cMoveMode;
-    bool cMoveAllMode;
     ISequenceTrackEvent* cMovingEvent;
     std::vector<int> cTrackLocks;
     
@@ -133,6 +150,9 @@ namespace IsoRealms::Basics {
     std::vector<TickConfiguration> cMajorTicks;
 
     void updateSelectedEvent();
+    void activateUseTool();
+    void activateToolModePress();
+    void activateDelete();
     bool isEvent(unsigned int time) const;
     unsigned int getPreviousAlignedEventTime() const;
     unsigned int getNextAlignedEventTime() const;

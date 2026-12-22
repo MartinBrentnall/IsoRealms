@@ -18,6 +18,8 @@
  */
 #include "Basics.h"
 
+#include "Sequence/Editor/SequenceEditor.h"
+
 namespace IsoRealms::Basics {
   float Basics::cSoundVolume = 1.0f;
   float Basics::cMusicVolume = 1.0f;
@@ -25,6 +27,35 @@ namespace IsoRealms::Basics {
   Basics::Basics(IsoRealms::Project& project, IComponentTypeRegistry& registry):
                     cProject(project),
                     cModule(registry),
+                    cComponentData(static_cast<IComponentData&>(static_cast<Module&>(registry))),
+                    cSequenceEditorDigitalInputsByName({
+                      {"PreviousTrack", &cPreviousTrack},
+                      {"NextTrack",     &cNextTrack},
+                      {"PreviousTime",  &cPreviousTime},
+                      {"NextTime",      &cNextTime},
+                      {"UseTool",       &cUseTool},
+                      {"ToolMode",      &cToolMode},
+                      {"StartPreview",  &cStartPreview},
+                      {"StopPreview",   &cStopPreview},
+                      {"MoveMode",      &cMoveMode},
+                      {"MoveAllMode",   &cMoveAllMode},
+                      {"Delete",        &cDelete},
+                      {"ConfigureTool", &cConfigureTool},
+                      {"Exit",          &cExit},
+                    }),
+                    cPreviousTrack( cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cNextTrack(     cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cPreviousTime(  cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cNextTime(      cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cUseTool(       cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cToolMode(      cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cStartPreview(  cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cStopPreview(   cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cMoveMode(      cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cMoveAllMode(   cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cDelete(        cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cConfigureTool( cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cExit(          cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
                     cActionScript(*this),
                     cSequenceTracks(registry),
                     cComponentTypeAnalogueControl(*this),
@@ -68,6 +99,87 @@ namespace IsoRealms::Basics {
     registry.add(&cComponentTypeSimpleString,      "String");
     registry.add(&cComponentTypeSimpleVertex,      "Vertex");
     registry.add(&cComponentTypeSprite,            "Sprite");
+
+    cPreviousTrack.addDefaultBinding(GameControllerHat::createDigitalInput(cPreviousTrack, "Up"));
+    cNextTrack.addDefaultBinding(    GameControllerHat::createDigitalInput(cNextTrack,     "Down"));
+    cPreviousTime.addDefaultBinding( GameControllerHat::createDigitalInput(cPreviousTime,  "Left"));
+    cNextTime.addDefaultBinding(     GameControllerHat::createDigitalInput(cNextTime,      "Right"));
+    cUseTool.addDefaultBinding(      GameControllerButton::createDigitalInput(cUseTool,      0));
+    cToolMode.addDefaultBinding(     GameControllerButton::createDigitalInput(cToolMode,     1));
+    cStartPreview.addDefaultBinding( GameControllerButton::createDigitalInput(cStartPreview, 2));
+    cStopPreview.addDefaultBinding(  GameControllerButton::createDigitalInput(cStopPreview,  3));
+    cMoveMode.addDefaultBinding(     GameControllerButton::createDigitalInput(cMoveMode,     4));
+    cMoveAllMode.addDefaultBinding(  GameControllerButton::createDigitalInput(cMoveAllMode,  5));
+    cDelete.addDefaultBinding(       GameControllerButton::createDigitalInput(cDelete,       6));
+    cConfigureTool.addDefaultBinding(KeyboardKey::createDigitalInput(cConfigureTool, "F1"));
+    cExit.addDefaultBinding(         KeyboardKey::createDigitalInput(cExit,         "Escape"));
+    cExit.addDefaultBinding(         GameControllerButton::createDigitalInput(cExit,         9));
+
+    for (const std::pair<const std::string, DigitalControl*>& mPair : cSequenceEditorDigitalInputsByName) {
+      mPair.second->initRuntimeFromDefaults();
+    }
+  }
+
+  void Basics::bindSequenceEditorInputs(SequenceEditor& editor) {
+    for (const std::pair<const std::string, DigitalControl*>& mPair : cSequenceEditorDigitalInputsByName) {
+      editor.setDigitalInput(mPair.first, mPair.second);
+    }
+  }
+
+  bool Basics::hasPreferences() const {
+    return true;
+  }
+
+  void Basics::resetSequenceEditorControlBindingsToDefaults() {
+    for (const std::pair<const std::string, DigitalControl*>& mPair : cSequenceEditorDigitalInputsByName) {
+      mPair.second->initRuntimeFromDefaults();
+    }
+    cProject.savePreferencesLater();
+  }
+
+  void Basics::definePreferences(IComponentDefiner& definer) {
+    definer.scope("", "", [this, &definer]() {
+      for (const std::pair<const std::string, DigitalControl*>& mPair : cSequenceEditorDigitalInputsByName) {
+        if (mPair.second == &cExit) {
+          continue;
+        }
+        DigitalControl* mControl = mPair.second;
+        const std::string mInputsLabel = mControl->getInputsString();
+        Options mControlHint;
+        mControlHint.addOption(IComponentDefiner::HINT_KEY_NESTED, "true");
+        mControlHint.addOption("value", mInputsLabel);
+        definer.scope(mPair.first, mInputsLabel, [mControl, &definer]() {
+          mControl->define(definer);
+        }, nullptr, mControlHint);
+      }
+
+      definer.spacer(0.5f);
+      const std::string mResetLabel = "Reset Controls to Defaults";
+      Options mResetHint;
+      mResetHint.addOption("name", "");
+      mResetHint.addOption("value", mResetLabel);
+      definer.propertyAdd("resetSequenceEditorControls", mResetLabel, [this, &definer]() {
+        definer.confirmUserAction(
+          "Reset all sequence editor control bindings to their defaults?",
+          [this, &definer]() {
+            resetSequenceEditorControlBindingsToDefaults();
+            definer.refreshPropertyUI();
+          },
+          nullptr);
+      }, mResetHint);
+    }, nullptr, IComponentDefiner::resourceMetadataHint(cComponentData.getComponentID(), "SequenceEditorInputs") + IComponentDefiner::HINT_INLINE);
+  }
+
+  void Basics::input(sf::Event& event) {
+    for (std::pair<std::string, DigitalControl*> mPair : cSequenceEditorDigitalInputsByName) {
+      mPair.second->input(event);
+    }
+  }
+
+  void Basics::resetInput() {
+    for (std::pair<std::string, DigitalControl*> mPair : cSequenceEditorDigitalInputsByName) {
+      mPair.second->resetInput();
+    }
   }
 
   void Basics::publish(ResourcePublisher& publisher) {
