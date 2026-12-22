@@ -65,6 +65,9 @@ namespace IsoRealms::Basics {
 
     inline static const float ANALOGUE_INPUT_DEAD_ZONE = 16.0f;
 
+    inline static constexpr double TIMELINE_NAVIGATE_SPEED = 5000.0;
+    inline static constexpr float TIMELINE_ZOOM_SPEED = 100.0f / 500.0f;
+
     inline static const float DEFAULT_VISIBLE_DURATION = 1000.0f * 60.0f * 15.0f; /// Visible duration at 1.0f scale.
     inline static const int   MAX_VISIBLE_MAJOR_TICKS  = 20; /// Maximum number of visible major ticks (with labels)
 
@@ -101,6 +104,10 @@ namespace IsoRealms::Basics {
     EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cNextTrack;
     EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cPreviousTime;
     EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cNextTime;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cNavigateBackward;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cNavigateForward;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cZoomIn;
+    EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cZoomOut;
     EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cUseTool;
     EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cToolMode;
     EditorDigitalInput<SequenceEditor, SequenceEditorInputID> cStartPreview;

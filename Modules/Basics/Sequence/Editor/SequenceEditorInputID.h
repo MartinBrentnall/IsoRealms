@@ -25,6 +25,8 @@ namespace IsoRealms::Basics {
     EXIT,
     MOVE_ALL_MODE,
     MOVE_MODE,
+    NAVIGATE_BACKWARD,
+    NAVIGATE_FORWARD,
     NEXT_TRACK,
     NEXT_TIME,
     PREVIOUS_TRACK,
@@ -32,6 +34,8 @@ namespace IsoRealms::Basics {
     START_PREVIEW,
     STOP_PREVIEW,
     TOOL_MODE,
-    USE_TOOL
+    USE_TOOL,
+    ZOOM_IN,
+    ZOOM_OUT
   };
 }

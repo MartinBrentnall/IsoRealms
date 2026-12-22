@@ -119,6 +119,10 @@ namespace IsoRealms::Basics {
     DigitalControl cNextTrack;
     DigitalControl cPreviousTime;
     DigitalControl cNextTime;
+    DigitalControl cNavigateBackward;
+    DigitalControl cNavigateForward;
+    DigitalControl cZoomIn;
+    DigitalControl cZoomOut;
     DigitalControl cUseTool;
     DigitalControl cToolMode;
     DigitalControl cStartPreview;

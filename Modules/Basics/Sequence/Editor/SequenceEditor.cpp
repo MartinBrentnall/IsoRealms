@@ -148,24 +148,32 @@ namespace IsoRealms::Basics {
               return mStringStream.str();
             }),
             cDigitalInputsByName({
-              {"PreviousTrack", &cPreviousTrack},
-              {"NextTrack",     &cNextTrack},
-              {"PreviousTime",  &cPreviousTime},
-              {"NextTime",      &cNextTime},
-              {"UseTool",       &cUseTool},
-              {"ToolMode",      &cToolMode},
-              {"StartPreview",  &cStartPreview},
-              {"StopPreview",   &cStopPreview},
-              {"MoveMode",      &cMoveModeInput},
-              {"MoveAllMode",   &cMoveAllModeInput},
-              {"Delete",        &cDeleteInput},
-              {"ConfigureTool", &cConfigureTool},
-              {"Exit",          &cExit},
+              {"PreviousTrack",    &cPreviousTrack},
+              {"NextTrack",        &cNextTrack},
+              {"PreviousTime",     &cPreviousTime},
+              {"NextTime",         &cNextTime},
+              {"NavigateBackward", &cNavigateBackward},
+              {"NavigateForward",  &cNavigateForward},
+              {"ZoomIn",           &cZoomIn},
+              {"ZoomOut",          &cZoomOut},
+              {"UseTool",          &cUseTool},
+              {"ToolMode",         &cToolMode},
+              {"StartPreview",     &cStartPreview},
+              {"StopPreview",      &cStopPreview},
+              {"MoveMode",         &cMoveModeInput},
+              {"MoveAllMode",      &cMoveAllModeInput},
+              {"Delete",           &cDeleteInput},
+              {"ConfigureTool",    &cConfigureTool},
+              {"Exit",             &cExit},
             }),
             cPreviousTrack(   *this, SequenceEditorInputID::PREVIOUS_TRACK),
             cNextTrack(       *this, SequenceEditorInputID::NEXT_TRACK),
             cPreviousTime(    *this, SequenceEditorInputID::PREVIOUS_TIME),
             cNextTime(        *this, SequenceEditorInputID::NEXT_TIME),
+            cNavigateBackward(*this, SequenceEditorInputID::NAVIGATE_BACKWARD),
+            cNavigateForward( *this, SequenceEditorInputID::NAVIGATE_FORWARD),
+            cZoomIn(          *this, SequenceEditorInputID::ZOOM_IN),
+            cZoomOut(         *this, SequenceEditorInputID::ZOOM_OUT),
             cUseTool(         *this, SequenceEditorInputID::USE_TOOL),
             cToolMode(        *this, SequenceEditorInputID::TOOL_MODE),
             cStartPreview(    *this, SequenceEditorInputID::START_PREVIEW),
@@ -603,7 +611,16 @@ namespace IsoRealms::Basics {
       cToolModePressed = false;
     }
 
-    cCursorTimeline = std::max(cCursorTimeline.value() + cCursorTimelineSpeed * cTimelineZoom, 0.0);
+    double mTimelineSpeed = cCursorTimelineSpeed;
+    if (!cCursorTrackProperties) {
+      if (cNavigateBackward.get()) {
+        mTimelineSpeed -= TIMELINE_NAVIGATE_SPEED;
+      }
+      if (cNavigateForward.get()) {
+        mTimelineSpeed += TIMELINE_NAVIGATE_SPEED;
+      }
+    }
+    cCursorTimeline = std::max(cCursorTimeline.value() + mTimelineSpeed * cTimelineZoom, 0.0);
     unsigned int mOldTimeline = std::round(cCursorTimeline.animation());
     cCursorTrack.update(milliseconds);
     cCursorTimeline.update(milliseconds);
@@ -647,8 +664,15 @@ namespace IsoRealms::Basics {
     }
     
     cTrackScrollOffset.update(milliseconds);
-    if (cTimelineZoomSpeed != 0.0f) {
-      cTimelineZoomStep = std::clamp(cTimelineZoomStep + cTimelineZoomSpeed, ZOOM_LIMIT_MINIMUM, ZOOM_LIMIT_MAXIMUM);
+    float mZoomSpeed = cTimelineZoomSpeed;
+    if (cZoomIn.get()) {
+      mZoomSpeed -= TIMELINE_ZOOM_SPEED;
+    }
+    if (cZoomOut.get()) {
+      mZoomSpeed += TIMELINE_ZOOM_SPEED;
+    }
+    if (mZoomSpeed != 0.0f) {
+      cTimelineZoomStep = std::clamp(cTimelineZoomStep + mZoomSpeed, ZOOM_LIMIT_MINIMUM, ZOOM_LIMIT_MAXIMUM);
       cTimelineZoom = std::pow(2.0f, cTimelineZoomStep / 5.0f);
     }
 
@@ -741,6 +765,7 @@ namespace IsoRealms::Basics {
 
         case sf::Event::MouseMoved: {
           // TODO: Implement this.
+          break;
         }
 
         case sf::Event::JoystickMoved: {
@@ -748,7 +773,7 @@ namespace IsoRealms::Basics {
           switch (event.joystickMove.axis) {
             case 0: {
               if (!cCursorTrackProperties) {
-                cCursorTimelineSpeed = mAmount * 50.0f;
+                cCursorTimelineSpeed = mAmount * static_cast<float>(TIMELINE_NAVIGATE_SPEED);
               }
               break;
             }
@@ -759,7 +784,7 @@ namespace IsoRealms::Basics {
             }
 
             case 5: {
-              cTimelineZoomSpeed = mAmount / 500.0f;
+              cTimelineZoomSpeed = mAmount * TIMELINE_ZOOM_SPEED;
               break;
             }
 
@@ -816,7 +841,7 @@ namespace IsoRealms::Basics {
   }
   
   float SequenceEditor::getFontSize() const {
-    return cFontSize;;
+    return cFontSize;
   }
   
   IFont* SequenceEditor::getCodeFont() const {
