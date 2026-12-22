@@ -33,7 +33,7 @@ namespace IsoRealms::UI {
     public:
     LayoutEditor(Layout& layout, IDialogManager& dialogManager);
     void updateScreen(unsigned int milliseconds);
-
+    void setDigitalInput(const std::string& name, IBoolean* input);
     bool signal(SignalInputID id);
 
     /******************************\
@@ -76,6 +76,7 @@ namespace IsoRealms::UI {
     class ILayoutTool {
       public:
       virtual bool input(sf::Event& event) = 0;
+      virtual bool inputTool(SignalInputID id) = 0;
       virtual void update(unsigned int milliseconds) = 0;
       virtual void renderSelection() const = 0;
       virtual void renderIcon() const = 0;
@@ -90,6 +91,7 @@ namespace IsoRealms::UI {
        * Implements ILayoutTool *
       \**************************/
       bool input(sf::Event& event) override;
+      bool inputTool(SignalInputID id) override;
       void update(unsigned int milliseconds) override;
       void renderSelection() const override;
       void renderIcon() const override;
@@ -100,6 +102,7 @@ namespace IsoRealms::UI {
       float cPinnedX = 0.0f;
       float cPinnedY = 0.0f;
       bool cPinSet = false;
+      bool cUseToolPressed = false;
     };
     
     class PropertiesTool : public ILayoutTool {
@@ -110,6 +113,7 @@ namespace IsoRealms::UI {
        * Implements ILayoutTool *
       \**************************/
       bool input(sf::Event& event) override;
+      bool inputTool(SignalInputID id) override;
       void update(unsigned int milliseconds) override;
       void renderSelection() const override;
       void renderIcon() const override;
@@ -127,6 +131,7 @@ namespace IsoRealms::UI {
        * Implements ILayoutTool *
       \**************************/
       bool input(sf::Event& event) override;
+      bool inputTool(SignalInputID id) override;
       void update(unsigned int milliseconds) override;
       void renderSelection() const override;
       void renderIcon() const override;
@@ -139,6 +144,8 @@ namespace IsoRealms::UI {
       bool cResizingVertical = false;
       float cResizingFixedVertical;
       Handle cMovingHandle;
+      bool cUseToolPressed = false;
+      bool cToolModePressed = false;
     };
     
     class OffsetTool : public ILayoutTool {
@@ -149,6 +156,7 @@ namespace IsoRealms::UI {
        * Implements ILayoutTool *
       \**************************/
       bool input(sf::Event& event) override;
+      bool inputTool(SignalInputID id) override;
       void update(unsigned int milliseconds) override;
       void renderSelection() const override;
       void renderIcon() const override;
@@ -161,6 +169,8 @@ namespace IsoRealms::UI {
       bool cResizingVertical = false;
       float cResizingFixedVertical;
       Handle cMovingHandle;
+      bool cUseToolPressed = false;
+      bool cToolModePressed = false;
     };
     
     class DeleteTool : public ILayoutTool {
@@ -171,6 +181,7 @@ namespace IsoRealms::UI {
        * Implements ILayoutTool *
       \**************************/
       bool input(sf::Event& event) override;
+      bool inputTool(SignalInputID id) override;
       void update(unsigned int milliseconds) override;
       void renderSelection() const override;
       void renderIcon() const override;
@@ -188,6 +199,7 @@ namespace IsoRealms::UI {
        * Implements ILayoutTool *
       \**************************/
       bool input(sf::Event& event) override;
+      bool inputTool(SignalInputID id) override;
       void update(unsigned int milliseconds) override;
       void renderSelection() const override;
       void renderIcon() const override;
@@ -205,6 +217,7 @@ namespace IsoRealms::UI {
        * Implements ILayoutTool *
       \**************************/
       bool input(sf::Event& event) override;
+      bool inputTool(SignalInputID id) override;
       void update(unsigned int milliseconds) override;
       void renderSelection() const override;
       void renderIcon() const override;
@@ -221,7 +234,20 @@ namespace IsoRealms::UI {
 
     inline static const float EDIT_HANDLE_RADIUS = 0.013f;
 
-    HatHandler& cHatHandler;
+    const std::map<std::string, EditorDigitalInput<LayoutEditor, SignalInputID>*> cDigitalInputsByName;
+    EditorDigitalInput<LayoutEditor, SignalInputID> cPanView;
+    EditorDigitalInput<LayoutEditor, SignalInputID> cCycleSelection;
+    EditorDigitalInput<LayoutEditor, SignalInputID> cDrawComponentModifier;
+    EditorDigitalInput<LayoutEditor, SignalInputID> cConfigureTool;
+    EditorDigitalInput<LayoutEditor, SignalInputID> cNextTool;
+    EditorDigitalInput<LayoutEditor, SignalInputID> cPreviousTool;
+    EditorDigitalInput<LayoutEditor, SignalInputID> cPreviousComponent;
+    EditorDigitalInput<LayoutEditor, SignalInputID> cNextComponent;
+    EditorDigitalInput<LayoutEditor, SignalInputID> cUseTool;
+    EditorDigitalInput<LayoutEditor, SignalInputID> cToolMode;
+
+    bool cSignalConsumed;
+
     IDialogManager& cDialogManager;
 
     IAction* cExitAction;
@@ -259,9 +285,6 @@ namespace IsoRealms::UI {
     float cPreviousMouseX;
     float cPreviousMouseY;
     bool cDragging;
-    bool cSelectionOverride;
-    bool cCycleSelection;
-    bool cDrawComponent;
     float cAspectRatio;
     bool cEditingProperties;
     UIManager cPropertiesUI;

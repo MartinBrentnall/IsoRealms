@@ -19,10 +19,35 @@
 
 #include "UI.h"
 
+#include "Layout/Editor/LayoutEditor.h"
+
 namespace IsoRealms::UI {
   UI::UI(Project& project, IComponentTypeRegistry& registry):
                     cProject(project),
                     cModule(registry),
+                    cComponentData(static_cast<IComponentData&>(static_cast<Module&>(registry))),
+                    cLayoutEditorDigitalInputsByName({
+                      {"PanView",           &cPanView},
+                      {"CycleSelection",    &cCycleSelection},
+                      {"DrawComponent",     &cDrawComponentModifier},
+                      {"ConfigureTool",     &cConfigureTool},
+                      {"NextTool",          &cNextTool},
+                      {"PreviousTool",      &cPreviousTool},
+                      {"PreviousComponent", &cPreviousComponent},
+                      {"NextComponent",     &cNextComponent},
+                      {"UseTool",           &cUseTool},
+                      {"ToolMode",          &cToolMode},
+                    }),
+                    cPanView(             cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cCycleSelection(      cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cDrawComponentModifier(cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cConfigureTool(       cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cNextTool(            cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cPreviousTool(        cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cPreviousComponent(   cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cNextComponent(       cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cUseTool(             cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cToolMode(            cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
                     cLayoutLocations(registry),
                     cLayoutOffsets(registry),
                     cMenuItems(registry),
@@ -38,6 +63,24 @@ namespace IsoRealms::UI {
     registry.add(&cComponentTypeScreenFader,     "ScreenFader");
     registry.add(&cComponentTypeThrobber,        "Throbber");
     registry.add(&cComponentTypeVirtualKeyboard, "VirtualKeyboard");
+
+    cPanView.addDefaultBinding(KeyboardKey::createDigitalInput(cPanView, "LeftControl"));
+    cPanView.addDefaultBinding(KeyboardKey::createDigitalInput(cPanView, "RightControl"));
+    cCycleSelection.addDefaultBinding(KeyboardKey::createDigitalInput(cCycleSelection, "LeftAlt"));
+    cCycleSelection.addDefaultBinding(KeyboardKey::createDigitalInput(cCycleSelection, "RightAlt"));
+    cDrawComponentModifier.addDefaultBinding(KeyboardKey::createDigitalInput(cDrawComponentModifier, "LeftShift"));
+    cDrawComponentModifier.addDefaultBinding(KeyboardKey::createDigitalInput(cDrawComponentModifier, "RightShift"));
+    cConfigureTool.addDefaultBinding(KeyboardKey::createDigitalInput(cConfigureTool, "F1"));
+    cNextTool.addDefaultBinding(GameControllerHat::createDigitalInput(cNextTool, "Right"));
+    cPreviousTool.addDefaultBinding(GameControllerHat::createDigitalInput(cPreviousTool, "Left"));
+    cPreviousComponent.addDefaultBinding(GameControllerButton::createDigitalInput(cPreviousComponent, 4));
+    cNextComponent.addDefaultBinding(GameControllerButton::createDigitalInput(cNextComponent, 5));
+    cUseTool.addDefaultBinding(GameControllerButton::createDigitalInput(cUseTool, 0));
+    cToolMode.addDefaultBinding(GameControllerButton::createDigitalInput(cToolMode, 1));
+
+    for (const std::pair<const std::string, DigitalControl*>& mPair : cLayoutEditorDigitalInputsByName) {
+      mPair.second->initRuntimeFromDefaults();
+    }
   }
 
   UI& UI::getResourceManager() {
@@ -55,12 +98,71 @@ namespace IsoRealms::UI {
   void UI::setOwner(ProjectFile* owner) {
   } // TODO: Probably shouldn't be here.
 
+  void UI::bindLayoutEditorInputs(LayoutEditor& editor) {
+    for (const std::pair<const std::string, DigitalControl*>& mPair : cLayoutEditorDigitalInputsByName) {
+      editor.setDigitalInput(mPair.first, mPair.second);
+    }
+  }
+
+  bool UI::hasPreferences() const {
+    return true;
+  }
+
+  void UI::resetLayoutEditorControlBindingsToDefaults() {
+    for (const std::pair<const std::string, DigitalControl*>& mPair : cLayoutEditorDigitalInputsByName) {
+      mPair.second->initRuntimeFromDefaults();
+    }
+    cProject.savePreferencesLater();
+  }
+
+  void UI::definePreferences(IComponentDefiner& definer) {
+    definer.scope("", "", [this, &definer]() {
+      for (const std::pair<const std::string, DigitalControl*>& mPair : cLayoutEditorDigitalInputsByName) {
+        DigitalControl* mControl = mPair.second;
+        const std::string mInputsLabel = mControl->getInputsString();
+        Options mControlHint;
+        mControlHint.addOption(IComponentDefiner::HINT_KEY_NESTED, "true");
+        mControlHint.addOption("value", mInputsLabel);
+        definer.scope(mPair.first, mInputsLabel, [mControl, &definer]() {
+          mControl->define(definer);
+        }, nullptr, mControlHint);
+      }
+
+      definer.spacer(0.5f);
+      const std::string mResetLabel = "Reset Controls to Defaults";
+      Options mResetHint;
+      mResetHint.addOption("name", "");
+      mResetHint.addOption("value", mResetLabel);
+      definer.propertyAdd("resetLayoutEditorControls", mResetLabel, [this, &definer]() {
+        definer.confirmUserAction(
+          "Reset all layout editor control bindings to their defaults?",
+          [this, &definer]() {
+            resetLayoutEditorControlBindingsToDefaults();
+            definer.refreshPropertyUI();
+          },
+          nullptr);
+      }, mResetHint);
+    }, nullptr, IComponentDefiner::resourceMetadataHint(cComponentData.getComponentID(), "LayoutEditorInputs") + IComponentDefiner::HINT_INLINE);
+  }
+
   void UI::publish(ResourcePublisher& publisher) {
     publisher.publishProvider(&cProviderScreenGradient, SCREEN_GRADIENT, "A Rectangle Gradient");
     publisher.publishProvider(&cProviderScreenModel,    SCREEN_MODEL,    "A 3D Model");
     publisher.publishProvider(&cProviderScreenPanel,    SCREEN_PANEL,    "A Rounded Rectangle");
     publisher.publishProvider(&cProviderScreenText,     SCREEN_TEXT,     "A Text Label or Value");
     publisher.publishProvider(&cProviderStringTime,     STRING_TIME,     "A Time Value");
+  }
+
+  void UI::input(sf::Event& event) {
+    for (std::pair<std::string, DigitalControl*> mPair : cLayoutEditorDigitalInputsByName) {
+      mPair.second->input(event);
+    }
+  }
+
+  void UI::resetInput() {
+    for (std::pair<std::string, DigitalControl*> mPair : cLayoutEditorDigitalInputsByName) {
+      mPair.second->resetInput();
+    }
   }
   
   void UI::updateInputs(unsigned int milliseconds) {

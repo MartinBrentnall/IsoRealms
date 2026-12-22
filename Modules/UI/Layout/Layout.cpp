@@ -66,6 +66,7 @@ namespace IsoRealms::UI {
   IEditableScreen* Layout::createEditableScreen(IsoRealms::Project* project, IDialogManager& dialogManager) {
     std::unique_ptr<LayoutEditor> mScreen = std::make_unique<LayoutEditor>(*this, dialogManager);
     IEditableScreen* mReturnValue = mScreen.get();
+    cUI.bindLayoutEditorInputs(*mScreen);
     cEditors[mReturnValue] = std::move(mScreen);
     return mReturnValue;
   }

@@ -23,7 +23,29 @@
 
 namespace IsoRealms::UI {
 LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
-            cHatHandler(layout.getUI().getProject().getApplication().getHatHandler()),
+            cDigitalInputsByName({
+              {"PanView",           &cPanView},
+              {"CycleSelection",    &cCycleSelection},
+              {"DrawComponent",     &cDrawComponentModifier},
+              {"ConfigureTool",     &cConfigureTool},
+              {"NextTool",          &cNextTool},
+              {"PreviousTool",      &cPreviousTool},
+              {"PreviousComponent", &cPreviousComponent},
+              {"NextComponent",     &cNextComponent},
+              {"UseTool",           &cUseTool},
+              {"ToolMode",          &cToolMode},
+            }),
+            cPanView(              *this, SignalInputID::PAN_VIEW),
+            cCycleSelection(       *this, SignalInputID::CYCLE_SELECTION),
+            cDrawComponentModifier(*this, SignalInputID::DRAW_COMPONENT),
+            cConfigureTool(        *this, SignalInputID::CONFIGURE_TOOL),
+            cNextTool(             *this, SignalInputID::NEXT_TOOL),
+            cPreviousTool(         *this, SignalInputID::PREVIOUS_TOOL),
+            cPreviousComponent(    *this, SignalInputID::PREVIOUS_COMPONENT),
+            cNextComponent(        *this, SignalInputID::NEXT_COMPONENT),
+            cUseTool(              *this, SignalInputID::USE_TOOL),
+            cToolMode(             *this, SignalInputID::TOOL_MODE),
+            cSignalConsumed(false),
             cDialogManager(dialogManager),
             cDrawTool(*this),
             cPropertiesTool(*this),
@@ -47,9 +69,6 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
             cPanX(0.0f),
             cPanY(0.0f),
             cDragging(false),
-            cSelectionOverride(false),
-            cCycleSelection(false),
-            cDrawComponent(false),
             cAspectRatio(1.0f / layout.getUI().getProject().getApplication().getScreenAspectRatio()),
             cEditingProperties(false),
             cPropertiesUI(layout.getUI().getProject(), *this, [this]() {
@@ -169,6 +188,11 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
   }
 
   void LayoutEditor::updateScreen(unsigned int milliseconds) {
+    for (std::pair<std::string, EditorDigitalInput<LayoutEditor, SignalInputID>*> mPair : cDigitalInputsByName) {
+      if (mPair.second->triggerOnChange()) {
+        cSignalConsumed = true;
+      }
+    }
     if (cCursorSpeedX != 0.0f || cCursorSpeedY != 0) {
       cPanX = std::clamp(cPanX.value() + -cCursorSpeedX / cZoomFactor.animation(), -5.0f, 5.0f);
       cPanY = std::clamp(cPanY.value() + -cCursorSpeedY / cZoomFactor.animation(), -5.0f, 5.0f);
@@ -196,6 +220,53 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
     cPropertiesUI.update(milliseconds);
     cToolbar.update(milliseconds);
     cSelectedTool->update(milliseconds);
+    cSignalConsumed = false;
+  }
+
+  void LayoutEditor::setDigitalInput(const std::string& name, IBoolean* input) {
+    cDigitalInputsByName.find(name)->second->set(input);
+  }
+
+  bool LayoutEditor::signal(SignalInputID id) {
+    if (cHasFocus) {
+      if (!cSignalConsumed) {
+        if (cSelectedTool->inputTool(id)) {
+          return true;
+        }
+
+        switch (id) {
+          case SignalInputID::CONFIGURE_TOOL: {
+            openProperties();
+            return true;
+          }
+
+          case SignalInputID::NEXT_TOOL: {
+            cToolbar.selectToolRelative(1);
+            return true;
+          }
+
+          case SignalInputID::PREVIOUS_TOOL: {
+            cToolbar.selectToolRelative(-1);
+            return true;
+          }
+
+          case SignalInputID::PREVIOUS_COMPONENT: {
+            selectComponent(cLayout.pickPreviousComponent(-cPanX.animation(), -cPanY.animation(), cZoomFactor.animation(), cAspectRatio, cSelectedComponent));
+            return true;
+          }
+
+          case SignalInputID::NEXT_COMPONENT: {
+            selectComponent(cLayout.pickNextComponent(-cPanX.animation(), -cPanY.animation(), cZoomFactor.animation(), cAspectRatio, cSelectedComponent));
+            return true;
+          }
+
+          default: {
+            break;
+          }
+        }
+      }
+    }
+    return false;
   }
 
   bool LayoutEditor::input(sf::Event& event) {
@@ -203,14 +274,16 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
       if (cEditingProperties) {
         return cPropertiesUI.input(event);
       } else if (cToolbar.input(event)) {
+        cSignalConsumed = true;
         return true;
       } else if (cSelectedTool->input(event)) {
+        cSignalConsumed = true;
         return true;
       } else switch (event.type) {
         case sf::Event::MouseButtonPressed: {
           switch (event.mouseButton.button) {
             case sf::Mouse::Button::Left: {
-              if (cDrawComponent) {
+              if (cDrawComponentModifier.get()) {
                 Application& mApplication = cLayout.getUI().getProject().getApplication();
                 Point2D mLocation = mApplication.normalise(event.mouseButton.x, event.mouseButton.y);
                 float mX = mLocation.getX() / cZoomFactor.animation() - cPanX.animation();
@@ -218,12 +291,12 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
                 cDrawingStarted = true;
                 cDrawingStartX = snapX(mX);
                 cDrawingStartY = snapY(mY);
-              } else if (!cSelectionOverride) {
+              } else if (!cPanView.get()) {
                 Application& mApplication = cLayout.getUI().getProject().getApplication();
                 Point2D mLocation = mApplication.normalise(event.mouseButton.x, event.mouseButton.y);
                 float mX = mLocation.getX() / cZoomFactor.animation() - cPanX.animation();
                 float mY = mLocation.getY() / cZoomFactor.animation() - cPanY.animation();
-                if (cCycleSelection) {
+                if (cCycleSelection.get()) {
                   selectComponent(cLayout.pickNextComponent(mX, mY, cZoomFactor.animation(), cAspectRatio, cSelectedComponent));
                 } else {
                   if (cSelectedComponent != nullptr) {// TODO && cSelectedComponent->pickHandle(mX, mY, cZoomFactor.animation(), cAspectRatio)) {
@@ -235,7 +308,7 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
                   selectComponent(cLayout.pickComponent(mX, mY, cZoomFactor.animation(), cAspectRatio));
                 }
               }
-              if (cSelectedComponent == nullptr || cSelectionOverride || cDrawComponent) {
+              if (cSelectedComponent == nullptr || cPanView.get() || cDrawComponentModifier.get()) {
                 cDragging = true;
                 cPreviousMouseX = event.mouseButton.x;
                 cPreviousMouseY = event.mouseButton.y;
@@ -293,7 +366,7 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
             if (cDrawingStarted) {
               cDrawingEndX = mXSnap;
               cDrawingEndY = mYSnap;
-            } else if (!cSelectionOverride && cSelectedComponent != nullptr) { // TODO && cSelectedComponent->move(mXSnap, mYSnap, cAspectRatio)) {
+            } else if (!cPanView.get() && cSelectedComponent != nullptr) { // TODO && cSelectedComponent->move(mXSnap, mYSnap, cAspectRatio)) {
               // Nothing to do.
             } else {
               Application& mApplication = cLayout.getUI().getProject().getApplication();
@@ -308,69 +381,7 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
           return true;
         }
 
-        case sf::Event::KeyPressed: {
-          switch (event.key.code) {
-            case sf::Keyboard::LControl:
-            case sf::Keyboard::RControl: {
-              cSelectionOverride = true;
-              break;
-            }
-            
-            case sf::Keyboard::LAlt:
-            case sf::Keyboard::RAlt: {
-              cCycleSelection = true;
-              break;
-            }
-            
-            case sf::Keyboard::LShift:
-            case sf::Keyboard::RShift: {
-              cDrawComponent = true;
-              break;
-            }
-
-            case sf::Keyboard::F1: {
-              openProperties();
-              break;
-            }
-
-            default: {
-              break;
-            }
-          }
-          return true;
-        }
-
-        case sf::Event::KeyReleased: {
-          switch (event.key.code) {
-            case sf::Keyboard::LControl:
-            case sf::Keyboard::RControl: {
-              cSelectionOverride = false;
-              break;
-            }
-            
-            case sf::Keyboard::LAlt:
-            case sf::Keyboard::RAlt: {
-              cCycleSelection = false;
-              break;
-            }
-            
-            case sf::Keyboard::LShift:
-            case sf::Keyboard::RShift: {
-              cDrawComponent = false;
-              break;
-            }
-
-            default: {
-              break;
-            }
-          }
-          return true;
-        }
-        
         case sf::Event::JoystickMoved: {
-          if (cHatHandler.leftPressed())  {cToolbar.selectToolRelative(-1); return true;}
-          if (cHatHandler.rightPressed()) {cToolbar.selectToolRelative( 1); return true;}
-
           float mAmount = std::abs(event.joystickMove.position) < ANALOGUE_INPUT_DEAD_ZONE ? 0 : (event.joystickMove.position - (event.joystickMove.position < 0 ? -ANALOGUE_INPUT_DEAD_ZONE : ANALOGUE_INPUT_DEAD_ZONE)) * (100.0f / (100.0f - ANALOGUE_INPUT_DEAD_ZONE));
           switch (event.joystickMove.axis) {
             case 0: {
@@ -389,21 +400,6 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
             }
 
             default: {
-              break;
-            }
-          }
-          return true;
-        }
-
-        case sf::Event::JoystickButtonPressed: {
-          switch (event.joystickButton.button) {
-            case 4: {
-              selectComponent(cLayout.pickPreviousComponent(-cPanX.animation(), -cPanY.animation(), cZoomFactor.animation(), cAspectRatio, cSelectedComponent));
-              break;
-            }
-
-            case 5: {
-              selectComponent(cLayout.pickNextComponent(-cPanX.animation(), -cPanY.animation(), cZoomFactor.animation(), cAspectRatio, cSelectedComponent));
               break;
             }
           }
@@ -689,49 +685,29 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
   }
   
   bool LayoutEditor::DrawTool::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::JoystickButtonPressed: {
-        switch (event.joystickButton.button) {
-          case 0: {
-            cPinnedX = cParent.snapX(-cParent.cPanX.animation());
-            cPinnedY = cParent.snapY(-cParent.cPanY.animation());
-            cPinSet = true;;
-            return true;
-          }
-          
-          default: {
-            break;
-          }
-        }
-        break;
-      }
-      
-      case sf::Event::JoystickButtonReleased: {
-        switch (event.joystickButton.button) {
-          case 0: {
-            float mEndX = cParent.snapX(-cParent.cPanX.animation());
-            float mEndY = cParent.snapY(-cParent.cPanY.animation());
-            if (cPinnedX != mEndX && cPinnedY != mEndY) {
-              cParent.cLayout.createComponent(cPinnedX, cPinnedY, mEndX, mEndY, cParent.cAspectRatio);
-            }
-            cPinSet = false;
-          }
+    return false;
+  }
 
-          default: {
-            break;
-          }
-        }
-      }
-
-      default: {
-        break;
-      }
-    }
+  bool LayoutEditor::DrawTool::inputTool(SignalInputID id) {
     return false;
   }
   
   void LayoutEditor::DrawTool::update(unsigned int milliseconds) {
-    // Nothing to do.
+    bool mUseTool = cParent.cUseTool.get();
+    if (mUseTool && !cUseToolPressed) {
+      cPinnedX = cParent.snapX(-cParent.cPanX.animation());
+      cPinnedY = cParent.snapY(-cParent.cPanY.animation());
+      cPinSet = true;
+      cUseToolPressed = true;
+    } else if (!mUseTool && cUseToolPressed) {
+      float mEndX = cParent.snapX(-cParent.cPanX.animation());
+      float mEndY = cParent.snapY(-cParent.cPanY.animation());
+      if (cPinnedX != mEndX && cPinnedY != mEndY) {
+        cParent.cLayout.createComponent(cPinnedX, cPinnedY, mEndX, mEndY, cParent.cAspectRatio);
+      }
+      cPinSet = false;
+      cUseToolPressed = false;
+    }
   }
 
   void LayoutEditor::DrawTool::renderSelection() const {
@@ -766,15 +742,16 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
   }
   
   bool LayoutEditor::PropertiesTool::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::JoystickButtonPressed: {
-        switch (event.joystickButton.button) {
-          case 0:  cParent.openProperties(); return true;
-          default:                           break;
-        }
-        break;
+    return false;
+  }
+
+  bool LayoutEditor::PropertiesTool::inputTool(SignalInputID id) {
+    switch (id) {
+      case SignalInputID::USE_TOOL: {
+        cParent.openProperties();
+        return true;
       }
-      
+
       default: {
         break;
       }
@@ -803,65 +780,44 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
   }
   
   bool LayoutEditor::LocationTool::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::JoystickButtonPressed: {
-        switch (event.joystickButton.button) {
-          case 0: {
-            switch (cParent.cSelectedComponentClosestHandle) {
-              case Handle::WEST:      cResizingHorizontal = true;                            cResizingFixedHorizontal = cParent.cSelectedComponentRight;                                                            break;
-              case Handle::EAST:      cResizingHorizontal = true;                            cResizingFixedHorizontal = cParent.cSelectedComponentLeft;                                                             break;
-              case Handle::SOUTH:                                  cResizingVertical = true;                                                             cResizingFixedVertical = cParent.cSelectedComponentTop;    break;
-              case Handle::NORTH:                                  cResizingVertical = true;                                                             cResizingFixedVertical = cParent.cSelectedComponentBottom; break;
-              case Handle::SOUTHWEST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentRight; cResizingFixedVertical = cParent.cSelectedComponentTop;    break;
-              case Handle::SOUTHEAST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentLeft;  cResizingFixedVertical = cParent.cSelectedComponentTop;    break;
-              case Handle::NORTHWEST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentRight; cResizingFixedVertical = cParent.cSelectedComponentBottom; break;
-              case Handle::NORTHEAST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentLeft;  cResizingFixedVertical = cParent.cSelectedComponentBottom; break;
-              case Handle::CENTER:                                                                                                                                                                                  break;
-              case Handle::NONE:                                                                                                                                                                                    break;
-            }
-            break;
-          }
+    return false;
+  }
 
-          case 1: {
-            cMovingHandle = cParent.cSelectedComponentClosestHandle;
-            break;
-          }
-
-          default: {
-            break;
-          }
-        }
-        break;
-      }
-
-      case sf::Event::JoystickButtonReleased: {
-        switch (event.joystickButton.button) {
-          case 0: {
-            cResizingHorizontal = false;
-            cResizingVertical   = false;
-            break;
-          }
-
-          case 1: {
-            cMovingHandle = Handle::NONE;
-            break;
-          }
-
-          default: {
-            break;
-          }
-        }
-        break;
-      }
-
-      default: {
-        break;
-      }
-    }
+  bool LayoutEditor::LocationTool::inputTool(SignalInputID id) {
     return false;
   }
   
   void LayoutEditor::LocationTool::update(unsigned int milliseconds) {
+    bool mUseTool = cParent.cUseTool.get();
+    if (mUseTool && !cUseToolPressed) {
+      switch (cParent.cSelectedComponentClosestHandle) {
+        case Handle::WEST:      cResizingHorizontal = true;                            cResizingFixedHorizontal = cParent.cSelectedComponentRight;                                                            break;
+        case Handle::EAST:      cResizingHorizontal = true;                            cResizingFixedHorizontal = cParent.cSelectedComponentLeft;                                                             break;
+        case Handle::SOUTH:                                  cResizingVertical = true;                                                             cResizingFixedVertical = cParent.cSelectedComponentTop;    break;
+        case Handle::NORTH:                                  cResizingVertical = true;                                                             cResizingFixedVertical = cParent.cSelectedComponentBottom; break;
+        case Handle::SOUTHWEST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentRight; cResizingFixedVertical = cParent.cSelectedComponentTop;    break;
+        case Handle::SOUTHEAST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentLeft;  cResizingFixedVertical = cParent.cSelectedComponentTop;    break;
+        case Handle::NORTHWEST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentRight; cResizingFixedVertical = cParent.cSelectedComponentBottom; break;
+        case Handle::NORTHEAST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentLeft;  cResizingFixedVertical = cParent.cSelectedComponentBottom; break;
+        case Handle::CENTER:                                                                                                                                                                                  break;
+        case Handle::NONE:                                                                                                                                                                                    break;
+      }
+      cUseToolPressed = true;
+    } else if (!mUseTool && cUseToolPressed) {
+      cResizingHorizontal = false;
+      cResizingVertical   = false;
+      cUseToolPressed = false;
+    }
+
+    bool mToolMode = cParent.cToolMode.get();
+    if (mToolMode && !cToolModePressed) {
+      cMovingHandle = cParent.cSelectedComponentClosestHandle;
+      cToolModePressed = true;
+    } else if (!mToolMode && cToolModePressed) {
+      cMovingHandle = Handle::NONE;
+      cToolModePressed = false;
+    }
+
     if (cResizingHorizontal) {
       float mX = cParent.snapX(-cParent.cPanX.animation() + cParent.getHandleXOffset(-cParent.cPanX.animation() < cResizingFixedHorizontal ? Handle::WEST : Handle::EAST));
       cParent.resizeComponentHorizontal(cResizingFixedHorizontal, mX);
@@ -895,65 +851,44 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
   }
   
   bool LayoutEditor::OffsetTool::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::JoystickButtonPressed: {
-        switch (event.joystickButton.button) {
-          case 0: {
-            switch (cParent.cSelectedComponentClosestHandle) {
-              case Handle::WEST:      cResizingHorizontal = true;                            cResizingFixedHorizontal = cParent.cSelectedComponentRight;                                                            break;
-              case Handle::EAST:      cResizingHorizontal = true;                            cResizingFixedHorizontal = cParent.cSelectedComponentLeft;                                                             break;
-              case Handle::SOUTH:                                  cResizingVertical = true;                                                             cResizingFixedVertical = cParent.cSelectedComponentTop;    break;
-              case Handle::NORTH:                                  cResizingVertical = true;                                                             cResizingFixedVertical = cParent.cSelectedComponentBottom; break;
-              case Handle::SOUTHWEST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentRight; cResizingFixedVertical = cParent.cSelectedComponentTop;    break;
-              case Handle::SOUTHEAST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentLeft;  cResizingFixedVertical = cParent.cSelectedComponentTop;    break;
-              case Handle::NORTHWEST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentRight; cResizingFixedVertical = cParent.cSelectedComponentBottom; break;
-              case Handle::NORTHEAST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentLeft;  cResizingFixedVertical = cParent.cSelectedComponentBottom; break;
-              case Handle::CENTER:                                                                                                                                                                                  break;
-              case Handle::NONE:                                                                                                                                                                                    break;
-            }
-            break;
-          }
+    return false;
+  }
 
-          case 1: {
-            cMovingHandle = cParent.cSelectedComponentClosestHandle;
-            break;
-          }
-
-          default: {
-            break;
-          }
-        }
-        break;
-      }
-
-      case sf::Event::JoystickButtonReleased: {
-        switch (event.joystickButton.button) {
-          case 0: {
-            cResizingHorizontal = false;
-            cResizingVertical   = false;
-            break;
-          }
-
-          case 1: {
-            cMovingHandle = Handle::NONE;
-            break;
-          }
-
-          default: {
-            break;
-          }
-        }
-        break;
-      }
-
-      default: {
-        break;
-      }
-    }
+  bool LayoutEditor::OffsetTool::inputTool(SignalInputID id) {
     return false;
   }
   
   void LayoutEditor::OffsetTool::update(unsigned int milliseconds) {
+    bool mUseTool = cParent.cUseTool.get();
+    if (mUseTool && !cUseToolPressed) {
+      switch (cParent.cSelectedComponentClosestHandle) {
+        case Handle::WEST:      cResizingHorizontal = true;                            cResizingFixedHorizontal = cParent.cSelectedComponentRight;                                                            break;
+        case Handle::EAST:      cResizingHorizontal = true;                            cResizingFixedHorizontal = cParent.cSelectedComponentLeft;                                                             break;
+        case Handle::SOUTH:                                  cResizingVertical = true;                                                             cResizingFixedVertical = cParent.cSelectedComponentTop;    break;
+        case Handle::NORTH:                                  cResizingVertical = true;                                                             cResizingFixedVertical = cParent.cSelectedComponentBottom; break;
+        case Handle::SOUTHWEST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentRight; cResizingFixedVertical = cParent.cSelectedComponentTop;    break;
+        case Handle::SOUTHEAST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentLeft;  cResizingFixedVertical = cParent.cSelectedComponentTop;    break;
+        case Handle::NORTHWEST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentRight; cResizingFixedVertical = cParent.cSelectedComponentBottom; break;
+        case Handle::NORTHEAST: cResizingHorizontal = true;  cResizingVertical = true; cResizingFixedHorizontal = cParent.cSelectedComponentLeft;  cResizingFixedVertical = cParent.cSelectedComponentBottom; break;
+        case Handle::CENTER:                                                                                                                                                                                  break;
+        case Handle::NONE:                                                                                                                                                                                    break;
+      }
+      cUseToolPressed = true;
+    } else if (!mUseTool && cUseToolPressed) {
+      cResizingHorizontal = false;
+      cResizingVertical   = false;
+      cUseToolPressed = false;
+    }
+
+    bool mToolMode = cParent.cToolMode.get();
+    if (mToolMode && !cToolModePressed) {
+      cMovingHandle = cParent.cSelectedComponentClosestHandle;
+      cToolModePressed = true;
+    } else if (!mToolMode && cToolModePressed) {
+      cMovingHandle = Handle::NONE;
+      cToolModePressed = false;
+    }
+
     if (cResizingHorizontal) {
       float mX = cParent.snapX(-cParent.cPanX.animation() + cParent.getHandleXOffset(-cParent.cPanX.animation() < cResizingFixedHorizontal ? Handle::WEST : Handle::EAST));
       cParent.offsetComponentHorizontal(cResizingFixedHorizontal, mX);
@@ -987,15 +922,16 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
   }
   
   bool LayoutEditor::DeleteTool::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::JoystickButtonPressed: {
-        switch (event.joystickButton.button) {
-          case 0: cParent.deleteSelectedComponent(); return true;
-          default:                                   break;
-        }
-        break;
+    return false;
+  }
+
+  bool LayoutEditor::DeleteTool::inputTool(SignalInputID id) {
+    switch (id) {
+      case SignalInputID::USE_TOOL: {
+        cParent.deleteSelectedComponent();
+        return true;
       }
-      
+
       default: {
         break;
       }
@@ -1044,16 +980,21 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
   }
   
   bool LayoutEditor::OrderingTool::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::JoystickButtonPressed: {
-        switch (event.joystickButton.button) {
-          case 0: cParent.moveSelectedComponentToFront(); return true;
-          case 1: cParent.moveSelectedComponentToBack();  return true;
-          default:                                        break;
-        }
-        break;
+    return false;
+  }
+
+  bool LayoutEditor::OrderingTool::inputTool(SignalInputID id) {
+    switch (id) {
+      case SignalInputID::USE_TOOL: {
+        cParent.moveSelectedComponentToFront();
+        return true;
       }
-      
+
+      case SignalInputID::TOOL_MODE: {
+        cParent.moveSelectedComponentToBack();
+        return true;
+      }
+
       default: {
         break;
       }
@@ -1082,10 +1023,12 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
   }
 
   bool LayoutEditor::CopyTool::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::JoystickButtonPressed: {
-        switch (event.joystickButton.button) {
-          case 0: {
+    return false;
+  }
+
+  bool LayoutEditor::CopyTool::inputTool(SignalInputID id) {
+    switch (id) {
+      case SignalInputID::USE_TOOL: {
             // TODO: Implement copy tool.
             // cParent.cSelectedComponent->save(mComponentObject);
             // LayoutComponent* mComponentCopy = cParent.cLayout.createComponent(mComponentObject);
@@ -1107,13 +1050,6 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
             // cParent.cSelectedComponent = mComponentCopy;
             // cParent.updateSelectedComponentEdges();
             return true;
-          }
-
-          default: {
-            break;
-          }
-        }
-        break;
       }
 
       default: {

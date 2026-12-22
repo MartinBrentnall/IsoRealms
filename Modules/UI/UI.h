@@ -42,6 +42,7 @@
 #include "VirtualKeyboard/VirtualKeyboard.h"
 
 namespace IsoRealms::UI {
+  class LayoutEditor;
   template <typename TYPE> struct ResourceContainerTraits;
 
   class UI : public IModuleHandle {
@@ -55,6 +56,8 @@ namespace IsoRealms::UI {
     bool isReadOnly() const; // TODO: Probably shouldn't be here.
     void setOwner(ProjectFile* owner); // TODO: Probably shouldn't be here.
 
+    void bindLayoutEditorInputs(LayoutEditor& editor);
+
     /****************************\
      * Implements IModuleHandle *
     \****************************/
@@ -63,6 +66,10 @@ namespace IsoRealms::UI {
     void updateRuntime(unsigned int milliseconds) override;
     void updateEditing(unsigned int milliseconds) override;
     void reset() override;
+    void input(sf::Event& event) override;
+    void resetInput() override;
+    bool hasPreferences() const override;
+    void definePreferences(IComponentDefiner& definer) override;
     
     template <typename TYPE> void release(IResourceUser<TYPE>* user, TYPE* resource) {
       ResourceContainerTraits<TYPE>::get(*this).release(user, resource);
@@ -93,6 +100,8 @@ namespace IsoRealms::UI {
     }
 
     private:
+    void resetLayoutEditorControlBindingsToDefaults();
+
     inline static const std::string SCREEN_GRADIENT = "Gradient";
     inline static const std::string SCREEN_MODEL    = "Model";
     inline static const std::string SCREEN_PANEL    = "Panel";
@@ -103,6 +112,19 @@ namespace IsoRealms::UI {
     // External interfaces.
     Project& cProject;
     IComponentTypeRegistry& cModule;
+    IComponentData& cComponentData;
+
+    const std::map<std::string, DigitalControl*> cLayoutEditorDigitalInputsByName;
+    DigitalControl cPanView;
+    DigitalControl cCycleSelection;
+    DigitalControl cDrawComponentModifier;
+    DigitalControl cConfigureTool;
+    DigitalControl cNextTool;
+    DigitalControl cPreviousTool;
+    DigitalControl cPreviousComponent;
+    DigitalControl cNextComponent;
+    DigitalControl cUseTool;
+    DigitalControl cToolMode;
 
     // Resource registries
     LayoutLocationRegistry cLayoutLocations;

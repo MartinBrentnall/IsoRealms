@@ -2,6 +2,22 @@
   "longName": "User Interface",
   "description": "Functionality for supporting user-interfaces and presentation.",
   "resources": {
+    "LayoutEditorInputs": {
+      "description": "Keyboard, mouse, and game controller bindings for the screen layout editor.",
+      "properties": {
+        "PanView": {"name": "Pan View", "description": "Pan the layout editor view instead of dragging the selected component."},
+        "CycleSelection": {"name": "Cycle Selection", "description": "When clicking, cycle through components stacked at the same position."},
+        "DrawComponent": {"name": "Draw Component", "description": "Draw a new layout component by dragging on the canvas."},
+        "ConfigureTool": {"name": "Configure", "description": "Open properties for the selected layout component."},
+        "NextTool": {"name": "Next Tool", "description": "Select the next layout editor tool."},
+        "PreviousTool": {"name": "Previous Tool", "description": "Select the previous layout editor tool."},
+        "PreviousComponent": {"name": "Previous Component", "description": "Select the previous component under the cursor."},
+        "NextComponent": {"name": "Next Component", "description": "Select the next component under the cursor."},
+        "UseTool": {"name": "Use Tool", "description": "Use the active layout editor tool (primary action)."},
+        "ToolMode": {"name": "Alternate Tool Action", "description": "Use the alternate action of the active layout editor tool."},
+        "resetLayoutEditorControls": {"name": "", "description": "Restore all configurable layout editor control bindings to their default settings."}
+      }
+    },
     "LayoutLocationAbsolute": {
       "description": "Positions a component edge on the screen at a location from -1.0 to +1.0.",
       "properties": {
