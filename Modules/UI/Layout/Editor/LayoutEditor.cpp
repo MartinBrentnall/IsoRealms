@@ -72,6 +72,15 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
             cPanX(0.0f),
             cPanY(0.0f),
             cDragging(false),
+            cInteractionCursorValid(false),
+            cInteractionX(0.0f),
+            cInteractionY(0.0f),
+            cMouseDragHandle(Handle::NONE),
+            cMouseResizingHorizontal(false),
+            cMouseResizingFixedHorizontal(0.0f),
+            cMouseResizingVertical(false),
+            cMouseResizingFixedVertical(0.0f),
+            cMouseMovingComponent(false),
             cAspectRatio(1.0f / layout.getUI().getProject().getApplication().getScreenAspectRatio()),
             cEditingProperties(false),
             cPropertiesUI(layout.getUI().getProject(), *this, [this]() {
@@ -208,9 +217,11 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
     cEditHandleRadius = EDIT_HANDLE_RADIUS / cZoomFactor.animation();
     float mShortestDistance = 0.05f / cZoomFactor.animation();
     cSelectedComponentClosestHandle = Handle::NONE;
+    float mCursorX = cInteractionCursorValid ? cInteractionX : -cPanX.animation();
+    float mCursorY = cInteractionCursorValid ? cInteractionY : -cPanY.animation();
     for (std::pair<Handle, std::function<Point2D()>>& mPair : cHandleLocationFunctions) {
       Point2D mHandleLocation = mPair.second();
-      float mDistance = Utils::distance(-cPanX.animation(), -cPanY.animation(), mHandleLocation.getX(), mHandleLocation.getY());
+      float mDistance = Utils::distance(mCursorX, mCursorY, mHandleLocation.getX(), mHandleLocation.getY());
 
       if (mDistance < mShortestDistance) {
         mShortestDistance = mDistance;
@@ -310,13 +321,12 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
                 float mY = mLocation.getY() / cZoomFactor.animation() - cPanY.animation();
                 if (cCycleSelection.get()) {
                   selectComponent(cLayout.pickNextComponent(mX, mY, cZoomFactor.animation(), cAspectRatio, cSelectedComponent));
+                } else if (cSelectedComponent != nullptr && pickHandleAt(mX, mY)) {
+                  beginMouseHandleDrag();
+                  cDragging = true;
+                  cPreviousMouseX = event.mouseButton.x;
+                  cPreviousMouseY = event.mouseButton.y;
                 } else {
-                  if (cSelectedComponent != nullptr) {// TODO && cSelectedComponent->pickHandle(mX, mY, cZoomFactor.animation(), cAspectRatio)) {
-                    cDragging = true;
-                    cPreviousMouseX = event.mouseButton.x;
-                    cPreviousMouseY = event.mouseButton.y;
-                    return true;
-                  }
                   selectComponent(cLayout.pickComponent(mX, mY, cZoomFactor.animation(), cAspectRatio));
                 }
               }
@@ -343,6 +353,7 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
             cDrawingStarted = false;
           }
           cDragging = false;
+          endMouseHandleDrag();
           return true;
         }
 
@@ -368,6 +379,13 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
         }
 
         case sf::Event::MouseMoved: {
+          {
+            Application& mApplication = cLayout.getUI().getProject().getApplication();
+            Point2D mLocation = mApplication.normalise(event.mouseMove.x, event.mouseMove.y);
+            cInteractionX = mLocation.getX() / cZoomFactor.animation() - cPanX.animation();
+            cInteractionY = mLocation.getY() / cZoomFactor.animation() - cPanY.animation();
+            cInteractionCursorValid = true;
+          }
           if (cDragging) {
             Application& mApplication = cLayout.getUI().getProject().getApplication();
             Point2D mLocation = mApplication.normalise(event.mouseMove.x, event.mouseMove.y);
@@ -378,7 +396,9 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
             if (cDrawingStarted) {
               cDrawingEndX = mXSnap;
               cDrawingEndY = mYSnap;
-            } else if (!cPanView.get() && cSelectedComponent != nullptr) { // TODO && cSelectedComponent->move(mXSnap, mYSnap, cAspectRatio)) {
+            } else if (cMouseDragHandle != Handle::NONE) {
+              applyMouseHandleDrag(mXSnap, mYSnap);
+            } else if (!cPanView.get() && cSelectedComponent != nullptr) {
               // Nothing to do.
             } else {
               Application& mApplication = cLayout.getUI().getProject().getApplication();
@@ -545,11 +565,72 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
     }
   }
   
-  void LayoutEditor::pickHandle() {
-    if (cSelectedComponent != nullptr) {
-//      cSelectedComponent->pickHandle(cPanX.animation(), cPanY.animation(), cZoomFactor.animation(), cAspectRatio);
+  bool LayoutEditor::pickHandleAt(float x, float y) {
+    if (cSelectedComponent == nullptr) {
+      cSelectedComponentClosestHandle = Handle::NONE;
+      return false;
     }
-  }  
+    updateSelectedComponentEdges();
+    cSelectedComponentClosestHandle = Handle::NONE;
+    for (std::pair<Handle, std::function<Point2D()>>& mPair : cHandleLocationFunctions) {
+      Point2D mHandleLocation = mPair.second();
+      if (CollisionUtils::contains(x, y, mHandleLocation.getX() - cEditHandleRadius, mHandleLocation.getX() + cEditHandleRadius, mHandleLocation.getY() - cEditHandleRadius, mHandleLocation.getY() + cEditHandleRadius)) {
+        cSelectedComponentClosestHandle = mPair.first;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  void LayoutEditor::beginMouseHandleDrag() {
+    cMouseDragHandle = cSelectedComponentClosestHandle;
+    cMouseResizingHorizontal = false;
+    cMouseResizingVertical = false;
+    cMouseMovingComponent = false;
+    switch (cMouseDragHandle) {
+      case Handle::WEST:      cMouseResizingHorizontal = true; cMouseResizingFixedHorizontal = cSelectedComponentRight;  break;
+      case Handle::EAST:      cMouseResizingHorizontal = true; cMouseResizingFixedHorizontal = cSelectedComponentLeft;   break;
+      case Handle::SOUTH:     cMouseResizingVertical = true;   cMouseResizingFixedVertical = cSelectedComponentTop;     break;
+      case Handle::NORTH:     cMouseResizingVertical = true;   cMouseResizingFixedVertical = cSelectedComponentBottom;  break;
+      case Handle::SOUTHWEST: cMouseResizingHorizontal = true; cMouseResizingVertical = true; cMouseResizingFixedHorizontal = cSelectedComponentRight;  cMouseResizingFixedVertical = cSelectedComponentTop;    break;
+      case Handle::SOUTHEAST: cMouseResizingHorizontal = true; cMouseResizingVertical = true; cMouseResizingFixedHorizontal = cSelectedComponentLeft;   cMouseResizingFixedVertical = cSelectedComponentTop;    break;
+      case Handle::NORTHWEST: cMouseResizingHorizontal = true; cMouseResizingVertical = true; cMouseResizingFixedHorizontal = cSelectedComponentRight;  cMouseResizingFixedVertical = cSelectedComponentBottom; break;
+      case Handle::NORTHEAST: cMouseResizingHorizontal = true; cMouseResizingVertical = true; cMouseResizingFixedHorizontal = cSelectedComponentLeft;   cMouseResizingFixedVertical = cSelectedComponentBottom; break;
+      case Handle::CENTER:    cMouseMovingComponent = true;                                                                                              break;
+      case Handle::NONE:      break;
+    }
+  }
+
+  void LayoutEditor::applyMouseHandleDrag(float x, float y) {
+    if (cOffsetTool.isTool(cSelectedTool)) {
+      if (cMouseResizingHorizontal) {
+        offsetComponentHorizontal(cMouseResizingFixedHorizontal, x);
+      }
+      if (cMouseResizingVertical) {
+        offsetComponentVertical(cMouseResizingFixedVertical, y);
+      }
+      if (cMouseMovingComponent) {
+        offfsetComponent(cMouseDragHandle, x, y);
+      }
+    } else {
+      if (cMouseResizingHorizontal) {
+        resizeComponentHorizontal(cMouseResizingFixedHorizontal, x);
+      }
+      if (cMouseResizingVertical) {
+        resizeComponentVertical(cMouseResizingFixedVertical, y);
+      }
+      if (cMouseMovingComponent) {
+        moveComponent(cMouseDragHandle, x, y);
+      }
+    }
+  }
+
+  void LayoutEditor::endMouseHandleDrag() {
+    cMouseDragHandle = Handle::NONE;
+    cMouseResizingHorizontal = false;
+    cMouseResizingVertical = false;
+    cMouseMovingComponent = false;
+  }
 
   void LayoutEditor::renderEditingHandles() {
     if (cSelectedComponent != nullptr) {

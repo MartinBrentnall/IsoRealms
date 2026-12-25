@@ -286,6 +286,15 @@ namespace IsoRealms::UI {
     float cPreviousMouseX;
     float cPreviousMouseY;
     bool cDragging;
+    bool cInteractionCursorValid;
+    float cInteractionX;
+    float cInteractionY;
+    Handle cMouseDragHandle;
+    bool cMouseResizingHorizontal;
+    float cMouseResizingFixedHorizontal;
+    bool cMouseResizingVertical;
+    float cMouseResizingFixedVertical;
+    bool cMouseMovingComponent;
     float cAspectRatio;
     bool cEditingProperties;
     UIManager cPropertiesUI;
@@ -316,7 +325,10 @@ namespace IsoRealms::UI {
     void deleteSelectedComponent();
     void moveSelectedComponentToBack();
     void moveSelectedComponentToFront();
-    void pickHandle();
+    bool pickHandleAt(float x, float y);
+    void beginMouseHandleDrag();
+    void applyMouseHandleDrag(float x, float y);
+    void endMouseHandleDrag();
     void renderEditingHandles();
     void selectComponent(LayoutComponent* component);
     void resizeComponentHorizontal(float fixed, float x);
