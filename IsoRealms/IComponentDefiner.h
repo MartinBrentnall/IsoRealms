@@ -195,26 +195,50 @@ namespace IsoRealms {
 
     template <typename CONTAINER, typename VALUE_FUNC, typename PROPERTY_FUNC, typename ADD_FUNC>
     void keyedArray(const std::string& key, const std::string& addKey, const CONTAINER& container, VALUE_FUNC value, PROPERTY_FUNC createProperty, ADD_FUNC add, const Options& hint = Options::EMPTY) {
-      KeyedArraySource<CONTAINER, VALUE_FUNC, PROPERTY_FUNC, ADD_FUNC> mSource(container, value, createProperty, add);
-      keyedArray(key, addKey, mSource, hint);
+      using Source = KeyedArraySource<CONTAINER, VALUE_FUNC, PROPERTY_FUNC, ADD_FUNC>;
+      std::shared_ptr<Source> mSource = std::make_shared<Source>(container, value, createProperty, add);
+      keyedArray(key, addKey, *mSource, hint);
+      if (hint.getOption(IComponentDefiner::HINT_KEY_NO_ADD) != "true" && !addKey.empty()) {
+        propertyAdd(addKey, "Add...", [mSource]() {
+          mSource->defineNewMember("");
+        }, hint);
+      }
     }
 
     template <typename CONTAINER, typename GET_COMPONENT_FUNC, typename SCOPE_MEMBER_FUNC, typename ADD_FUNC>
     void scopeComponents(const std::string& key, const std::string& addKey, const CONTAINER& container, GET_COMPONENT_FUNC getComponent, SCOPE_MEMBER_FUNC scopeMember, ADD_FUNC add, const Options& hint = Options::EMPTY) {
-      ComponentKeyedArraySource<CONTAINER, GET_COMPONENT_FUNC, ADD_FUNC> mSource(container, getComponent, add);
-      scopeComponents(key, addKey, mSource, scopeMember, hint);
+      using Source = ComponentKeyedArraySource<CONTAINER, GET_COMPONENT_FUNC, ADD_FUNC>;
+      std::shared_ptr<Source> mSource = std::make_shared<Source>(container, getComponent, add);
+      scopeComponents(key, addKey, *mSource, scopeMember, hint);
+      if (hint.getOption(IComponentDefiner::HINT_KEY_NO_ADD) != "true" && !addKey.empty()) {
+        propertyAdd(addKey, "Add...", [mSource, scopeMember]() {
+          scopeMember(mSource->defineNewMember("", nullptr));
+        }, hint);
+      }
     }
 
     template <typename CONTAINER, typename GET_KEY_FUNC, typename GET_MODULE_FUNC, typename SCOPE_MEMBER_FUNC, typename ADD_FUNC>
     void scopeModules(const std::string& key, const std::string& addKey, const CONTAINER& container, GET_KEY_FUNC getKey, GET_MODULE_FUNC getModule, SCOPE_MEMBER_FUNC scopeMember, ADD_FUNC add, const Options& hint = Options::EMPTY) {
-      ModuleKeyedArraySource<CONTAINER, GET_KEY_FUNC, GET_MODULE_FUNC, ADD_FUNC> mSource(container, getKey, getModule, add);
-      scopeModules(key, addKey, mSource, scopeMember, hint);
+      using Source = ModuleKeyedArraySource<CONTAINER, GET_KEY_FUNC, GET_MODULE_FUNC, ADD_FUNC>;
+      std::shared_ptr<Source> mSource = std::make_shared<Source>(container, getKey, getModule, add);
+      scopeModules(key, addKey, *mSource, scopeMember, hint);
+      if (hint.getOption(IComponentDefiner::HINT_KEY_NO_ADD) != "true" && !addKey.empty()) {
+        propertyAdd(addKey, "Add...", [mSource, scopeMember]() {
+          scopeMember(mSource->defineNewMember(""));
+        }, hint);
+      }
     }
 
     template <typename CONTAINER, typename GET_MEMBER_FUNC, typename SCOPE_MEMBER_FUNC, typename ADD_FUNC>
     void scopeOwnedKeyedArray(const std::string& key, const std::string& addKey, const CONTAINER& container, GET_MEMBER_FUNC getMember, SCOPE_MEMBER_FUNC scopeMember, ADD_FUNC add, const Options& hint = Options::EMPTY) {
-      OwnedKeyedArraySource<CONTAINER, GET_MEMBER_FUNC, ADD_FUNC> mSource(container, getMember, add);
-      scopeOwnedKeyedArray(key, addKey, mSource, scopeMember, hint);
+      using Source = OwnedKeyedArraySource<CONTAINER, GET_MEMBER_FUNC, ADD_FUNC>;
+      std::shared_ptr<Source> mSource = std::make_shared<Source>(container, getMember, add);
+      scopeOwnedKeyedArray(key, addKey, *mSource, scopeMember, hint);
+      if (hint.getOption(IComponentDefiner::HINT_KEY_NO_ADD) != "true" && !addKey.empty()) {
+        propertyAdd(addKey, "Add...", [mSource, scopeMember]() {
+          scopeMember(mSource->defineNewMember(""));
+        }, hint);
+      }
     }
 
     template <typename CONTAINER, typename VALUE_FUNC, typename PROPERTY_FUNC, typename ADD_FUNC>
