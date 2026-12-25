@@ -72,9 +72,11 @@ namespace IsoRealms::UI {
     cCycleSelection.addDefaultBinding(KeyboardKey::createDigitalInput(cCycleSelection, "RightAlt"));
     cDrawComponentModifier.addDefaultBinding(KeyboardKey::createDigitalInput(cDrawComponentModifier, "LeftShift"));
     cDrawComponentModifier.addDefaultBinding(KeyboardKey::createDigitalInput(cDrawComponentModifier, "RightShift"));
-    cConfigureTool.addDefaultBinding(KeyboardKey::createDigitalInput(cConfigureTool, "F1"));
-    cNextTool.addDefaultBinding(GameControllerHat::createDigitalInput(cNextTool, "Right"));
+    cPreviousTool.addDefaultBinding(KeyboardKey::createDigitalInput(cPreviousTool, "F1"));
     cPreviousTool.addDefaultBinding(GameControllerHat::createDigitalInput(cPreviousTool, "Left"));
+    cNextTool.addDefaultBinding(KeyboardKey::createDigitalInput(cNextTool, "F2"));
+    cNextTool.addDefaultBinding(GameControllerHat::createDigitalInput(cNextTool, "Right"));
+    cConfigureTool.addDefaultBinding(KeyboardKey::createDigitalInput(cConfigureTool, "F3"));
     cPreviousComponent.addDefaultBinding(GameControllerButton::createDigitalInput(cPreviousComponent, 4));
     cNextComponent.addDefaultBinding(GameControllerButton::createDigitalInput(cNextComponent, 5));
     cUseTool.addDefaultBinding(GameControllerButton::createDigitalInput(cUseTool, 0));
