@@ -1041,27 +1041,33 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
   bool LayoutEditor::CopyTool::inputTool(SignalInputID id) {
     switch (id) {
       case SignalInputID::USE_TOOL: {
-            // TODO: Implement copy tool.
-            // cParent.cSelectedComponent->save(mComponentObject);
-            // LayoutComponent* mComponentCopy = cParent.cLayout.createComponent(mComponentObject);
+        LayoutComponent* mSource = cParent.cSelectedComponent;
+        if (mSource != nullptr) {
+          const float mAspectRatio = cParent.cAspectRatio;
+          LayoutComponent* mComponentCopy = cParent.cLayout.createComponent(mSource->getLeft(mAspectRatio), mSource->getBottom(), mSource->getRight(mAspectRatio), mSource->getTop(), mAspectRatio);
+          Application& mApplication = cParent.cLayout.getUI().getProject().getApplication();
+          IComponentData& mComponentData = cParent.cLayout.getComponentData();
+          mApplication.copyDefinedProperties(mComponentData,
+            [mComponentCopy](IComponentDefiner& definer) { mComponentCopy->defineProperties(definer); },
+            [mSource](IComponentDefiner& definer) { mSource->defineProperties(definer); });
 
-            // // Move the copy component down and right a bit so we can differentiate it from the original.
-            // float mPreviousLeft = mComponentCopy->getLeft(cParent.cAspectRatio);
-            // float mPreviousRight = mComponentCopy->getRight(cParent.cAspectRatio);
-            // float mPreviousTop = mComponentCopy->getTop();
-            // float mPreviousBottom = mComponentCopy->getBottom();
-            // float mNewLeft = cParent.snapX(mPreviousLeft + cParent.cGridX * 2.0f);
-            // float mNewTop = cParent.snapY(mPreviousTop - cParent.cGridY * 2.0f);
-            // float mNewRight = mPreviousRight + (mNewLeft - mPreviousLeft);
-            // float mNewBottom = mPreviousBottom - (mPreviousTop - mNewTop);
-            // mComponentCopy->setLeftEdgeLocation(  mNewLeft, cParent.cAspectRatio);
-            // mComponentCopy->setRightEdgeLocation( mNewRight, cParent.cAspectRatio);
-            // mComponentCopy->setBottomEdgeLocation(mNewBottom);
-            // mComponentCopy->setTopEdgeLocation(   mNewTop);
+          float mPreviousLeft = mComponentCopy->getLeft(mAspectRatio);
+          float mPreviousRight = mComponentCopy->getRight(mAspectRatio);
+          float mPreviousTop = mComponentCopy->getTop();
+          float mPreviousBottom = mComponentCopy->getBottom();
+          float mNewLeft = cParent.snapX(mPreviousLeft + cParent.cGridX * 2.0f);
+          float mNewTop = cParent.snapY(mPreviousTop - cParent.cGridY * 2.0f);
+          float mNewRight = mPreviousRight + (mNewLeft - mPreviousLeft);
+          float mNewBottom = mPreviousBottom - (mPreviousTop - mNewTop);
+          mComponentCopy->setLeftEdgeLocation(mNewLeft, mAspectRatio);
+          mComponentCopy->setRightEdgeLocation(mNewRight, mAspectRatio);
+          mComponentCopy->setBottomEdgeLocation(mNewBottom);
+          mComponentCopy->setTopEdgeLocation(mNewTop);
 
-            // cParent.cSelectedComponent = mComponentCopy;
-            // cParent.updateSelectedComponentEdges();
-            return true;
+          cParent.cSelectedComponent = mComponentCopy;
+          cParent.updateSelectedComponentEdges();
+        }
+        return true;
       }
 
       default: {

@@ -63,6 +63,7 @@ namespace IsoRealms::UI {
     std::string getName() const;
     std::vector<std::string> getAvailableComponentNames();
     void define(IComponentDefiner& definer);
+    void defineProperties(IComponentDefiner& definer);
     void publish(ResourcePublisher& publisher, const std::string& name);
 
     /***********************\
