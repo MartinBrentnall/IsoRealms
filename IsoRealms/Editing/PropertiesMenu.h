@@ -64,6 +64,7 @@ namespace IsoRealms {
     void edit(std::unique_ptr<IPropertyEditor> editor) override;
     void edit(IEditable* editor) override;
     void refreshProperties() override;
+    void requestRefreshPropertiesAfterEditing() override;
     IUIStyle& getPropertyStyle() override;
     IComponentData& getOwner() override;
     void setMetadata(const Metadata& metadata) override;
@@ -92,7 +93,9 @@ namespace IsoRealms {
 
     bool cFetching;
     int cIndentLevel;
-    
+    bool cRefreshPropertiesAfterEditing;
+
+    void releaseEditingProperty();
     void openSubProperties(IMenuItem& item);
     void recalculateColumnWidths();
     float getNameValueSeparationWidth(IUIStyle& style) const;

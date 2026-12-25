@@ -44,6 +44,7 @@ namespace IsoRealms {
     virtual void edit(std::unique_ptr<IPropertyEditor> editor) = 0;
     virtual void edit(IEditable* editor) = 0;
     virtual void refreshProperties() = 0;
+    virtual void requestRefreshPropertiesAfterEditing() {}
     virtual IUIStyle& getPropertyStyle() = 0;
     virtual IComponentData& getOwner() = 0;
     virtual void setMetadata(const Metadata& metadata) = 0;

@@ -41,7 +41,8 @@ namespace IsoRealms {
             cHasRemoveColumn(false),
             cAction(Action::SELECT),
             cFetching(false),
-            cIndentLevel(0) {
+            cIndentLevel(0),
+            cRefreshPropertiesAfterEditing(false) {
     cComponentEditor.refreshMetadata(cOwner.getProject());
     cComponentEditor.openMenu(*this);
     cMetadata = &cComponentEditor.getParentMenuMetadata();
@@ -168,9 +169,7 @@ namespace IsoRealms {
     if (cEditingProperty != nullptr) {
       if (cEditingProperty->input(id, getStyle())) {
         getUIManager().getProject().updateLater([this]() {
-          cClosingProperty = std::move(cEditingProperty);
-          cEditingProperty = nullptr;
-          recalculateColumnWidths();
+          releaseEditingProperty();
         });
       }
       return true;
@@ -330,10 +329,7 @@ namespace IsoRealms {
     if (cEditingProperty != nullptr) {
       if (cEditingProperty->input(event, getStyle())) {
         getUIManager().getProject().updateLater([this]() {
-          cClosingProperty = std::move(cEditingProperty);
-          cEditingProperty = nullptr;
-          recalculateColumnWidths();
-          // refreshProperties(); TODO: Doing this nulls out the closing property... need a less brute-force way of refreshing properties (names and values)
+          releaseEditingProperty();
         });
         return true;
       }
@@ -396,7 +392,22 @@ namespace IsoRealms {
     getUIManager().edit(editor);
   }
   
+  void PropertiesMenu::releaseEditingProperty() {
+    cClosingProperty = std::move(cEditingProperty);
+    cEditingProperty = nullptr;
+    recalculateColumnWidths();
+    if (cRefreshPropertiesAfterEditing) {
+      cRefreshPropertiesAfterEditing = false;
+      refreshProperties();
+    }
+  }
+
+  void PropertiesMenu::requestRefreshPropertiesAfterEditing() {
+    cRefreshPropertiesAfterEditing = true;
+  }
+
   void PropertiesMenu::refreshProperties() {
+    cRefreshPropertiesAfterEditing = false;
     cComponentEditor.refreshMetadata(cOwner.getProject());
     clear();
     cEditingProperty = nullptr;

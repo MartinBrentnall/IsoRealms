@@ -148,10 +148,8 @@ namespace IsoRealms {
     if (id != "") {
       cParent.cChoiceCallback(id);
 
-      // Kinda hacky because PropertyMenu crashes if we refresh, but ProjectMenu doesn't (and that's the only place we need to refresh properties)
-      // TODO: Fix the cause of the crash.
       if (cParent.hasNoneOption()) {
-        cParent.cPropertyManager->refreshProperties();
+        cParent.cPropertyManager->requestRefreshPropertiesAfterEditing();
       }
     }
   }
