@@ -15,6 +15,7 @@
         "NextComponent": {"name": "Next Component", "description": "Select the next component under the cursor."},
         "UseTool": {"name": "Use Tool", "description": "Use the active layout editor tool (primary action)."},
         "ToolMode": {"name": "Alternate Tool Action", "description": "Use the alternate action of the active layout editor tool."},
+        "Exit": {"name": "Exit", "description": "Exit the layout editor."},
         "resetLayoutEditorControls": {"name": "", "description": "Restore all configurable layout editor control bindings to their default settings."}
       }
     },

@@ -34,6 +34,7 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
               {"NextComponent",     &cNextComponent},
               {"UseTool",           &cUseTool},
               {"ToolMode",          &cToolMode},
+              {"Exit",              &cExit},
             }),
             cPanView(              *this, SignalInputID::PAN_VIEW),
             cCycleSelection(       *this, SignalInputID::CYCLE_SELECTION),
@@ -45,8 +46,10 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
             cNextComponent(        *this, SignalInputID::NEXT_COMPONENT),
             cUseTool(              *this, SignalInputID::USE_TOOL),
             cToolMode(             *this, SignalInputID::TOOL_MODE),
+            cExit(                 *this, SignalInputID::EXIT),
             cSignalConsumed(false),
             cDialogManager(dialogManager),
+            cExitAction(nullptr),
             cDrawTool(*this),
             cPropertiesTool(*this),
             cLocationTool(*this),
@@ -257,6 +260,15 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
 
           case SignalInputID::NEXT_COMPONENT: {
             selectComponent(cLayout.pickNextComponent(-cPanX.animation(), -cPanY.animation(), cZoomFactor.animation(), cAspectRatio, cSelectedComponent));
+            return true;
+          }
+
+          case SignalInputID::EXIT: {
+            if (!cEditingProperties) {
+              if (cExitAction != nullptr) {
+                cExitAction->execute();
+              }
+            }
             return true;
           }
 

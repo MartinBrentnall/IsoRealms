@@ -37,6 +37,7 @@ namespace IsoRealms::UI {
                       {"NextComponent",     &cNextComponent},
                       {"UseTool",           &cUseTool},
                       {"ToolMode",          &cToolMode},
+                      {"Exit",              &cExit},
                     }),
                     cPanView(             cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
                     cCycleSelection(      cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
@@ -48,6 +49,7 @@ namespace IsoRealms::UI {
                     cNextComponent(       cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
                     cUseTool(             cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
                     cToolMode(            cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
+                    cExit(                cComponentData, nullptr, [this]() {cProject.savePreferencesLater();}),
                     cLayoutLocations(registry),
                     cLayoutOffsets(registry),
                     cMenuItems(registry),
@@ -77,6 +79,8 @@ namespace IsoRealms::UI {
     cNextComponent.addDefaultBinding(GameControllerButton::createDigitalInput(cNextComponent, 5));
     cUseTool.addDefaultBinding(GameControllerButton::createDigitalInput(cUseTool, 0));
     cToolMode.addDefaultBinding(GameControllerButton::createDigitalInput(cToolMode, 1));
+    cExit.addDefaultBinding(KeyboardKey::createDigitalInput(cExit, "Escape"));
+    cExit.addDefaultBinding(GameControllerButton::createDigitalInput(cExit, 9));
 
     for (const std::pair<const std::string, DigitalControl*>& mPair : cLayoutEditorDigitalInputsByName) {
       mPair.second->initRuntimeFromDefaults();
@@ -118,6 +122,10 @@ namespace IsoRealms::UI {
   void UI::definePreferences(IComponentDefiner& definer) {
     definer.scope("", "", [this, &definer]() {
       for (const std::pair<const std::string, DigitalControl*>& mPair : cLayoutEditorDigitalInputsByName) {
+        // Exit is not configurable because it could prevent leaving the Layout Editor if misconfigured.
+        if (mPair.second == &cExit) {
+          continue;
+        }
         DigitalControl* mControl = mPair.second;
         const std::string mInputsLabel = mControl->getInputsString();
         Options mControlHint;

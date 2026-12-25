@@ -125,6 +125,7 @@ namespace IsoRealms::UI {
     DigitalControl cNextComponent;
     DigitalControl cUseTool;
     DigitalControl cToolMode;
+    DigitalControl cExit;
 
     // Resource registries
     LayoutLocationRegistry cLayoutLocations;

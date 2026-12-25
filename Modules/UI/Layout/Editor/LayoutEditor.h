@@ -245,6 +245,7 @@ namespace IsoRealms::UI {
     EditorDigitalInput<LayoutEditor, SignalInputID> cNextComponent;
     EditorDigitalInput<LayoutEditor, SignalInputID> cUseTool;
     EditorDigitalInput<LayoutEditor, SignalInputID> cToolMode;
+    EditorDigitalInput<LayoutEditor, SignalInputID> cExit;
 
     bool cSignalConsumed;
 
