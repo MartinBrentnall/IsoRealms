@@ -21,9 +21,9 @@
 namespace IsoRealms::Spindizzy {
   Ball::Ball(Spindizzy& spindizzy, IComponentData& data) :
             cProject(data.getProject()),
-            cDefFill(data, 1.0f, 0.0f, 1.0f, 0.0f, [this]() {setNeedsRedrawing();}),
-            cDefOutline(data, 0.0f, 0.0f, 0.0f, 0.0f, [this]() {setNeedsRedrawing();}),
-            cDefShine(data, 1.0f, 1.0f, 0.0f, 0.0f, [this]() {setNeedsRedrawing();}),
+            cDefFill(data, 1.0f, 0.0f, 1.0f, 1.0f, [this]() {setNeedsRedrawing();}),
+            cDefOutline(data, 0.0f, 0.0f, 0.0f, 1.0f, [this]() {setNeedsRedrawing();}),
+            cDefShine(data, 1.0f, 1.0f, 0.0f, 1.0f, [this]() {setNeedsRedrawing();}),
             cTexture(data.getProject(), 128, 128),
             cNeedsRedrawing(false) {
     setNeedsRedrawing();
