@@ -193,10 +193,14 @@ namespace IsoRealms {
 
     template <typename TYPE> void addStateChangeListener(const TYPE* resource, IStateListener* listener) {
       ResourceContainerTraits<TYPE>::get(*this).addStateChangeListener(resource, listener);
-    }  
+    }
+
+    template <typename TYPE> void notifyResourceStateChanged(const TYPE* resource) {
+      ResourceContainerTraits<TYPE>::get(*this).notifyStateChanged(resource);
+    }
   
     IBoolean* createLiteralBoolean(IResourceUser<IBoolean>* user, IComponentData& owner, bool value);
-    IColour*  createLiteralColour( IResourceUser<IColour>*  user, IComponentData& owner, float red, float green, float blue, float alpha);
+    IColour*  createLiteralColour( IResourceUser<IColour>*  user, IComponentData& owner, float red, float green, float blue, float alpha, IStateListener* listener = nullptr);
     IFloat*   createLiteralFloat(  IResourceUser<IFloat>*   user, IComponentData& owner, float value);
     IInteger* createLiteralInteger(IResourceUser<IInteger>* user, IComponentData& owner, int value);
     IString*  createLiteralString( IResourceUser<IString>*  user, IComponentData& owner, const std::string& value);

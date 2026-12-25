@@ -37,9 +37,9 @@ namespace IsoRealms {
     public:
     ColourRegistry(Application& application);
 
-    IColour* literal(IResourceUser<IColour>* client, IComponentData& owner, float red, float green, float blue, float alpha) {
+    IColour* literal(IResourceUser<IColour>* client, IComponentData& owner, float red, float green, float blue, float alpha, IStateListener* listener = nullptr) {
       IColour* mColour = cLiteral.createLiteralResource(owner, red, green, blue, alpha);
-      registerClient(client, &cLiteral, mColour);
+      registerClient(client, &cLiteral, mColour, listener);
       return mColour;
     }
 
@@ -74,8 +74,8 @@ namespace IsoRealms {
 
       class Instance : public IColour {
         public:
-        Instance(const Project& project);
-        Instance(const Project& project, const float red, const float green, const float blue, const float alpha = 1.0f);
+        Instance(Project& project);
+        Instance(Project& project, const float red, const float green, const float blue, const float alpha = 1.0f);
 
         /**********************\
          * Implements IColour *
@@ -95,6 +95,9 @@ namespace IsoRealms {
         std::string getResourceTypeName() const override;
     
         private:
+        void channelsChanged();
+
+        Project& cProject;
         float cRed   = 0.0f; /// Red intensity
         float cGreen = 0.0f; /// Green intensity
         float cBlue  = 0.0f; /// Blue intensity

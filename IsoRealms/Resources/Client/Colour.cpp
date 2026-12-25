@@ -30,10 +30,11 @@ namespace IsoRealms {
             cDefaultBlue(defaultBlue),
             cDefaultAlpha(defaultAlpha),
             cListener(listener) {
+    owner.getResourceManager().addStateChangeListener<IColour>(**this, this);
   }
 
   IColour* Colour::createDefaultResource(IComponentData& owner) {
-    return owner.getResourceManager().createLiteralColour(this, owner, cDefaultRed, cDefaultGreen, cDefaultBlue, cDefaultAlpha);
+    return owner.getResourceManager().createLiteralColour(this, owner, cDefaultRed, cDefaultGreen, cDefaultBlue, cDefaultAlpha, this);
   }
   
   void Colour::stateChanged() {

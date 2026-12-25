@@ -510,8 +510,8 @@ namespace IsoRealms {
     return cBooleans.literal(user, owner, value);
   }
   
-  IColour* Project::createLiteralColour(IResourceUser<IColour>* user, IComponentData& owner, float red, float green, float blue, float alpha) {
-    return cColours.literal(user, owner, red, green, blue, alpha);
+  IColour* Project::createLiteralColour(IResourceUser<IColour>* user, IComponentData& owner, float red, float green, float blue, float alpha, IStateListener* listener) {
+    return cColours.literal(user, owner, red, green, blue, alpha, listener);
   }
   
   IFloat* Project::createLiteralFloat(IResourceUser<IFloat>* user, IComponentData& owner, float value) {

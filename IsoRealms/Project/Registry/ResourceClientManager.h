@@ -151,6 +151,7 @@ namespace IsoRealms {
         cClients[provider][resource].emplace_back(client);
 
         if (listener != nullptr) {
+          registerStateListener(resource, listener);
           typename std::map<const IResourceProvider<OWNER, TYPE>*, std::unique_ptr<StateNotifier>>::iterator mNotifier = cStateNotifiers.find(provider);
           if (mNotifier != cStateNotifiers.end()) {
             mNotifier->second->addListener(listener);
@@ -171,9 +172,28 @@ namespace IsoRealms {
     }
 
     void addStateChangeListener(const TYPE* resource, IStateListener* listener) {
-      typename std::map<const IResourceProvider<OWNER, TYPE>*, std::unique_ptr<StateNotifier>>::iterator mNotifier = cStateNotifiers.find(getProvider(resource));
+      registerStateListener(const_cast<TYPE*>(resource), listener);
+      IResourceProvider<OWNER, TYPE>* mProvider = getProvider(resource);
+      if (mProvider == nullptr) {
+        return;
+      }
+      typename std::map<const IResourceProvider<OWNER, TYPE>*, std::unique_ptr<StateNotifier>>::iterator mNotifier = cStateNotifiers.find(mProvider);
       if (mNotifier != cStateNotifiers.end()) {
         mNotifier->second->addListener(listener);
+      }
+    }
+
+    void notifyStateChanged(const TYPE* resource) {
+
+      // TODO: Use of find here may be inefficient..
+      typename std::map<const TYPE*, std::vector<IStateListener*>>::iterator mListeners = cResourceStateListeners.find(resource);
+      if (mListeners == cResourceStateListeners.end()) {
+        return;
+      }
+      for (IStateListener* mListener : mListeners->second) {
+        if (mListener != nullptr) {
+          mListener->stateChanged();
+        }
       }
     }
     
@@ -207,6 +227,7 @@ namespace IsoRealms {
       mResourceClientsIterator->second.erase(mResourceClientsIterator->second.begin() + mClientIndex);
       if (mResourceClientsIterator->second.empty()) {
         mIterator->second.erase(resource);
+        cResourceStateListeners.erase(resource);
         if (mIterator->second.empty()) {
           cClients.erase(mProvider);
         }
@@ -275,10 +296,21 @@ namespace IsoRealms {
       \***********************************/
       void stateChanged() override {
         for (IStateListener* mListener : cListeners) {
-          mListener->stateChanged();
+
+          // TODO: I don't think this nullptr 
+          if (mListener != nullptr) {
+            mListener->stateChanged();
+          }
         }
       }
     };
+
+    void registerStateListener(TYPE* resource, IStateListener* listener) {
+      if (resource == nullptr || listener == nullptr) {
+        return;
+      }
+      cResourceStateListeners[resource].push_back(listener);
+    }
 
     IResourceProvider<OWNER, TYPE>* getProvider(const TYPE* resource) const {
       for (std::pair<IResourceProvider<OWNER, TYPE>*, std::map<TYPE*, std::vector<IResourceUser<TYPE>*>>> mPairA : cClients) {
@@ -304,6 +336,7 @@ namespace IsoRealms {
 //     };
     
     std::map<const IResourceProvider<OWNER, TYPE>*, std::unique_ptr<StateNotifier>> cStateNotifiers;
+    std::map<const TYPE*, std::vector<IStateListener*>> cResourceStateListeners;
     std::map<IResourceProvider<OWNER, TYPE>*, std::map<TYPE*, std::vector<IResourceUser<TYPE>*>>> cClients;
     std::map<const TYPE*, std::unique_ptr<ResourceSingleton<OWNER, TYPE>>> cResourceSingletons;
     IResourceProvider<OWNER, TYPE>* cDefaultProvider;
