@@ -79,7 +79,9 @@ namespace IsoRealms::Basics {
     cRuntimePosition = 0;
     cRuntimePositionFraction = 0.0f;
     cRuntimePlaying = cParent.isPlaying();
-    update(cDefStartTime);
+    if (cDefStartTime != 0) {
+      setPreviewPosition(cDefStartTime);
+    }
   }
 
   void SequenceInstance::stopPreview() {

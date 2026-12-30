@@ -46,13 +46,14 @@ namespace IsoRealms::Basics {
   }
 
   void SequenceTrackAudioEvent::playFrom(int position, float volume) {
+    cMusic.stop();
     updateVolume(volume);
     cMusic.play();
-    cMusic.setPlayingOffset(sf::milliseconds(std::max(0, cMusic.getPlayingOffset().asMilliseconds() + position)));
+    cMusic.setPlayingOffset(sf::milliseconds(std::max(0, position)));
   }
 
   void SequenceTrackAudioEvent::play() {
-    cMusic.play();
+    playFrom(0, cMusic.getVolume());
   }
 
   void SequenceTrackAudioEvent::stop() {

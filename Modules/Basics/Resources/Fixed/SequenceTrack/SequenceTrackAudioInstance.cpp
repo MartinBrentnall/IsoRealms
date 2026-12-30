@@ -67,8 +67,9 @@ namespace IsoRealms::Basics {
   }
 
   void SequenceTrackAudioInstance::eventTriggered(SequenceTrackAudioEvent& event) {
-    unsigned int mRuntimeEvent = getRuntimeEvent();
-    cParent.getRealEvents()[mRuntimeEvent]->play();
+    // getRuntimeEvent() was already incremented before this call (see SequenceTrackInstanceBase::play).
+    const unsigned int mRuntimeEvent = getRuntimeEvent() - 1;
+    event.playFrom(0, cRuntimeVolume);
     cRuntimeEventsPlaying.emplace_back(mRuntimeEvent);
   }
 
