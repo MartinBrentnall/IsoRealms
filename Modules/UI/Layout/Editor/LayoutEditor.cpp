@@ -302,145 +302,117 @@ LayoutEditor::LayoutEditor(Layout& layout, IDialogManager& dialogManager) :
       } else if (cSelectedTool->input(event)) {
         cSignalConsumed = true;
         return true;
-      } else switch (event.type) {
-        case sf::Event::MouseButtonPressed: {
-          switch (event.mouseButton.button) {
-            case sf::Mouse::Button::Left: {
-              if (cDrawComponentModifier.get()) {
-                Application& mApplication = cLayout.getUI().getProject().getApplication();
-                Point2D mLocation = mApplication.normalise(event.mouseButton.x, event.mouseButton.y);
-                float mX = mLocation.getX() / cZoomFactor.animation() - cPanX.animation();
-                float mY = mLocation.getY() / cZoomFactor.animation() - cPanY.animation();
-                cDrawingStarted = true;
-                cDrawingStartX = snapX(mX);
-                cDrawingStartY = snapY(mY);
-              } else if (!cPanView.get()) {
-                Application& mApplication = cLayout.getUI().getProject().getApplication();
-                Point2D mLocation = mApplication.normalise(event.mouseButton.x, event.mouseButton.y);
-                float mX = mLocation.getX() / cZoomFactor.animation() - cPanX.animation();
-                float mY = mLocation.getY() / cZoomFactor.animation() - cPanY.animation();
-                if (cCycleSelection.get()) {
-                  selectComponent(cLayout.pickNextComponent(mX, mY, cZoomFactor.animation(), cAspectRatio, cSelectedComponent));
-                } else if (cSelectedComponent != nullptr && pickHandleAt(mX, mY)) {
-                  beginMouseHandleDrag();
-                  cDragging = true;
-                  cPreviousMouseX = event.mouseButton.x;
-                  cPreviousMouseY = event.mouseButton.y;
-                } else {
-                  selectComponent(cLayout.pickComponent(mX, mY, cZoomFactor.animation(), cAspectRatio));
-                }
-              }
-              if (cSelectedComponent == nullptr || cPanView.get() || cDrawComponentModifier.get()) {
-                cDragging = true;
-                cPreviousMouseX = event.mouseButton.x;
-                cPreviousMouseY = event.mouseButton.y;
-              }
-              return true;
-            }
-
-            default: {
-              break;
-            }
-          }
-          break;
-        }
-
-        case sf::Event::MouseButtonReleased: {
-          if (cDrawingStarted) {
-            if (cDrawingStartX != cDrawingEndX && cDrawingStartY != cDrawingEndY) {
-              cLayout.createComponent(cDrawingStartX, cDrawingStartY, cDrawingEndX, cDrawingEndY, cAspectRatio);
-            }
-            cDrawingStarted = false;
-          }
-          cDragging = false;
-          endMouseHandleDrag();
-          return true;
-        }
-
-        case sf::Event::MouseWheelScrolled: {
-          switch (event.mouseWheelScroll.wheel) {
-            case sf::Mouse::VerticalWheel: {
-              Application& mApplication = cLayout.getUI().getProject().getApplication();
-              Point2D mLocation = mApplication.normalise(event.mouseWheelScroll.x, event.mouseWheelScroll.y);
-              Point2D mBeforeLocation = transform(mLocation);
-              cZoomFactorStep = std::clamp(std::round(cZoomFactorStep) + static_cast<int>(std::ceil(event.mouseWheelScroll.delta)), ZOOM_LIMIT_MINIMUM, ZOOM_LIMIT_MAXIMUM);
-              cZoomFactor = std::pow(2.0f, cZoomFactorStep / 5.0f);
-              Point2D mAfterLocation  = transform(mLocation);
-              cPanX -= mBeforeLocation.getX() - mAfterLocation.getX();
-              cPanY -= mBeforeLocation.getY() - mAfterLocation.getY();
-              return true;
-            }
-
-            default : {
-              break;
-            }
-          }
-          break;
-        }
-
-        case sf::Event::MouseMoved: {
-          {
+      } else if (const auto* mousePress = event.getIf<sf::Event::MouseButtonPressed>()) {
+        if (mousePress->button == sf::Mouse::Button::Left) {
+          if (cDrawComponentModifier.get()) {
             Application& mApplication = cLayout.getUI().getProject().getApplication();
-            Point2D mLocation = mApplication.normalise(event.mouseMove.x, event.mouseMove.y);
-            cInteractionX = mLocation.getX() / cZoomFactor.animation() - cPanX.animation();
-            cInteractionY = mLocation.getY() / cZoomFactor.animation() - cPanY.animation();
-            cInteractionCursorValid = true;
-          }
-          if (cDragging) {
-            Application& mApplication = cLayout.getUI().getProject().getApplication();
-            Point2D mLocation = mApplication.normalise(event.mouseMove.x, event.mouseMove.y);
+            Point2D mLocation = mApplication.normalise(mousePress->position.x, mousePress->position.y);
             float mX = mLocation.getX() / cZoomFactor.animation() - cPanX.animation();
             float mY = mLocation.getY() / cZoomFactor.animation() - cPanY.animation();
-            float mXSnap = snapX(mX);
-            float mYSnap = snapY(mY);
-            if (cDrawingStarted) {
-              cDrawingEndX = mXSnap;
-              cDrawingEndY = mYSnap;
-            } else if (cMouseDragHandle != Handle::NONE) {
-              applyMouseHandleDrag(mXSnap, mYSnap);
-            } else if (!cPanView.get() && cSelectedComponent != nullptr) {
-              // Nothing to do.
+            cDrawingStarted = true;
+            cDrawingStartX = snapX(mX);
+            cDrawingStartY = snapY(mY);
+          } else if (!cPanView.get()) {
+            Application& mApplication = cLayout.getUI().getProject().getApplication();
+            Point2D mLocation = mApplication.normalise(mousePress->position.x, mousePress->position.y);
+            float mX = mLocation.getX() / cZoomFactor.animation() - cPanX.animation();
+            float mY = mLocation.getY() / cZoomFactor.animation() - cPanY.animation();
+            if (cCycleSelection.get()) {
+              selectComponent(cLayout.pickNextComponent(mX, mY, cZoomFactor.animation(), cAspectRatio, cSelectedComponent));
+            } else if (cSelectedComponent != nullptr && pickHandleAt(mX, mY)) {
+              beginMouseHandleDrag();
+              cDragging = true;
+              cPreviousMouseX = mousePress->position.x;
+              cPreviousMouseY = mousePress->position.y;
             } else {
-              Application& mApplication = cLayout.getUI().getProject().getApplication();
-              float mXPan = mApplication.normalise(event.mouseMove.x - cPreviousMouseX);
-              float mYPan = mApplication.normalise(event.mouseMove.y - cPreviousMouseY);
-              cPanX = std::clamp(cPanX.value() + mXPan / cZoomFactor.value(), -5.0f, 5.0f);
-              cPanY = std::clamp(cPanY.value() - mYPan / cZoomFactor.value(), -5.0f, 5.0f);
-              cPreviousMouseX = event.mouseMove.x;
-              cPreviousMouseY = event.mouseMove.y;
+              selectComponent(cLayout.pickComponent(mX, mY, cZoomFactor.animation(), cAspectRatio));
             }
+          }
+          if (cSelectedComponent == nullptr || cPanView.get() || cDrawComponentModifier.get()) {
+            cDragging = true;
+            cPreviousMouseX = mousePress->position.x;
+            cPreviousMouseY = mousePress->position.y;
           }
           return true;
         }
-
-        case sf::Event::JoystickMoved: {
-          float mAmount = std::abs(event.joystickMove.position) < ANALOGUE_INPUT_DEAD_ZONE ? 0 : (event.joystickMove.position - (event.joystickMove.position < 0 ? -ANALOGUE_INPUT_DEAD_ZONE : ANALOGUE_INPUT_DEAD_ZONE)) * (100.0f / (100.0f - ANALOGUE_INPUT_DEAD_ZONE));
-          switch (event.joystickMove.axis) {
-            case 0: {
-              cCursorSpeedX = mAmount / 5000.0;
-              break;
-            }
-            
-            case 1: {
-              cCursorSpeedY = mAmount / -5000.0;
-              break;
-            }
-            
-            case 5: {
-              cZoomSpeed = mAmount / -500.0f;
-              break;
-            }
-
-            default: {
-              break;
-            }
+      } else if (event.is<sf::Event::MouseButtonReleased>()) {
+        if (cDrawingStarted) {
+          if (cDrawingStartX != cDrawingEndX && cDrawingStartY != cDrawingEndY) {
+            cLayout.createComponent(cDrawingStartX, cDrawingStartY, cDrawingEndX, cDrawingEndY, cAspectRatio);
           }
+          cDrawingStarted = false;
+        }
+        cDragging = false;
+        endMouseHandleDrag();
+        return true;
+      } else if (const auto* wheel = event.getIf<sf::Event::MouseWheelScrolled>()) {
+        if (wheel->wheel == sf::Mouse::Wheel::Vertical) {
+          Application& mApplication = cLayout.getUI().getProject().getApplication();
+          Point2D mLocation = mApplication.normalise(wheel->position.x, wheel->position.y);
+          Point2D mBeforeLocation = transform(mLocation);
+          cZoomFactorStep = std::clamp(std::round(cZoomFactorStep) + static_cast<int>(std::ceil(wheel->delta)), ZOOM_LIMIT_MINIMUM, ZOOM_LIMIT_MAXIMUM);
+          cZoomFactor = std::pow(2.0f, cZoomFactorStep / 5.0f);
+          Point2D mAfterLocation  = transform(mLocation);
+          cPanX -= mBeforeLocation.getX() - mAfterLocation.getX();
+          cPanY -= mBeforeLocation.getY() - mAfterLocation.getY();
           return true;
         }
-
-        default: {
-          break;
+      } else if (const auto* mouseMove = event.getIf<sf::Event::MouseMoved>()) {
+        {
+          Application& mApplication = cLayout.getUI().getProject().getApplication();
+          Point2D mLocation = mApplication.normalise(mouseMove->position.x, mouseMove->position.y);
+          cInteractionX = mLocation.getX() / cZoomFactor.animation() - cPanX.animation();
+          cInteractionY = mLocation.getY() / cZoomFactor.animation() - cPanY.animation();
+          cInteractionCursorValid = true;
         }
+        if (cDragging) {
+          Application& mApplication = cLayout.getUI().getProject().getApplication();
+          Point2D mLocation = mApplication.normalise(mouseMove->position.x, mouseMove->position.y);
+          float mX = mLocation.getX() / cZoomFactor.animation() - cPanX.animation();
+          float mY = mLocation.getY() / cZoomFactor.animation() - cPanY.animation();
+          float mXSnap = snapX(mX);
+          float mYSnap = snapY(mY);
+          if (cDrawingStarted) {
+            cDrawingEndX = mXSnap;
+            cDrawingEndY = mYSnap;
+          } else if (cMouseDragHandle != Handle::NONE) {
+            applyMouseHandleDrag(mXSnap, mYSnap);
+          } else if (!cPanView.get() && cSelectedComponent != nullptr) {
+            // Nothing to do.
+          } else {
+            Application& mApplication = cLayout.getUI().getProject().getApplication();
+            float mXPan = mApplication.normalise(mouseMove->position.x - cPreviousMouseX);
+            float mYPan = mApplication.normalise(mouseMove->position.y - cPreviousMouseY);
+            cPanX = std::clamp(cPanX.value() + mXPan / cZoomFactor.value(), -5.0f, 5.0f);
+            cPanY = std::clamp(cPanY.value() - mYPan / cZoomFactor.value(), -5.0f, 5.0f);
+            cPreviousMouseX = mouseMove->position.x;
+            cPreviousMouseY = mouseMove->position.y;
+          }
+        }
+        return true;
+      } else if (const auto* move = event.getIf<sf::Event::JoystickMoved>()) {
+        float mAmount = std::abs(move->position) < ANALOGUE_INPUT_DEAD_ZONE ? 0 : (move->position - (move->position < 0 ? -ANALOGUE_INPUT_DEAD_ZONE : ANALOGUE_INPUT_DEAD_ZONE)) * (100.0f / (100.0f - ANALOGUE_INPUT_DEAD_ZONE));
+        switch (move->axis) {
+          case sf::Joystick::Axis::X: {
+            cCursorSpeedX = mAmount / 5000.0;
+            break;
+          }
+
+          case sf::Joystick::Axis::Y: {
+            cCursorSpeedY = mAmount / -5000.0;
+            break;
+          }
+
+          case sf::Joystick::Axis::V: {
+            cZoomSpeed = mAmount / -500.0f;
+            break;
+          }
+
+          default: {
+            break;
+          }
+        }
+        return true;
       }
     }
     return false;

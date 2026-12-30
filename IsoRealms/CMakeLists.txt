@@ -143,4 +143,4 @@ set_target_properties(IsoRealms PROPERTIES OUTPUT_NAME "IsoRealms")
 set_target_properties(IsoRealms PROPERTIES LIBRARY_OUTPUT_DIRECTORY "../Out")
 set_target_properties(IsoRealms PROPERTIES PREFIX "lib")
 
-target_link_libraries(IsoRealms sfml-window sfml-system sfml-audio sfml-graphics OpenGL::GL ${OPENGL_glu_LIBRARY} ${GLEW_LIBRARIES} ${FREETYPE_LIBRARIES})
+target_link_libraries(IsoRealms SFML::Graphics OpenGL::GL ${OPENGL_glu_LIBRARY} ${GLEW_LIBRARIES} ${FREETYPE_LIBRARIES})

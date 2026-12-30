@@ -104,29 +104,19 @@ namespace IsoRealms::UI {
       return true;
     }
     
-    switch (event.type) {
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::Up:     up();                     return true;
-          case sf::Keyboard::Down:   down();                   return true;
-          case sf::Keyboard::Escape: cDefExitAction.execute(); return true;
-          default:                                             break;
-        }
-        break;
+    if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Up:     up();                     return true;
+        case sf::Keyboard::Key::Down:   down();                   return true;
+        case sf::Keyboard::Key::Escape: cDefExitAction.execute(); return true;
+        default:                                             break;
       }
-
-      case sf::Event::JoystickButtonPressed: {
-        if (event.joystickButton.button == GameControllerButton::CIRCLE) {cDefExitAction.execute(); return true;}
-        break;
-      }
-
-      case sf::Event::JoystickMoved: {
-        if (cHatHandler.upPressed())   {up();}
-        if (cHatHandler.downPressed()) {down();}
-        return true;
-      }
-
-      default: break;
+    } else if (const auto* button = event.getIf<sf::Event::JoystickButtonPressed>()) {
+      if (button->button == GameControllerButton::CIRCLE) {cDefExitAction.execute(); return true;}
+    } else if (event.is<sf::Event::JoystickMoved>()) {
+      if (cHatHandler.upPressed())   {up();}
+      if (cHatHandler.downPressed()) {down();}
+      return true;
     }
     return false;
   }

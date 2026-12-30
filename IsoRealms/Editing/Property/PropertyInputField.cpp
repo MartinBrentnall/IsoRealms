@@ -105,77 +105,70 @@ namespace IsoRealms {
   }
 
   bool PropertyInputField::Editor::input(sf::Event& event, IUIStyle& style) {
-    switch (event.type) {
-      case sf::Event::TextEntered: {
-        if (static_cast<int>(event.text.unicode) >= 32 && static_cast<int>(event.text.unicode) <= 127 && cParent.isKeyAllowed(event.text.unicode, cCaret)) {
-          cParent.cValue = cParent.cValue.substr(0, cCaret) + static_cast<char>(event.text.unicode) + cParent.cValue.substr(cCaret);
-          cCaret++;
-        }
-        break;
+    if (const auto* text = event.getIf<sf::Event::TextEntered>()) {
+      if (static_cast<int>(text->unicode) >= 32 && static_cast<int>(text->unicode) <= 127 && cParent.isKeyAllowed(text->unicode, cCaret)) {
+        cParent.cValue = cParent.cValue.substr(0, cCaret) + static_cast<char>(text->unicode) + cParent.cValue.substr(cCaret);
+        cCaret++;
       }
-
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::Right: {
-            if (cCaret < cParent.cValue.length()) {
-              cCaret++;
-            }
-            break;
+    } else if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Right: {
+          if (cCaret < cParent.cValue.length()) {
+            cCaret++;
           }
+          break;
+        }
 
-          case sf::Keyboard::Left: {
-            if (cCaret > 0) {
-              cCaret--;
-            }
-            break;
+        case sf::Keyboard::Key::Left: {
+          if (cCaret > 0) {
+            cCaret--;
           }
+          break;
+        }
 
-          case sf::Keyboard::Home: {
-            cCaret = 0;
-            break;
+        case sf::Keyboard::Key::Home: {
+          cCaret = 0;
+          break;
+        }
+
+        case sf::Keyboard::Key::End: {
+          cCaret = cParent.cValue.length();
+          break;
+        }
+
+        case sf::Keyboard::Key::Backspace: {
+          if (cCaret > 0) {
+            cParent.cValue = cParent.cValue.substr(0, cCaret - 1) + cParent.cValue.substr(cCaret);
+            cCaret--;
           }
+          break;
+        }
 
-          case sf::Keyboard::End: {
-            cCaret = cParent.cValue.length();
-            break;
+        case sf::Keyboard::Key::Delete: {
+          if (cCaret < cParent.cValue.length()) {
+            cParent.cValue = cParent.cValue.substr(0, cCaret) + cParent.cValue.substr(cCaret + 1);
           }
+          break;
+        }
 
-          case sf::Keyboard::BackSpace: {
-            if (cCaret > 0) {
-              cParent.cValue = cParent.cValue.substr(0, cCaret - 1) + cParent.cValue.substr(cCaret);
-              cCaret--;
-            }
-            break;
-          }
-
-          case sf::Keyboard::Delete: {
-            if (cCaret < cParent.cValue.length()) {
-              cParent.cValue = cParent.cValue.substr(0, cCaret) + cParent.cValue.substr(cCaret + 1);
-            }
-            break;
-          }
-
-          case sf::Keyboard::Return: {
-            if (!cParent.confirmValue()) {
-              cErrorAnimation = 0.0f;
-            } else {
-              return true;
-            }
-            break;
-          }
-
-          case sf::Keyboard::Escape: {
-            cParent.cValue = cParent.cOldValue;
+        case sf::Keyboard::Key::Enter: {
+          if (!cParent.confirmValue()) {
+            cErrorAnimation = 0.0f;
+          } else {
             return true;
           }
-
-          default: {
-            break;
-          }
+          break;
         }
-        break;
+
+        case sf::Keyboard::Key::Escape: {
+          cParent.cValue = cParent.cOldValue;
+          return true;
+        }
+
+        default: {
+          break;
+        }
       }
-      default: break;
     }
     return false;
   }

@@ -45,33 +45,22 @@ namespace IsoRealms::UI {
   }
 
   bool MenuItemLauncherList::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::Up:     return up();
-          case sf::Keyboard::Down:   return down();
-          case sf::Keyboard::Return: {
-            cLauncherBinding.setValue(cRuntimeLaunchers[cRuntimeSelectedLauncher]->getLaunchConfiguration());
-            cDefAction.execute();
-            return true;
-          }
-          default:                   break;
+    if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Up:     return up();
+        case sf::Keyboard::Key::Down:   return down();
+        case sf::Keyboard::Key::Enter: {
+          cLauncherBinding.setValue(cRuntimeLaunchers[cRuntimeSelectedLauncher]->getLaunchConfiguration());
+          cDefAction.execute();
+          return true;
         }
-        break;
+        default:                        break;
       }
-
-      case sf::Event::JoystickMoved: {
-        if (cHatHandler.upPressed())   {return up();}
-        if (cHatHandler.downPressed()) {return down();}
-        break;
-      }
-
-      case sf::Event::JoystickButtonPressed: {
-        if (event.joystickButton.button == GameControllerButton::CROSS) {cDefAction.execute(); return true;}
-        break;
-      }
-
-      default: break;
+    } else if (event.is<sf::Event::JoystickMoved>()) {
+      if (cHatHandler.upPressed())   {return up();}
+      if (cHatHandler.downPressed()) {return down();}
+    } else if (const auto* button = event.getIf<sf::Event::JoystickButtonPressed>()) {
+      if (button->button == GameControllerButton::CROSS) {cDefAction.execute(); return true;}
     }
     return false;
   }

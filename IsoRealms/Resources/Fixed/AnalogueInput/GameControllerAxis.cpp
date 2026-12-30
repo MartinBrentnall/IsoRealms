@@ -35,11 +35,13 @@ namespace IsoRealms {
   }
 
   bool GameControllerAxis::matches(const sf::Event& event) const {
-    return event.type == sf::Event::JoystickMoved && event.joystickMove.axis == cDefAxis;
+    const auto* move = event.getIf<sf::Event::JoystickMoved>();
+    return move != nullptr && move->axis == static_cast<sf::Joystick::Axis>(cDefAxis);
   }
 
   float GameControllerAxis::getState(const sf::Event& event) const {
-    float mValue = event.joystickMove.position / 100.0f;
+    const auto* move = event.getIf<sf::Event::JoystickMoved>();
+    float mValue = move->position / 100.0f;
     return std::abs(mValue) < cDefDeadZone ? 0 : (mValue - (mValue < 0 ? -cDefDeadZone : cDefDeadZone)) * (1.0f / (1.0f - cDefDeadZone));
   }
 

@@ -43,22 +43,14 @@ namespace IsoRealms::UI {
   }
   
   bool MenuItemBoolean::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::Left:
-          case sf::Keyboard::Right: cRuntimeValue = !cRuntimeValue; return true;
-          default:                                                  break;
-        }
-        break;
+    if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Left:
+        case sf::Keyboard::Key::Right: cRuntimeValue = !cRuntimeValue; return true;
+        default:                                                       break;
       }
-
-      case sf::Event::JoystickMoved: {
-        if (cHatHandler.leftPressed() || cHatHandler.rightPressed()) {cRuntimeValue = !cRuntimeValue;}
-        break;
-      }
-
-      default: break;
+    } else if (event.is<sf::Event::JoystickMoved>()) {
+      if (cHatHandler.leftPressed() || cHatHandler.rightPressed()) {cRuntimeValue = !cRuntimeValue;}
     }
     return false;
   }

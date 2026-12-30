@@ -67,8 +67,8 @@ namespace IsoRealms {
       {"Left",         sf::Mouse::Button::Left},
       {"Right",        sf::Mouse::Button::Right},
       {"Middle",       sf::Mouse::Button::Middle},
-      {"ExtraButton1", sf::Mouse::Button::XButton1},
-      {"ExtraButton2", sf::Mouse::Button::XButton2}
+      {"ExtraButton1", sf::Mouse::Button::Extra1},
+      {"ExtraButton2", sf::Mouse::Button::Extra2}
     };
 
     // External interfaces.

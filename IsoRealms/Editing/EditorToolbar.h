@@ -83,10 +83,10 @@ namespace IsoRealms {
     }
 
     bool input(sf::Event& event) {
-      switch (event.type) {
+//      switch (event.type) {
         // case sf::Event::MouseWheelScrolled: {
         //   switch (event.mouseWheelScroll.wheel) {
-        //     case sf::Mouse::VerticalWheel: {
+        //     case sf::Mouse::Wheel::Vertical: {
         //       if (event.mouseWheelScroll.delta > 0) {
         //         selectToolRelative(-1);
         //       } else {
@@ -120,13 +120,9 @@ namespace IsoRealms {
 //           }
 //         }
         
-        default: {
-          break;
-        }
-
 //       case sf::Event::MouseButtonPressed: {
 //         switch (event.mouseButton.button) {
-//           case sf::Mouse::Left: {
+//           case sf::Mouse::Button::Left: {
 //             Application& mApplication = cWorld.getSpindizzy()->getProject()->getApplication();
 //             Point2D mLocation = mApplication.normalise(event.mouseButton.x, event.mouseButton.y);
 //             float mPaletteWidth = cTools.size() * (ICON_WIDTH + ICON_SPACING) - ICON_SPACING;
@@ -159,7 +155,6 @@ namespace IsoRealms {
 //         }
 //         break;
 //       }
-      }
       return false;
     }
 

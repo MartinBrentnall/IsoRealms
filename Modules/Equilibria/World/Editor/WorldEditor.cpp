@@ -244,21 +244,15 @@ namespace IsoRealms::Equilibria {
       } else if (cToolbar.input(event)) {
         cSignalConsumed = true;
         return true;
-      } else switch (event.type) {
-        case sf::Event::MouseMoved: {
-          if (cRotatingView.get()) {
-            rotate(event.mouseMove.x - cPreviousX, event.mouseMove.y - cPreviousY);
-          } else if (cZoomingView.get()) {
-            move(cPreviousY - event.mouseMove.y);
-          }
-          cPreviousX = event.mouseMove.x;
-          cPreviousY = event.mouseMove.y;
-          return true;
+      } else if (const auto* mouseMove = event.getIf<sf::Event::MouseMoved>()) {
+        if (cRotatingView.get()) {
+          rotate(mouseMove->position.x - cPreviousX, mouseMove->position.y - cPreviousY);
+        } else if (cZoomingView.get()) {
+          move(cPreviousY - mouseMove->position.y);
         }
-
-        default: {
-          break;
-        }
+        cPreviousX = mouseMove->position.x;
+        cPreviousY = mouseMove->position.y;
+        return true;
       }
     }
     return false;

@@ -73,19 +73,14 @@ namespace IsoRealms {
   }
 
   bool PropertyKey::Editor::input(sf::Event& event, IUIStyle& style) {
-    switch (event.type) {
-      case sf::Event::KeyPressed: {
-        cParent.confirmAccess([this, event]() {
-          cParent.cSetter(event.key.code);
-        }, []() {
-          // Nothing to do.
-        });
-        return true;
-      }
-      
-      default: {
-        break;
-      }
+    if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      const sf::Keyboard::Key mCode = key->code;
+      cParent.confirmAccess([this, mCode]() {
+        cParent.cSetter(mCode);
+      }, []() {
+        // Nothing to do.
+      });
+      return true;
     }
     return false;
   }

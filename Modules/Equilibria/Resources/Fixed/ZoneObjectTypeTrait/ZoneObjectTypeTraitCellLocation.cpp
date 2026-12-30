@@ -40,45 +40,42 @@ namespace IsoRealms::Equilibria {
   }  
 
   IZoneObjectTraitEditor::InputEditResult ZoneObjectTypeTraitCellLocation::inputEdit(sf::Event& event, WorldEditor& editor) {
-    switch (event.type) {
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::Space: {
-            cEditingPinnedX = editor.getCursorCell().cDefX;
-            cEditingPinnedY = editor.getCursorCell().cDefY;
-            cEditingPinnedZ = editor.getCursorCell().cDefZ;
-            return InputEditResult::COMPLETED;
-          }
-          
-          case sf::Keyboard::Escape: {
-            return InputEditResult::CANCELLED;
-          }
-
-          default: {
-            // Nothing to do.
-            break;
-          }
+    if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Space: {
+          cEditingPinnedX = editor.getCursorCell().cDefX;
+          cEditingPinnedY = editor.getCursorCell().cDefY;
+          cEditingPinnedZ = editor.getCursorCell().cDefZ;
+          return InputEditResult::COMPLETED;
         }
-        break;
-      }
-      
-      case sf::Event::JoystickButtonPressed: {
-        switch (event.joystickButton.button) {
-          case 0: {
-            cEditingPinnedX = editor.getCursorCell().cDefX;
-            cEditingPinnedY = editor.getCursorCell().cDefY;
-            cEditingPinnedZ = editor.getCursorCell().cDefZ;
-            return InputEditResult::COMPLETED;
-          }
 
-          case 1: {
-            return InputEditResult::CANCELLED;
-          }
+        case sf::Keyboard::Key::Escape: {
+          return InputEditResult::CANCELLED;
         }
-        break;
-      }
 
-      default: break;
+        default: {
+          // Nothing to do.
+          break;
+        }
+      }
+    } else if (const auto* button = event.getIf<sf::Event::JoystickButtonPressed>()) {
+      switch (button->button) {
+        case 0: {
+          cEditingPinnedX = editor.getCursorCell().cDefX;
+          cEditingPinnedY = editor.getCursorCell().cDefY;
+          cEditingPinnedZ = editor.getCursorCell().cDefZ;
+          return InputEditResult::COMPLETED;
+        }
+
+        case 1: {
+          return InputEditResult::CANCELLED;
+        }
+
+        default: {
+          // Nothing to do.
+          break;
+        }
+      }
     }
     return InputEditResult::NONE;
   }

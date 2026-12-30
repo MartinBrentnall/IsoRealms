@@ -54,56 +54,53 @@ namespace IsoRealms::UI {
   }
   
   bool VirtualKeyboard::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::JoystickMoved: {
-        if (cHatHandler.leftPressed())  {left();}
-        if (cHatHandler.rightPressed()) {right();}
-        if (cHatHandler.upPressed())    {up();}
-        if (cHatHandler.downPressed())  {down();}
-        return true;
-      }
+    if (event.is<sf::Event::JoystickMoved>()) {
+      if (cHatHandler.leftPressed())  {left();}
+      if (cHatHandler.rightPressed()) {right();}
+      if (cHatHandler.upPressed())    {up();}
+      if (cHatHandler.downPressed())  {down();}
+      return true;
+    }
 
-      case sf::Event::JoystickButtonPressed: {
-        if      (event.joystickButton.button == GameControllerButton::CROSS) {confirm();                                        return true;}
-        else if (event.joystickButton.button == GameControllerButton::L2)    {cRuntimeControllerCaps = !cRuntimeControllerCaps; return true;}
-        break;
-      }
+    if (const auto* button = event.getIf<sf::Event::JoystickButtonPressed>()) {
+      if      (button->button == GameControllerButton::CROSS) {confirm();                                        return true;}
+      else if (button->button == GameControllerButton::L2)    {cRuntimeControllerCaps = !cRuntimeControllerCaps; return true;}
+    }
 
-      case sf::Event::TextEntered: {
-        if ((event.text.unicode >= 'a' && event.text.unicode <= 'z') ||
-            (event.text.unicode >= 'A' && event.text.unicode <= 'Z') ||
-            (event.text.unicode == ' ')                              ||
-            (event.text.unicode == '!')) {
-          append(event.text.unicode);
+    if (const auto* text = event.getIf<sf::Event::TextEntered>()) {
+      if ((text->unicode >= 'a' && text->unicode <= 'z') ||
+          (text->unicode >= 'A' && text->unicode <= 'Z') ||
+          (text->unicode == ' ')                         ||
+          (text->unicode == '!')) {
+        append(text->unicode);
+      }
+      return true;
+    }
+
+    if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Left:     left();       return true;
+        case sf::Keyboard::Key::Right:    right();      return true;
+        case sf::Keyboard::Key::Up:       up();         return true;
+        case sf::Keyboard::Key::Down:     down();       return true;
+        case sf::Keyboard::Key::LControl: // Fall through.
+        case sf::Keyboard::Key::RControl: confirm();    return true;
+
+        // Keyboard only functions
+        case sf::Keyboard::Key::Enter: {
+          cDefConfirmAction.execute();
+          return true;
+        }
+
+        case sf::Keyboard::Key::Backspace: {
+          if (!cRuntimeValue.empty()) {cRuntimeValue = cRuntimeValue.substr(0, cRuntimeValue.length() - 1);}
+          return true;
+        }
+
+        default: {
+          return true;
         }
       }
-
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::Left:     left();       return true;
-          case sf::Keyboard::Right:    right();      return true;
-          case sf::Keyboard::Up:       up();         return true;
-          case sf::Keyboard::Down:     down();       return true;
-          case sf::Keyboard::LControl: // Fall through.
-          case sf::Keyboard::RControl: confirm();    return true;
-
-          // Keyboard only functions
-          case sf::Keyboard::Return: {
-            cDefConfirmAction.execute();
-            return true;
-          }
-          
-          case sf::Keyboard::BackSpace: {
-            if (!cRuntimeValue.empty()) {cRuntimeValue = cRuntimeValue.substr(0, cRuntimeValue.length() - 1);}
-            return true;
-          }
-          
-          default: {
-            return true;
-          }
-        }
-      }
-      default: break;
     }
     return false;
   }

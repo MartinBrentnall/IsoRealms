@@ -29,7 +29,7 @@
 
 namespace IsoRealms {
   MouseButton::MouseButton(IComponentData& owner) :
-          cButton(sf::Mouse::Left) {
+          cButton(sf::Mouse::Button::Left) {
   }
 
   std::unique_ptr<DigitalInput> MouseButton::createDigitalInput(DigitalControl& control, const std::string& button) {
@@ -45,11 +45,17 @@ namespace IsoRealms {
   }
 
   bool MouseButton::matches(const sf::Event& event) const {
-    return (event.type == sf::Event::MouseButtonPressed || event.type == sf::Event::MouseButtonReleased) && event.mouseButton.button == cButton;
+    if (const auto* pressed = event.getIf<sf::Event::MouseButtonPressed>(); pressed && pressed->button == cButton) {
+      return true;
+    }
+    if (const auto* released = event.getIf<sf::Event::MouseButtonReleased>(); released && released->button == cButton) {
+      return true;
+    }
+    return false;
   }
 
   bool MouseButton::getState(const sf::Event& event) const {
-    return event.type == sf::Event::MouseButtonPressed;
+    return event.is<sf::Event::MouseButtonPressed>();
   }
 
   std::string MouseButton::getShortName() const {
@@ -109,7 +115,7 @@ namespace IsoRealms {
     }
 
     // Handle buttons that aren't in the name map.
-    return UNMAPPED_BUTTON_PREFIX + Utils::toString(button);
+    return UNMAPPED_BUTTON_PREFIX + Utils::toString(static_cast<unsigned int>(button));
   }
 
   std::string MouseButton::getResourceModuleName() const {

@@ -33,18 +33,16 @@ namespace IsoRealms::Basics {
   }
 
   bool InterruptHandler::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::KeyPressed:            // Fallthrough
-      case sf::Event::JoystickButtonPressed: // Fallthrough
-      case sf::Event::MouseButtonPressed:    cDefAction.execute(); return cDefConsume;
-      case sf::Event::JoystickMoved: {
-        switch (event.joystickMove.axis) {
-          case sf::Joystick::Axis::PovX: // Fallthrough
-          case sf::Joystick::Axis::PovY: cDefAction.execute(); return cDefConsume;
-          default: break;
-        }
+    if (event.is<sf::Event::KeyPressed>() || event.is<sf::Event::JoystickButtonPressed>() || event.is<sf::Event::MouseButtonPressed>()) {
+      cDefAction.execute();
+      return cDefConsume;
+    }
+    if (const auto* move = event.getIf<sf::Event::JoystickMoved>()) {
+      switch (move->axis) {
+        case sf::Joystick::Axis::PovX: // Fallthrough
+        case sf::Joystick::Axis::PovY: cDefAction.execute(); return cDefConsume;
+        default: break;
       }
-      default: break;
     }
     return false;
   }

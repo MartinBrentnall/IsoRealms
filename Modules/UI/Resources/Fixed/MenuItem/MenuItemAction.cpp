@@ -41,21 +41,13 @@ namespace IsoRealms::UI {
   }
   
   bool MenuItemAction::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::Return: cDefAction.execute(); return true;
-          default:                                         break;
-        }
-        break;
+    if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Enter: cDefAction.execute(); return true;
+        default:                                             break;
       }
-
-      case sf::Event::JoystickButtonPressed: {
-        if (event.joystickButton.button == GameControllerButton::CROSS) {cDefAction.execute(); return true;}
-        break;
-      }
-
-      default: break;
+    } else if (const auto* button = event.getIf<sf::Event::JoystickButtonPressed>()) {
+      if (button->button == GameControllerButton::CROSS) {cDefAction.execute(); return true;}
     }
     return false;
   }

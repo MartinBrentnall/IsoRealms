@@ -32,4 +32,4 @@ set_target_properties(Tables PROPERTIES OUTPUT_NAME "IsoRealms-Tables")
 set_target_properties(Tables PROPERTIES LIBRARY_OUTPUT_DIRECTORY "../../Out")
 set_target_properties(Tables PROPERTIES PREFIX "")
 
-target_link_libraries(Tables IsoRealms ${LUA_LIBRARIES} sfml-window sfml-system sfml-audio sfml-graphics OpenGL::GL ${OPENGL_glu_LIBRARY} ${GLEW_LIBRARIES})
+target_link_libraries(Tables IsoRealms ${LUA_LIBRARIES} SFML::Graphics OpenGL::GL ${OPENGL_glu_LIBRARY} ${GLEW_LIBRARIES})

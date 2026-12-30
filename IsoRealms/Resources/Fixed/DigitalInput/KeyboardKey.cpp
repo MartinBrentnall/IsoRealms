@@ -31,7 +31,7 @@
 
 namespace IsoRealms {
   KeyboardKey::KeyboardKey(IComponentData& owner) :
-          cKey(sf::Keyboard::Enter) {
+          cKey(sf::Keyboard::Key::Enter) {
   }
 
   std::unique_ptr<DigitalInput> KeyboardKey::createDigitalInput(DigitalControl& control, const std::string& which) {
@@ -45,11 +45,17 @@ namespace IsoRealms {
   }
 
   bool KeyboardKey::matches(const sf::Event& event) const {
-    return (event.type == sf::Event::KeyPressed || event.type == sf::Event::KeyReleased) && event.key.code == cKey;
+    if (const auto* pressed = event.getIf<sf::Event::KeyPressed>(); pressed && pressed->code == cKey) {
+      return true;
+    }
+    if (const auto* released = event.getIf<sf::Event::KeyReleased>(); released && released->code == cKey) {
+      return true;
+    }
+    return false;
   }
 
   bool KeyboardKey::getState(const sf::Event& event) const {
-    return event.type == sf::Event::KeyPressed;
+    return event.is<sf::Event::KeyPressed>();
   }
 
   std::string KeyboardKey::getShortName() const {
@@ -91,7 +97,7 @@ namespace IsoRealms {
     }
 
     // Handle keys that aren't in the name map.
-    return UNMAPPED_KEY_PREFIX + Utils::toString(key);
+    return UNMAPPED_KEY_PREFIX + Utils::toString(static_cast<int>(key));
   }
 
   sf::Keyboard::Key KeyboardKey::getKey(const std::string& name) {

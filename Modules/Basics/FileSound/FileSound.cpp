@@ -64,7 +64,7 @@ namespace IsoRealms::Basics {
     mNewSound.play();
 
     // Clean up any finished instances of this sound.
-    while (cRuntimeSounds.front().getStatus() == sf::Sound::Stopped) {
+    while (cRuntimeSounds.front().getStatus() == sf::SoundSource::Status::Stopped) {
       cRuntimeSounds.pop_front();
     }
   }

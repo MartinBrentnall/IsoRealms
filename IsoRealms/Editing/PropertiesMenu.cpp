@@ -280,9 +280,9 @@ namespace IsoRealms {
       return input(mSelectedItem, event);
     }
 
-    if (event.type == sf::Event::MouseMoved) {
+    if (const auto* mouseMove = event.getIf<sf::Event::MouseMoved>()) {
       Application& mApplication = getUIManager().getProject().getApplication();
-      Point2D mLocation = mApplication.normalise(event.mouseMove.x, event.mouseMove.y);
+      Point2D mLocation = mApplication.normalise(mouseMove->position.x, mouseMove->position.y);
       float mAspectRatio = 1.0f / mApplication.getScreenAspectRatio();
       float mFontSize = getStyle().getFontSize();
       if (mLocation.getX() >= -mAspectRatio && mLocation.getX() <= getContentRight()
@@ -296,9 +296,9 @@ namespace IsoRealms {
       return false;
     }
 
-    if (event.type == sf::Event::MouseButtonPressed && event.mouseButton.button == sf::Mouse::Left) {
+    if (const auto* mousePress = event.getIf<sf::Event::MouseButtonPressed>(); mousePress && mousePress->button == sf::Mouse::Button::Left) {
       Application& mApplication = getUIManager().getProject().getApplication();
-      Point2D mLocation = mApplication.normalise(event.mouseButton.x, event.mouseButton.y);
+      Point2D mLocation = mApplication.normalise(mousePress->position.x, mousePress->position.y);
       float mAspectRatio = 1.0f / mApplication.getScreenAspectRatio();
       if (mLocation.getX() >= -mAspectRatio && mLocation.getX() <= getContentRight()) {
         int mItemIndex = findItemIndexAtValueColumn(mLocation.getX(), mLocation.getY(), mAspectRatio);
@@ -310,14 +310,14 @@ namespace IsoRealms {
       }
     }
 
-    if (event.type == sf::Event::MouseWheelScrolled && event.mouseWheelScroll.wheel == sf::Mouse::VerticalWheel) {
+    if (const auto* wheel = event.getIf<sf::Event::MouseWheelScrolled>(); wheel && wheel->wheel == sf::Mouse::Wheel::Vertical) {
       Application& mApplication = getUIManager().getProject().getApplication();
-      Point2D mLocation = mApplication.normalise(event.mouseWheelScroll.x, event.mouseWheelScroll.y);
+      Point2D mLocation = mApplication.normalise(wheel->position.x, wheel->position.y);
       float mAspectRatio = 1.0f / mApplication.getScreenAspectRatio();
       float mFontSize = getStyle().getFontSize();
       if (mLocation.getX() >= -mAspectRatio && mLocation.getX() <= getContentRight()
           && mLocation.getY() >= -1.0f + mFontSize && mLocation.getY() <= 1.0f - mFontSize * 4.0f) {
-        scrollBy(-event.mouseWheelScroll.delta * mFontSize * 2.0f);
+        scrollBy(-wheel->delta * mFontSize * 2.0f);
         return true;
       }
     }

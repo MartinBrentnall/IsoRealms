@@ -18,6 +18,8 @@
  */
 #include "Application.h"
 
+#include <optional>
+
 #include "rapidjson/stringbuffer.h"
 #include "rapidjson/writer.h"
 
@@ -52,7 +54,7 @@ namespace IsoRealms {
     sf::VideoMode mDesktopMode = sf::VideoMode::getDesktopMode();
     for (sf::VideoMode& mVideoMode : mVideoModes) {
       if (mVideoMode.bitsPerPixel == mDesktopMode.bitsPerPixel) {
-        cAvailableResolutions.push_back(DisplayResolution(mVideoMode.width, mVideoMode.height));
+        cAvailableResolutions.push_back(DisplayResolution(mVideoMode.size.x, mVideoMode.size.y));
       }
     }
 
@@ -163,8 +165,7 @@ namespace IsoRealms {
       initMainThread();
 
       // Events might have accumulated during project construction, so lets flush it before starting.
-      sf::Event mEvent;
-      while (cWindow.pollEvent(mEvent));
+      while (cWindow.pollEvent());
 
       // Project execution main loop.  Continues until project finish callback.
       unsigned int mLeftoverMilliseconds = 0;
@@ -189,12 +190,12 @@ namespace IsoRealms {
         if (mMillisecondsPassed > 0) {
 
           // Process all pending input events.
-          while (cWindow.pollEvent(mEvent)) {
-            getHatHandler().input(mEvent);
-            if (mEvent.type == sf::Event::Closed) {
+          while (std::optional mEvent = cWindow.pollEvent()) {
+            getHatHandler().input(*mEvent);
+            if (mEvent->is<sf::Event::Closed>()) {
               mProject.requestQuit();
             }
-            mProject.input(mEvent);
+            mProject.input(*mEvent);
           }
 
           // Update in fixed increments to ensure consistent behaviour.
@@ -460,10 +461,16 @@ namespace IsoRealms {
   }
   
   void Application::resizeScreen() {
-    cWindow.create(sf::VideoMode(cAvailableResolutions[cSelectedResolution].getWidth(), cAvailableResolutions[cSelectedResolution].getHeight()),
+    sf::ContextSettings mContextSettings;
+    mContextSettings.depthBits = 24;
+    mContextSettings.antiAliasingLevel = 4;
+    mContextSettings.majorVersion = 4;
+    mContextSettings.minorVersion = 6;
+    cWindow.create(sf::VideoMode({cAvailableResolutions[cSelectedResolution].getWidth(), cAvailableResolutions[cSelectedResolution].getHeight()}),
                    "IsoRealms",
-                   sf::Style::Titlebar | sf::Style::Close | (cFullScreen ? sf::Style::Fullscreen : 0),
-                   sf::ContextSettings(24, 0, 4, 4, 6));
+                   sf::Style::Titlebar | sf::Style::Close,
+                   cFullScreen ? sf::State::Fullscreen : sf::State::Windowed,
+                   mContextSettings);
 
     // OpenGL extensions
     GLenum err = glewInit();

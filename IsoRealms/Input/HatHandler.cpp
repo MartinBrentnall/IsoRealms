@@ -67,52 +67,47 @@ namespace IsoRealms {
   }
 
   void HatHandler::input(const sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::JoystickMoved: {
-        switch (event.joystickMove.axis) {
-          case sf::Joystick::Axis::PovX: {
-            cLeftPressed   = false;
-            cLeftReleased  = false;
-            cRightPressed  = false;
-            cRightReleased = false;
-            if      (event.joystickMove.position < 0) {pressLeft(true);  pressRight(false);}
-            else if (event.joystickMove.position > 0) {pressLeft(false); pressRight(true);}
-            else                                      {pressLeft(false); pressRight(false);}
-            break;
-          }
-
-          case sf::Joystick::Axis::PovY: {
-            cUpReleased    = false;
-            cUpPressed     = false;
-            cDownPressed   = false;
-            cDownReleased  = false;
-#if _WIN32
-            if      (event.joystickMove.position > 0) {pressUp(true);  pressDown(false);}
-            else if (event.joystickMove.position < 0) {pressUp(false); pressDown(true);}
-#elif __linux__
-            if      (event.joystickMove.position < 0) {pressUp(true);  pressDown(false);}
-            else if (event.joystickMove.position > 0) {pressUp(false); pressDown(true);}
-#endif
-            else                                      {pressUp(false); pressDown(false);}
-            break;
-          }
-
-          default: {
-            cUpReleased    = false;
-            cUpPressed     = false;
-            cDownPressed   = false;
-            cDownReleased  = false;
-            cLeftPressed   = false;
-            cLeftReleased  = false;
-            cRightPressed  = false;
-            cRightReleased = false;
-            break;
-          }
+    if (const auto* move = event.getIf<sf::Event::JoystickMoved>()) {
+      switch (move->axis) {
+        case sf::Joystick::Axis::PovX: {
+          cLeftPressed   = false;
+          cLeftReleased  = false;
+          cRightPressed  = false;
+          cRightReleased = false;
+          if      (move->position < 0) {pressLeft(true);  pressRight(false);}
+          else if (move->position > 0) {pressLeft(false); pressRight(true);}
+          else                         {pressLeft(false); pressRight(false);}
+          break;
         }
-        break;
-      }
 
-      default: break;
+        case sf::Joystick::Axis::PovY: {
+          cUpReleased    = false;
+          cUpPressed     = false;
+          cDownPressed   = false;
+          cDownReleased  = false;
+#if _WIN32
+          if      (move->position > 0) {pressUp(true);  pressDown(false);}
+          else if (move->position < 0) {pressUp(false); pressDown(true);}
+#elif __linux__
+          if      (move->position < 0) {pressUp(true);  pressDown(false);}
+          else if (move->position > 0) {pressUp(false); pressDown(true);}
+#endif
+          else                         {pressUp(false); pressDown(false);}
+          break;
+        }
+
+        default: {
+          cUpReleased    = false;
+          cUpPressed     = false;
+          cDownPressed   = false;
+          cDownReleased  = false;
+          cLeftPressed   = false;
+          cLeftReleased  = false;
+          cRightPressed  = false;
+          cRightReleased = false;
+          break;
+        }
+      }
     }
   }
 

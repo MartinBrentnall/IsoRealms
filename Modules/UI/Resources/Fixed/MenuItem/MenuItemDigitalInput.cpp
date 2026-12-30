@@ -77,31 +77,20 @@ namespace IsoRealms::UI {
         cRuntimeAddingMapping = false;
         return true;
       }
-    } else switch (event.type) {
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::Up:     return up();
-          case sf::Keyboard::Down:   return down();
-          case sf::Keyboard::Delete: return remove();
-          case sf::Keyboard::Return: return confirm();
-          default:                   break;
-        }
-        break;
+    } else if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Up:     return up();
+        case sf::Keyboard::Key::Down:   return down();
+        case sf::Keyboard::Key::Delete: return remove();
+        case sf::Keyboard::Key::Enter:  return confirm();
+        default:                        break;
       }
-
-      case sf::Event::JoystickMoved: {
-        if (cHatHandler.upPressed())   {return up();}
-        if (cHatHandler.downPressed()) {return down();}
-        break;
-      }
-
-      case sf::Event::JoystickButtonPressed: {
-        if      (event.joystickButton.button == GameControllerButton::CROSS)  {return confirm();}
-        else if (event.joystickButton.button == GameControllerButton::SQUARE) {return remove();}
-        break;
-      }
-
-      default: break;
+    } else if (event.is<sf::Event::JoystickMoved>()) {
+      if (cHatHandler.upPressed())   {return up();}
+      if (cHatHandler.downPressed()) {return down();}
+    } else if (const auto* button = event.getIf<sf::Event::JoystickButtonPressed>()) {
+      if      (button->button == GameControllerButton::CROSS)  {return confirm();}
+      else if (button->button == GameControllerButton::SQUARE) {return remove();}
     }
     return false;
   }

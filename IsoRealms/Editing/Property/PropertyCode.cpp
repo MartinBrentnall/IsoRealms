@@ -216,320 +216,294 @@ namespace IsoRealms {
   bool PropertyCode::Editor::input(sf::Event& event, IUIStyle& style) {
     if (cConfirmationSelection != nullptr) {
       // Nothing to do.
-    } else switch (event.type) {
-      case sf::Event::TextEntered: {
-        if (static_cast<int>(event.text.unicode) >= 32 && static_cast<int>(event.text.unicode) <= 126) {
-          clearSelection(style);
+    } else if (const auto* text = event.getIf<sf::Event::TextEntered>()) {
+      if (static_cast<int>(text->unicode) >= 32 && static_cast<int>(text->unicode) <= 126) {
+        clearSelection(style);
 
-          cUndoStack.emplace(Edit(*this, true, std::string{static_cast<char>(event.text.unicode)}, cCaret));
-          while (!cRedoStack.empty()) {cRedoStack.pop();}
+        cUndoStack.emplace(Edit(*this, true, std::string{static_cast<char>(text->unicode)}, cCaret));
+        while (!cRedoStack.empty()) {cRedoStack.pop();}
 
-          cEditingCode = cEditingCode.substr(0, cCaret) + static_cast<char>(event.text.unicode) + cEditingCode.substr(cCaret);
-          cCaret++;
+        cEditingCode = cEditingCode.substr(0, cCaret) + static_cast<char>(text->unicode) + cEditingCode.substr(cCaret);
+        cCaret++;
+        updateValues(style);
+        updateCaretColumnPosition(style);
+        cSelection = cCaret;
+      }
+    } else if (const auto* mousePress = event.getIf<sf::Event::MouseButtonPressed>()) {
+      switch (mousePress->button) {
+        case sf::Mouse::Button::Left: {
+          cMouseSelecting = true;
+          cCaret = getCaretPosition(style, mousePress->position.x, mousePress->position.y);
+          cSelection = cCaret;
+          updateValues(style);
+          break;
+        }
+
+        default: {
+          break;
+        }
+      }
+    } else if (const auto* mouseRelease = event.getIf<sf::Event::MouseButtonReleased>()) {
+      if (mouseRelease->button == sf::Mouse::Button::Left) {
+        cMouseSelecting = false;
+      }
+    } else if (const auto* mouseMove = event.getIf<sf::Event::MouseMoved>()) {
+      if (cMouseSelecting) {
+        cCaret = getCaretPosition(style, mouseMove->position.x, mouseMove->position.y);
+        updateValues(style);
+      }
+    } else if (const auto* wheel = event.getIf<sf::Event::MouseWheelScrolled>()) {
+      switch (wheel->wheel) {
+        case sf::Mouse::Wheel::Vertical: {
+          IFont* mFont = style.getCodeFont();
+          float mFontSize = style.getCodeFontSize();
+          float mLineHeight = mFont->getHeight(mFontSize, "A");
+          float mContentHeight = mFont->getHeight(mFontSize, cEditingCode);
+          float mAvailableHeight = (2.0f - mFontSize * 4.0f) - mLineHeight;
+          float mMaxScroll = std::max(0.0f, mContentHeight - mAvailableHeight);
+          cScrollY = std::min(mMaxScroll, std::max(0.0f, cScrollY.value() - wheel->delta * mLineHeight * 3.0f));
+          break;
+        }
+
+        default: {
+          break;
+        }
+      }
+    } else if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Right: {
+          if (cCaret < cEditingCode.length()) {
+            cCaret++;
+            updateValues(style);
+            updateCaretColumnPosition(style);
+          }
+
+          if (!key->shift) {
+            cSelection = cCaret;
+          }
+          break;
+        }
+
+        case sf::Keyboard::Key::Left: {
+          if (cCaret > 0) {
+            cCaret--;
+            updateValues(style);
+            updateCaretColumnPosition(style);
+          }
+
+          if (!key->shift) {
+            cSelection = cCaret;
+          }
+          break;
+        }
+
+        case sf::Keyboard::Key::Up: {
+          if (cLine == 0) {
+            cCaret = 0;
+          } else {
+            IFont* mFont = style.getCodeFont();
+            float mFontSize = style.getCodeFontSize();
+            std::string::size_type mPreviousLineStartIndex = cEditingCode.substr(0, cLineStartIndex - 1).find_last_of('\n');
+            if (mPreviousLineStartIndex == std::string::npos) {
+              mPreviousLineStartIndex = 0;
+            }
+            std::string mPreviousLine = cEditingCode.substr(mPreviousLineStartIndex, (cLineStartIndex - 1) - mPreviousLineStartIndex);
+            unsigned int mCharPosition = mFont->getChar(cCaretXPosition, mFontSize, mPreviousLine);
+            cCaret = mPreviousLineStartIndex + mCharPosition;
+          }
+
+          if (!key->shift) {
+            cSelection = cCaret;
+          }
+          updateValues(style);
+          break;
+        }
+
+        case sf::Keyboard::Key::Down: {
+          IFont* mFont = style.getCodeFont();
+          float mFontSize = style.getCodeFontSize();
+
+          std::string::size_type mLineEndIndex = cEditingCode.substr(cLineStartIndex).find_first_of('\n');
+          if (mLineEndIndex == std::string::npos) {
+            cCaret = cEditingCode.size();
+          } else {
+            mLineEndIndex += cLineStartIndex + 1;
+            std::string::size_type mNextLineLength = cEditingCode.substr(mLineEndIndex).find_first_of('\n');
+            std::string mNextLine = mNextLineLength == std::string::npos ? cEditingCode.substr(mLineEndIndex)
+                                                                          : cEditingCode.substr(mLineEndIndex, mNextLineLength);
+            unsigned int mCharPosition = mFont->getChar(cCaretXPosition, mFontSize, mNextLine);
+            cCaret = mLineEndIndex + mCharPosition;
+          }
+
+          if (!key->shift) {
+            cSelection = cCaret;
+          }
+          updateValues(style);
+          break;
+        }
+
+        case sf::Keyboard::Key::Home: {
+          cCaret = cLineStartIndex;
+          if (!key->shift) {
+            cSelection = cCaret;
+          }
           updateValues(style);
           updateCaretColumnPosition(style);
-          cSelection = cCaret;
-        }
-        break;
-      }
 
-      case sf::Event::MouseButtonPressed: {
-        switch (event.mouseButton.button) {
-          case sf::Mouse::Left: {
-            cMouseSelecting = true;
-            cCaret = getCaretPosition(style, event.mouseButton.x, event.mouseButton.y);
+          if (!key->shift) {
             cSelection = cCaret;
-            updateValues(style);
-            break;
           }
-
-          default: {
-            break;
-          }
+          break;
         }
-        break;
-      }
 
-      case sf::Event::MouseButtonReleased: {
-        switch (event.mouseButton.button) {
-          case sf::Mouse::Left: {
-            cMouseSelecting = false;
-            break;
+        case sf::Keyboard::Key::End: {
+          unsigned int mLineEndIndex = cLineStartIndex;
+          while (mLineEndIndex != cEditingCode.length() && cEditingCode[mLineEndIndex] != '\n') {
+            mLineEndIndex++;
           }
-
-          default: {
-            break;
-          }
-        }
-        break;
-      }
-
-      case sf::Event::MouseMoved: {
-        if (cMouseSelecting) {
-          cCaret = getCaretPosition(style, event.mouseMove.x, event.mouseMove.y);
+          cCaret = mLineEndIndex;
           updateValues(style);
+          updateCaretColumnPosition(style);
+
+          if (!key->shift) {
+            cSelection = cCaret;
+          }
+          break;
         }
-        break;
-      }
 
-      case sf::Event::MouseWheelScrolled: {
-        switch (event.mouseWheelScroll.wheel) {
-          case sf::Mouse::VerticalWheel: {
-            IFont* mFont = style.getCodeFont();
-            float mFontSize = style.getCodeFontSize();
-            float mLineHeight = mFont->getHeight(mFontSize, "A");
-            float mContentHeight = mFont->getHeight(mFontSize, cEditingCode);
-            float mAvailableHeight = (2.0f - mFontSize * 4.0f) - mLineHeight;
-            float mMaxScroll = std::max(0.0f, mContentHeight - mAvailableHeight);
-            cScrollY = std::min(mMaxScroll, std::max(0.0f, cScrollY.value() - event.mouseWheelScroll.delta * mLineHeight * 3.0f));
-            break;
-          }
+        case sf::Keyboard::Key::Backspace: {
+          if (cCaret != cSelection) {
+            clearSelection(style);
+          } else if (cCaret > 0) {
 
-          default: {
-            break;
+            cUndoStack.emplace(Edit(*this, false, cEditingCode.substr(cCaret - 1, 1), cCaret - 1));
+            while (!cRedoStack.empty()) {cRedoStack.pop();}
+
+            cEditingCode = cEditingCode.substr(0, cCaret - 1) + cEditingCode.substr(cCaret);
+            cCaret--;
+            cSelection = cCaret;
           }
+          updateValues(style);
+          updateCaretColumnPosition(style);
+          break;
         }
-        break;
-      }
 
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::Right: {
-            if (cCaret < cEditingCode.length()) {
-              cCaret++;
-              updateValues(style);
-              updateCaretColumnPosition(style);
-            }
+        case sf::Keyboard::Key::Enter: {
+          clearSelection(style);
 
-            if (!event.key.shift) {
-              cSelection = cCaret;
-            }
-            break;
-          }
+          cUndoStack.emplace(Edit(*this, true, "\n", cCaret));
+          while (!cRedoStack.empty()) {cRedoStack.pop();}
 
-          case sf::Keyboard::Left: {
-            if (cCaret > 0) {
-              cCaret--;
-              updateValues(style);
-              updateCaretColumnPosition(style);
-            }
+          cEditingCode = cEditingCode.substr(0, cCaret) + '\n' + cEditingCode.substr(cCaret);
+          cCaret++;
+          cSelection = cCaret;
+          updateValues(style);
+          updateCaretColumnPosition(style);
+          break;
+        }
 
-            if (!event.key.shift) {
-              cSelection = cCaret;
-            }
-            break;
-          }
+        case sf::Keyboard::Key::Tab: {
+          clearSelection(style);
 
-          case sf::Keyboard::Up: {
-            if (cLine == 0) {
-              cCaret = 0;
-            } else {
-              IFont* mFont = style.getCodeFont();
-              float mFontSize = style.getCodeFontSize();
-              std::string::size_type mPreviousLineStartIndex = cEditingCode.substr(0, cLineStartIndex - 1).find_last_of('\n');
-              if (mPreviousLineStartIndex == std::string::npos) {
-                mPreviousLineStartIndex = 0;
+          cUndoStack.emplace(Edit(*this, true, "  ", cCaret));
+          while (!cRedoStack.empty()) {cRedoStack.pop();}
+
+          cEditingCode = cEditingCode.substr(0, cCaret) + "  " + cEditingCode.substr(cCaret);
+          cCaret += 2;
+          cSelection = cCaret;
+          updateValues(style);
+          updateCaretColumnPosition(style);
+          break;
+        }
+
+        case sf::Keyboard::Key::Escape: {
+          if (cParent.cGetter() != cEditingCode) {
+            cConfirmationSelection = std::make_unique<Choice>(style, "Would you like to keep your changes?", std::vector<std::string>{"Continue Editing", "Confirm Changes", "Discard Changes"}, [this](const std::string& choice)->bool {
+              if (choice == "Confirm Changes") {
+                cParent.confirmAccess([this]() {
+                  cParent.cSetter(cEditingCode);
+                }, [this]() {
+                  // Nothing to do.
+                });
               }
-              std::string mPreviousLine = cEditingCode.substr(mPreviousLineStartIndex, (cLineStartIndex - 1) - mPreviousLineStartIndex);
-              unsigned int mCharPosition = mFont->getChar(cCaretXPosition, mFontSize, mPreviousLine);
-              cCaret = mPreviousLineStartIndex + mCharPosition;
-            }
-
-            if (!event.key.shift) {
-              cSelection = cCaret;
-            }
-            updateValues(style);
-            break;
+              if (choice != "Continue Editing") {
+                cClosing = true;
+              }
+              cClosedConfirmationSelection = std::move(cConfirmationSelection);
+              cConfirmationSelection = nullptr;
+              return cClosing;
+            });
+          } else {
+            cClosing = true;
           }
+          return cClosing;
+        }
 
-          case sf::Keyboard::Down: {
-            IFont* mFont = style.getCodeFont();
-            float mFontSize = style.getCodeFontSize();
-
-            std::string::size_type mLineEndIndex = cEditingCode.substr(cLineStartIndex).find_first_of('\n');
-            if (mLineEndIndex == std::string::npos) {
-              cCaret = cEditingCode.size();
-            } else {
-              mLineEndIndex += cLineStartIndex + 1;
-              std::string::size_type mNextLineLength = cEditingCode.substr(mLineEndIndex).find_first_of('\n');
-              std::string mNextLine = mNextLineLength == std::string::npos ? cEditingCode.substr(mLineEndIndex)
-                                                                           : cEditingCode.substr(mLineEndIndex, mNextLineLength);
-              unsigned int mCharPosition = mFont->getChar(cCaretXPosition, mFontSize, mNextLine);
-              cCaret = mLineEndIndex + mCharPosition;
-            }
-
-            if (!event.key.shift) {
-              cSelection = cCaret;
-            }
-            updateValues(style);
-            break;
+        case sf::Keyboard::Key::X: {
+          if (key->control) {
+            cut(style);
           }
+          break;
+        }
 
-          case sf::Keyboard::Home: {
-            cCaret = cLineStartIndex;
-            if (!event.key.shift) {
-              cSelection = cCaret;
-            }
-            updateValues(style);
-            updateCaretColumnPosition(style);
-
-            if (!event.key.shift) {
-              cSelection = cCaret;
-            }
-            break;
-          }
-
-          case sf::Keyboard::End: {
-            unsigned int mLineEndIndex = cLineStartIndex;
-            while (mLineEndIndex != cEditingCode.length() && cEditingCode[mLineEndIndex] != '\n') {
-              mLineEndIndex++;
-            }
-            cCaret = mLineEndIndex;
-            updateValues(style);
-            updateCaretColumnPosition(style);
-
-            if (!event.key.shift) {
-              cSelection = cCaret;
-            }
-            break;
-          }
-
-          case sf::Keyboard::BackSpace: {
+        case sf::Keyboard::Key::Delete: {
+          if (key->shift) {
+            cut(style);
+          } else {
             if (cCaret != cSelection) {
               clearSelection(style);
-            } else if (cCaret > 0) {
-
-              cUndoStack.emplace(Edit(*this, false, cEditingCode.substr(cCaret - 1, 1), cCaret - 1));
-              while (!cRedoStack.empty()) {cRedoStack.pop();}
-
-              cEditingCode = cEditingCode.substr(0, cCaret - 1) + cEditingCode.substr(cCaret);
-              cCaret--;
-              cSelection = cCaret;
+            } else if (cCaret < cEditingCode.length()) {
+              cEditingCode = cEditingCode.substr(0, cCaret) + cEditingCode.substr(cCaret + 1);
             }
-            updateValues(style);
-            updateCaretColumnPosition(style);
-            break;
           }
-
-          case sf::Keyboard::Return: {
-            clearSelection(style);
-
-            cUndoStack.emplace(Edit(*this, true, "\n", cCaret));
-            while (!cRedoStack.empty()) {cRedoStack.pop();}
-
-            cEditingCode = cEditingCode.substr(0, cCaret) + '\n' + cEditingCode.substr(cCaret);
-            cCaret++;
-            cSelection = cCaret;
-            updateValues(style);
-            updateCaretColumnPosition(style);
-            break;
-          }
-
-          case sf::Keyboard::Tab: {
-            clearSelection(style);
-
-            cUndoStack.emplace(Edit(*this, true, "  ", cCaret));
-            while (!cRedoStack.empty()) {cRedoStack.pop();}
-
-            cEditingCode = cEditingCode.substr(0, cCaret) + "  " + cEditingCode.substr(cCaret);
-            cCaret += 2;
-            cSelection = cCaret;
-            updateValues(style);
-            updateCaretColumnPosition(style);
-            break;
-          }
-
-          case sf::Keyboard::Escape: {
-            if (cParent.cGetter() != cEditingCode) {
-              cConfirmationSelection = std::make_unique<Choice>(style, "Would you like to keep your changes?", std::vector<std::string>{"Continue Editing", "Confirm Changes", "Discard Changes"}, [this](const std::string& choice)->bool {
-                if (choice == "Confirm Changes") {
-                  cParent.confirmAccess([this]() {
-                    cParent.cSetter(cEditingCode);
-                  }, [this]() {
-                    // Nothing to do.
-                  });
-                }
-                if (choice != "Continue Editing") {
-                  cClosing = true;
-                }
-                cClosedConfirmationSelection = std::move(cConfirmationSelection);
-                cConfirmationSelection = nullptr;
-                return cClosing;
-              });
-            } else {
-              cClosing = true;
-            }
-            return cClosing;
-          }
-
-          case sf::Keyboard::X: {
-            if (event.key.control) {
-              cut(style);
-            }
-            break;
-          }
-
-          case sf::Keyboard::Delete: {
-            if (event.key.shift) {
-              cut(style);
-            } else {
-              if (cCaret != cSelection) {
-                clearSelection(style);
-              } else if (cCaret < cEditingCode.length()) {
-                cEditingCode = cEditingCode.substr(0, cCaret) + cEditingCode.substr(cCaret + 1);
-              }
-            }
-            break;
-          }
-
-          case sf::Keyboard::C: {
-            if (event.key.control) {
-              copy();
-            }
-            break;
-          }
-
-          case sf::Keyboard::Insert: {
-            if (event.key.control) {
-              copy();
-            } else if (event.key.shift) {
-              paste(style);
-            }
-            break;
-          }
-
-          case sf::Keyboard::V: {
-            if (event.key.control) {
-              paste(style);
-            }
-            break;
-          }
-
-          case sf::Keyboard::Z: {
-            if (event.key.control) {
-              if (event.key.shift) {
-                redo(style);
-              } else {
-                undo(style);
-              }
-            }
-            break;
-          }
-
-          case sf::Keyboard::Y: {
-            if (event.key.control) {
-              redo(style);
-            }
-            break;
-          }
-
-          default: {
-            break;
-          }
+          break;
         }
-        break;
+
+        case sf::Keyboard::Key::C: {
+          if (key->control) {
+            copy();
+          }
+          break;
+        }
+
+        case sf::Keyboard::Key::Insert: {
+          if (key->control) {
+            copy();
+          } else if (key->shift) {
+            paste(style);
+          }
+          break;
+        }
+
+        case sf::Keyboard::Key::V: {
+          if (key->control) {
+            paste(style);
+          }
+          break;
+        }
+
+        case sf::Keyboard::Key::Z: {
+          if (key->control) {
+            if (key->shift) {
+              redo(style);
+            } else {
+              undo(style);
+            }
+          }
+          break;
+        }
+
+        case sf::Keyboard::Key::Y: {
+          if (key->control) {
+            redo(style);
+          }
+          break;
+        }
+
+        default: {
+          break;
+        }
       }
-      default: break;
     }
     return false;
   }

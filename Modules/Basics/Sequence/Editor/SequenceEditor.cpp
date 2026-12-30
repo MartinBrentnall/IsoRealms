@@ -730,74 +730,45 @@ namespace IsoRealms::Basics {
         if (cPropertiesUI.input(event)) {
           return true;
         }
-      } else switch (event.type) {
-        case sf::Event::MouseButtonPressed: {
-          switch (event.mouseButton.button) {
-            case sf::Mouse::Button::Left: {
-              // TODO: Implement this.
-              return true;
-            }
-
-            default: {
-              break;
-            }
-          }
-          break;
-        }
-
-        case sf::Event::MouseButtonReleased: {
+      } else if (const auto* mousePress = event.getIf<sf::Event::MouseButtonPressed>()) {
+        if (mousePress->button == sf::Mouse::Button::Left) {
           // TODO: Implement this.
           return true;
         }
-
-        case sf::Event::MouseWheelScrolled: {
-          switch (event.mouseWheelScroll.wheel) {
-            case sf::Mouse::VerticalWheel: {
-              // TODO: Implement this.
-            }
-
-            default : {
-              break;
-            }
-          }
-          break;
-        }
-
-        case sf::Event::MouseMoved: {
+      } else if (event.is<sf::Event::MouseButtonReleased>()) {
+        // TODO: Implement this.
+        return true;
+      } else if (const auto* wheel = event.getIf<sf::Event::MouseWheelScrolled>()) {
+        if (wheel->wheel == sf::Mouse::Wheel::Vertical) {
           // TODO: Implement this.
-          break;
         }
-
-        case sf::Event::JoystickMoved: {
-          float mAmount = std::abs(event.joystickMove.position) < ANALOGUE_INPUT_DEAD_ZONE ? 0 : (event.joystickMove.position - (event.joystickMove.position < 0 ? -ANALOGUE_INPUT_DEAD_ZONE : ANALOGUE_INPUT_DEAD_ZONE)) * (100.0f / (100.0f - ANALOGUE_INPUT_DEAD_ZONE));
-          switch (event.joystickMove.axis) {
-            case 0: {
-              if (!cCursorTrackProperties) {
-                cCursorTimelineSpeed = mAmount * static_cast<float>(TIMELINE_NAVIGATE_SPEED);
-              }
-              break;
+      } else if (event.is<sf::Event::MouseMoved>()) {
+        // TODO: Implement this.
+      } else if (const auto* move = event.getIf<sf::Event::JoystickMoved>()) {
+        float mAmount = std::abs(move->position) < ANALOGUE_INPUT_DEAD_ZONE ? 0 : (move->position - (move->position < 0 ? -ANALOGUE_INPUT_DEAD_ZONE : ANALOGUE_INPUT_DEAD_ZONE)) * (100.0f / (100.0f - ANALOGUE_INPUT_DEAD_ZONE));
+        switch (move->axis) {
+          case sf::Joystick::Axis::X: {
+            if (!cCursorTrackProperties) {
+              cCursorTimelineSpeed = mAmount * static_cast<float>(TIMELINE_NAVIGATE_SPEED);
             }
-
-            case 1: {
-              // TODO: Implement this.
-              break;
-            }
-
-            case 5: {
-              cTimelineZoomSpeed = mAmount * TIMELINE_ZOOM_SPEED;
-              break;
-            }
-
-            default: {
-              break;
-            }
+            break;
           }
-          return true;
-        }
 
-        default: {
-          break;
+          case sf::Joystick::Axis::Y: {
+            // TODO: Implement this.
+            break;
+          }
+
+          case sf::Joystick::Axis::V: {
+            cTimelineZoomSpeed = mAmount * TIMELINE_ZOOM_SPEED;
+            break;
+          }
+
+          default: {
+            break;
+          }
         }
+        return true;
       }
     }
     return false;

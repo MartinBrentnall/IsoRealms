@@ -48,20 +48,15 @@ namespace IsoRealms::UI {
   }
   
   bool MenuItemDisplayResolution::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::Left:  return left();
-          case sf::Keyboard::Right: return right();
-          default:                  break;
-        }
+    if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Left:  return left();
+        case sf::Keyboard::Key::Right: return right();
+        default:                       break;
       }
-      case sf::Event::JoystickMoved: {
-        if (cHatHandler.leftPressed())  {return left();}
-        if (cHatHandler.rightPressed()) {return right();}
-        break;
-      }
-      default: break;
+    } else if (event.is<sf::Event::JoystickMoved>()) {
+      if (cHatHandler.leftPressed())  {return left();}
+      if (cHatHandler.rightPressed()) {return right();}
     }
     return false;
   }

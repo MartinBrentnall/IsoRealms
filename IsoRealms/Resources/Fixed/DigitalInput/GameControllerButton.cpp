@@ -45,11 +45,17 @@ namespace IsoRealms {
   }
 
   bool GameControllerButton::matches(const sf::Event& event) const {
-    return (event.type == sf::Event::JoystickButtonPressed || event.type == sf::Event::JoystickButtonReleased) && event.joystickButton.button == cButton;
+    if (const auto* pressed = event.getIf<sf::Event::JoystickButtonPressed>(); pressed && pressed->button == cButton) {
+      return true;
+    }
+    if (const auto* released = event.getIf<sf::Event::JoystickButtonReleased>(); released && released->button == cButton) {
+      return true;
+    }
+    return false;
   }
 
   bool GameControllerButton::getState(const sf::Event& event) const {
-    return event.type == sf::Event::JoystickButtonPressed;
+    return event.is<sf::Event::JoystickButtonPressed>();
   }
 
   std::string GameControllerButton::getShortName() const {

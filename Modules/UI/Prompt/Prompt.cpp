@@ -51,31 +51,21 @@ namespace IsoRealms::UI {
   }
 
   bool Prompt::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::Left:    cRuntimePositiveHighlighted = false;                                              return true;
-          case sf::Keyboard::Right:   cRuntimePositiveHighlighted = true;                                               return true;
-          case sf::Keyboard::Return: (cRuntimePositiveHighlighted ? cDefPositiveAction : cDefNegativeAction).execute(); return true;
-          case sf::Keyboard::Escape:  cDefNegativeAction.execute();                                                     return true;
-          default:                                                                                                      break;
-        }
-        break;
+    if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Left:   cRuntimePositiveHighlighted = false;                                              return true;
+        case sf::Keyboard::Key::Right:  cRuntimePositiveHighlighted = true;                                               return true;
+        case sf::Keyboard::Key::Enter: (cRuntimePositiveHighlighted ? cDefPositiveAction : cDefNegativeAction).execute(); return true;
+        case sf::Keyboard::Key::Escape: cDefNegativeAction.execute();                                                     return true;
+        default:                                                                                                          break;
       }
-
-      case sf::Event::JoystickMoved: {
-        if (cHatHandler.leftPressed())  {cRuntimePositiveHighlighted = false;}
-        if (cHatHandler.rightPressed()) {cRuntimePositiveHighlighted = true;}
-        return true;
-      }
-
-      case sf::Event::JoystickButtonPressed: {
-        if      (event.joystickButton.button == GameControllerButton::CROSS)  {(cRuntimePositiveHighlighted ? cDefPositiveAction : cDefNegativeAction).execute(); return true;}
-        else if (event.joystickButton.button == GameControllerButton::CIRCLE) {cDefNegativeAction.execute();                                                      return true;}
-        break;
-      }
-
-      default: break;
+    } else if (event.is<sf::Event::JoystickMoved>()) {
+      if (cHatHandler.leftPressed())  {cRuntimePositiveHighlighted = false;}
+      if (cHatHandler.rightPressed()) {cRuntimePositiveHighlighted = true;}
+      return true;
+    } else if (const auto* button = event.getIf<sf::Event::JoystickButtonPressed>()) {
+      if      (button->button == GameControllerButton::CROSS)  {(cRuntimePositiveHighlighted ? cDefPositiveAction : cDefNegativeAction).execute(); return true;}
+      else if (button->button == GameControllerButton::CIRCLE) {cDefNegativeAction.execute();                                                      return true;}
     }
     return false;
   }

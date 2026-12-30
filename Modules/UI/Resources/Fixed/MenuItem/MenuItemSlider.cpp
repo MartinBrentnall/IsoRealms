@@ -45,22 +45,15 @@ namespace IsoRealms::UI {
   }
   
   bool MenuItemSlider::input(sf::Event& event) {
-    switch (event.type) {
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::Left:  adjustValue(-(cDefMaximum - cDefMinimum) / cDefSteps); return true;
-          case sf::Keyboard::Right: adjustValue( (cDefMaximum - cDefMinimum) / cDefSteps); return true;
-          default:                                                                         break;
-        }
+    if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Left:  adjustValue(-(cDefMaximum - cDefMinimum) / cDefSteps); return true;
+        case sf::Keyboard::Key::Right: adjustValue( (cDefMaximum - cDefMinimum) / cDefSteps); return true;
+        default:                                                                              break;
       }
-
-      case sf::Event::JoystickMoved: {
-        if (cHatHandler.leftPressed())  {adjustValue(-(cDefMaximum - cDefMinimum) / cDefSteps); return true;}
-        if (cHatHandler.rightPressed()) {adjustValue( (cDefMaximum - cDefMinimum) / cDefSteps); return true;}
-        break;
-      }
-
-      default: break;
+    } else if (event.is<sf::Event::JoystickMoved>()) {
+      if (cHatHandler.leftPressed())  {adjustValue(-(cDefMaximum - cDefMinimum) / cDefSteps); return true;}
+      if (cHatHandler.rightPressed()) {adjustValue( (cDefMaximum - cDefMinimum) / cDefSteps); return true;}
     }
     return false;
   }

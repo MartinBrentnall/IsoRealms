@@ -44,14 +44,14 @@ namespace IsoRealms {
   }
 
   bool GameControllerHat::matches(const sf::Event& event) const {
-    if (event.type == sf::Event::JoystickMoved) {
-      if (event.joystickMove.axis == sf::Joystick::Axis::PovX) {
+    if (const auto* move = event.getIf<sf::Event::JoystickMoved>()) {
+      if (move->axis == sf::Joystick::Axis::PovX) {
         switch (cDirection) {
           case HatHandler::Direction::HAT_LEFT:  return cHatHandler.leftPressed()  || cHatHandler.leftReleased();
           case HatHandler::Direction::HAT_RIGHT: return cHatHandler.rightPressed() || cHatHandler.rightReleased();
           default: break;
         }
-      } else if (event.joystickMove.axis == sf::Joystick::Axis::PovY) {
+      } else if (move->axis == sf::Joystick::Axis::PovY) {
         switch (cDirection) {
           case HatHandler::Direction::HAT_UP:   return cHatHandler.upPressed()   || cHatHandler.upReleased();
           case HatHandler::Direction::HAT_DOWN: return cHatHandler.downPressed() || cHatHandler.downReleased();

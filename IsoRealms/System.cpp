@@ -79,11 +79,17 @@ namespace IsoRealms {
 
   std::ofstream System::openOutputStream(const std::string& path) {
     std::ofstream mOutput;
+    if (!std::filesystem::exists(USER_DATA_DIRECTORY)) {
+      makeUserDataDirectory("");
+    }
     std::string mFullPath = getPath(path, true);
     if (path.find('/') != std::string::npos) {
       makeUserDataDirectory(path.substr(0, path.find_last_of('/')));
     }
     mOutput.open(mFullPath, std::ios::out | std::ios::binary);
+    if (!mOutput.is_open()) {
+      throw ArgumentException("ERROR: System::openOutputStream: Failed to open \"" + mFullPath + "\" for writing.");
+    }
     return mOutput;
   }
 

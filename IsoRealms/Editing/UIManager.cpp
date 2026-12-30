@@ -294,43 +294,33 @@ namespace IsoRealms {
   bool UIManager::input(sf::Event& event) {
     if (cConfirmationSelection == nullptr && !cRuntimeUIs.empty() && cRuntimeUIs.back()->cScreen->input(event)) {
       return true;
-    } else switch (event.type) {
-      case sf::Event::KeyPressed: {
-        switch (event.key.code) {
-          case sf::Keyboard::BackSpace: // Fall through.
-          case sf::Keyboard::Escape:    return input(UISignalID::CANCEL);
-          case sf::Keyboard::Space:     // Fall through.
-          case sf::Keyboard::Return:    return input(UISignalID::CONFIRM);
-          case sf::Keyboard::Up:        return input(UISignalID::MOVE_UP);
-          case sf::Keyboard::Down:      return input(UISignalID::MOVE_DOWN);
-          case sf::Keyboard::Left:      return input(UISignalID::MOVE_LEFT);
-          case sf::Keyboard::Right:     return input(UISignalID::MOVE_RIGHT);
-          case sf::Keyboard::Tab:       return input(UISignalID::TOGGLE_HELP);
-          default: break;
-        }
+    } else if (const auto* key = event.getIf<sf::Event::KeyPressed>()) {
+      switch (key->code) {
+        case sf::Keyboard::Key::Backspace: // Fall through.
+        case sf::Keyboard::Key::Escape:    return input(UISignalID::CANCEL);
+        case sf::Keyboard::Key::Space:     // Fall through.
+        case sf::Keyboard::Key::Enter:     return input(UISignalID::CONFIRM);
+        case sf::Keyboard::Key::Up:        return input(UISignalID::MOVE_UP);
+        case sf::Keyboard::Key::Down:      return input(UISignalID::MOVE_DOWN);
+        case sf::Keyboard::Key::Left:      return input(UISignalID::MOVE_LEFT);
+        case sf::Keyboard::Key::Right:     return input(UISignalID::MOVE_RIGHT);
+        case sf::Keyboard::Key::Tab:       return input(UISignalID::TOGGLE_HELP);
+        default: break;
       }
-
-      case sf::Event::JoystickMoved: {
-        if (cHatHandler.upPressed())     {return cButtonStateUp.setPressed(   true);  }
-        if (cHatHandler.downPressed())   {return cButtonStateDown.setPressed( true);  }
-        if (cHatHandler.leftPressed())   {return cButtonStateLeft.setPressed( true);  }
-        if (cHatHandler.rightPressed())  {return cButtonStateRight.setPressed(true);  }
-        // TODO: These don't always get called when the hat is released.
-        if (cHatHandler.upReleased())    {return cButtonStateUp.setPressed(   false); }
-        if (cHatHandler.downReleased())  {return cButtonStateDown.setPressed( false); }
-        if (cHatHandler.leftReleased())  {return cButtonStateLeft.setPressed( false); }
-        if (cHatHandler.rightReleased()) {return cButtonStateRight.setPressed(false); }
-        break;
-      }
-
-      case sf::Event::JoystickButtonPressed: {
-        if (event.joystickButton.button == GameControllerButton::CROSS)  {return input(UISignalID::CONFIRM);     }
-        if (event.joystickButton.button == GameControllerButton::CIRCLE) {return input(UISignalID::CANCEL);      }
-        if (event.joystickButton.button == GameControllerButton::SQUARE) {return input(UISignalID::TOGGLE_HELP); }
-        break;
-      }
-
-      default: break;
+    } else if (event.is<sf::Event::JoystickMoved>()) {
+      if (cHatHandler.upPressed())     {return cButtonStateUp.setPressed(   true);  }
+      if (cHatHandler.downPressed())   {return cButtonStateDown.setPressed( true);  }
+      if (cHatHandler.leftPressed())   {return cButtonStateLeft.setPressed( true);  }
+      if (cHatHandler.rightPressed())  {return cButtonStateRight.setPressed(true);  }
+      // TODO: These don't always get called when the hat is released.
+      if (cHatHandler.upReleased())    {return cButtonStateUp.setPressed(   false); }
+      if (cHatHandler.downReleased())  {return cButtonStateDown.setPressed( false); }
+      if (cHatHandler.leftReleased())  {return cButtonStateLeft.setPressed( false); }
+      if (cHatHandler.rightReleased()) {return cButtonStateRight.setPressed(false); }
+    } else if (const auto* button = event.getIf<sf::Event::JoystickButtonPressed>()) {
+      if (button->button == GameControllerButton::CROSS)  {return input(UISignalID::CONFIRM);     }
+      if (button->button == GameControllerButton::CIRCLE) {return input(UISignalID::CANCEL);      }
+      if (button->button == GameControllerButton::SQUARE) {return input(UISignalID::TOGGLE_HELP); }
     }    
     return false;
   }
